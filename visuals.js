@@ -14,6 +14,21 @@ const school = (index, alt) => scene("chinese-school-characters", index, alt);
 const everyday = (index, alt) => scene("chinese-everyday-v2", index, alt);
 const place = (index, alt) => scene("chinese-places-v2", index, alt);
 const cafe = (index, alt) => scene("chinese-cafe-v2", index, alt);
+const practice = (index, alt) => scene("chinese-practice-scenes", index, alt);
+const detail = (index, alt) => art("chinese-practice-details", alt, [index % 2, Math.floor(index / 2)]);
+const strip = (...pictures) => ({ strip: pictures });
+const inOrder = (...pictures) => ({ pair: pictures });
+const count = count => ({ count });
+const calendar = (...days) => ({ days });
+
+const familyFaces = {
+  妈妈: [36, 21], 爸爸: [62, 16], 哥哥: [17, 46], 弟弟: [36, 59], 姐姐: [57, 53], 妹妹: [79, 63],
+};
+const relatives = { 妈妈: "мама", 爸爸: "папа", 哥哥: "старший брат", 弟弟: "младший брат", 姐姐: "старшая сестра", 妹妹: "младшая сестра" };
+const family = (...words) => ({
+  ...art("chinese-family", `Семья. Стрелка указывает: ${words.map(word => relatives[word]).join(", ")}.`),
+  familyFocus: words.map(word => familyFaces[word]),
+});
 
 const pictures = {
   schoolAndHome: art("chinese-actions", "Школа и домик.", [0, 0]),
@@ -43,10 +58,6 @@ const pictures = {
   owner: school(6, "Кошечка показывает на свою книгу."),
   pupils: school(7, "Зайчонок и кошечка сидят за партами."),
   teacherBook: school(8, "Лис-учитель держит свою книгу рядом с учеником."),
-  mother: everyday(0, "Мама-лиса у двери своего дома."),
-  father: everyday(1, "Папа-медведь пьёт чай."),
-  brothers: everyday(2, "Старший выдрёнок возле школы, младший возле дома."),
-  sisters: everyday(3, "Старшая кошка у доски, младшая кошечка в школьной форме."),
   dog: everyday(4, "Мышонок обнимает собаку."),
   treeDog: everyday(5, "Птица на ветке, собака под деревом."),
   studyMouse: everyday(6, "Мышонок читает за партой."),
@@ -70,7 +81,22 @@ const pictures = {
   yes: cafe(6, "Белочка кивает и подтверждает заказ."),
   bill: cafe(7, "Официант кладёт на стол счёт."),
   thanks: cafe(8, "Мышонок благодарит официанта."),
+  fatherTea: practice(0, "Мама-лиса и папа-медведь дома за столом. Папа пьёт чай."),
+  waterOutside: practice(3, "Ёжик пьёт воду на улице."),
+  eatTogether: practice(4, "Маленькие зверята едят за столом у себя дома."),
+  studyHome: practice(5, "Зайчонок читает книгу дома."),
+  drinkJuice: practice(7, "Мышонок пьёт яблочный сок."),
+  likesRed: practice(8, "Белочка выбирает красное яблоко."),
+  blackCat: detail(0, "Чёрная кошка."),
+  fatherWorks: detail(1, "Папа-медведь работает за ноутбуком дома."),
+  motherSchool: detail(2, "Мама-лиса работает в школе у доски."),
+  motherTea: detail(3, "Мама-лиса пьёт чай дома."),
 };
+
+const colors = Object.fromEntries([
+  ["红色", "Красная клубника."], ["白色", "Белый снег на ели."], ["绿色", "Зелёный лист."],
+  ["蓝色", "Синее небо."], ["黑色", "Чёрный уголь."], ["黄色", "Жёлтый подсолнух."],
+].map(([word, alt], index) => [word, scene("chinese-nature-colors", index, alt)]));
 
 const glossaryPictures = {
   这: { ...pictures.near, pointer: "nearCup", alt: "Стрелка указывает на чашку прямо перед нами." },
@@ -79,10 +105,10 @@ const glossaryPictures = {
   什么: pictures.what, 谁: pictures.who, 的: pictures.owner, 们: pictures.pupils,
   在: pictures.atHome, 家: pictures.homeMnemonic, 学校: pictures.schoolTeacher, 树: pictures.treeMnemonic,
   上: pictures.aboveMnemonic, 下: pictures.belowMnemonic, 街上: pictures.street,
-  妈妈: pictures.mother, 爸爸: pictures.father, "哥哥 / 弟弟": pictures.brothers,
-  "姐姐 / 妹妹": pictures.sisters, 猫: pictures.treeAndAnimals, 狗: pictures.dog, 鸟: pictures.birdMnemonic,
+  妈妈: family("妈妈"), 爸爸: family("爸爸"), 哥哥: family("哥哥"), 弟弟: family("弟弟"),
+  姐姐: family("姐姐"), 妹妹: family("妹妹"), 猫: pictures.treeAndAnimals, 狗: pictures.dog, 鸟: pictures.birdMnemonic,
   米饭: pictures.rice, 面条: pictures.noodles, 苹果: pictures.apple, 水: pictures.waterMnemonic,
-  "茶 / 绿茶": pictures.teaMnemonic, 苹果汁: pictures.juice, 咖啡: pictures.coffee,
+  茶: pictures.teaMnemonic, 绿茶: pictures.tea, 苹果汁: pictures.juice, 咖啡: pictures.coffee,
   学: pictures.studyMouse, 学习: pictures.pupils, 吃: pictures.eat, 喝: pictures.tea,
   工作: pictures.teacher, 穿: pictures.shirt, 喜欢: pictures.tea, T恤: pictures.whiteShirt,
   服务员: pictures.waiter, 请问: pictures.excuseMe, 菜单: pictures.menu, 可以: pictures.order,
@@ -93,33 +119,44 @@ const glossaryPictures = {
   以后: { pair: [pictures.studyMouse, pictures.eat] },
 };
 
-const colorNames = ["красный", "белый", "зелёный", "синий", "чёрный", "жёлтый"];
-const shirtColors = Object.fromEntries(["红色", "白色", "绿色", "蓝色", "黑色", "黄色"].map((word, index) =>
-  [word, { color: ["#ce4c59", "#fff", "#39815e", "#3764b1", "#222029", "#ffc834"][index], name: colorNames[index] }]));
-const counts = Object.fromEntries(Array.from("一二三四五六七八九十", (word, index) => [word, { count: index + 1 }]));
+const counts = Object.fromEntries(Array.from("一二三四五六七八九十", (word, index) => [word, count(index + 1)]));
 
 const rulePictures = {
   basics: [pictures.near, pictures.teacherBook, pictures.who, pictures.owner, pictures.pupils],
   locations: [pictures.schoolAndHome, { strip: [pictures.aboveMnemonic, pictures.belowMnemonic] }, pictures.street, pictures.treeAndAnimals],
-  everyday: [null, null, null, null, null, null, null, pictures.food, pictures.drinks],
+  everyday: [count(4), count(10), strip(colors.红色, colors.白色, colors.绿色), strip(colors.蓝色, colors.黑色, colors.黄色),
+    null, null, pictures.treeDog, pictures.food, pictures.drinks, { flag: "hungary" }],
+  actions: [pictures.study, strip(pictures.teacher, pictures.eat, pictures.water), strip(pictures.shirt, pictures.tea), pictures.pupils],
+  weekdays: [calendar(0, 1, 2), calendar(3, 4, 5), calendar(6), calendar(2), pictures.pupils],
+  time: [calendar(3, 4), inOrder(pictures.water, pictures.eat), inOrder(pictures.studyMouse, pictures.eat)],
+  cafe: [pictures.waiter, pictures.order, pictures.noodles, pictures.sugar, pictures.thanks],
+  audio: [pictures.fatherTea],
 };
 
 // Exercise indices keep a scene tied to its exact prompt, not keywords shared by different questions.
 const chineseExercisePictures = {
   basics: { 0: pictures.near, 1: pictures.near, 2: pictures.pupil, 3: pictures.book, 4: pictures.what,
     5: pictures.who, 6: pictures.teacher, 7: pictures.teacherBook, 8: pictures.pupils, 9: pictures.what,
-    10: pictures.teacherBook, 11: pictures.sisters },
+    10: pictures.teacherBook, 11: family("姐姐", "妹妹") },
   locations: { 0: pictures.atHome, 1: pictures.schoolTeacher, 2: pictures.tree, 3: pictures.treeAndAnimals,
-    4: pictures.treeAndAnimals, 5: pictures.street, 7: pictures.treeAndAnimals, 8: pictures.treeDog },
-  everyday: { 8: { strip: [pictures.noodles, pictures.juice] }, 10: pictures.apple },
-  actions: { 0: pictures.studyMouse, 1: pictures.study, 2: pictures.schoolTeacher, 3: pictures.eat,
-    5: pictures.shirt, 6: pictures.tea },
-  weekdays: { 7: pictures.study, 8: pictures.tea },
-  time: { 5: { pair: [pictures.studyMouse, pictures.water] }, 6: { pair: [pictures.studyMouse, pictures.eat] } },
+    4: pictures.treeAndAnimals, 5: pictures.street, 6: pictures.fatherWorks, 7: pictures.treeAndAnimals, 8: pictures.treeDog },
+  everyday: { 0: count(4), 1: count(10), 4: pictures.fatherTea, 5: family("妹妹", "哥哥"), 6: family("姐姐", "弟弟"),
+    7: pictures.treeAndAnimals, 8: strip(pictures.noodles, pictures.juice), 9: strip(pictures.water, pictures.tea, pictures.coffee),
+    10: pictures.apple, 11: pictures.motherTea, 12: pictures.likesRed, 13: count(4), 14: count(9), 15: pictures.blackCat,
+    16: pictures.treeDog, 17: pictures.noodles },
+  actions: { 0: pictures.studyMouse, 1: pictures.study, 2: pictures.schoolTeacher, 3: pictures.eatTogether, 4: pictures.waterOutside,
+    5: pictures.shirt, 6: pictures.tea, 7: pictures.tea, 9: pictures.study, 10: pictures.eat },
+  weekdays: { 0: calendar(0), 1: calendar(1), 2: calendar(2), 3: calendar(3), 4: calendar(4),
+    5: calendar(5), 6: calendar(6), 7: pictures.study, 8: pictures.tea, 9: calendar(6),
+    10: pictures.study, 12: pictures.study, 13: pictures.studyHome },
+  time: { 0: calendar(4), 1: calendar(4), 2: calendar(5), 3: pictures.water, 4: calendar(4),
+    5: inOrder(pictures.studyMouse, pictures.water), 6: inOrder(pictures.studyMouse, pictures.eat), 7: pictures.water },
   cafe: { 0: pictures.menu, 1: pictures.waiter, 2: pictures.menu, 3: pictures.order, 4: pictures.rice,
     5: pictures.noSugar, 6: pictures.sugar, 7: pictures.yes, 8: pictures.bill, 9: pictures.thanks,
     10: pictures.order, 11: pictures.noodles },
-  review: { 0: pictures.who, 4: pictures.noodles, 6: { pair: [pictures.eat, pictures.studyMouse] } },
+  audio: { 0: pictures.tea, 1: pictures.fatherWorks },
+  review: { 0: pictures.who, 1: pictures.treeDog, 2: pictures.drinkJuice, 3: calendar(2), 4: pictures.noodles,
+    5: pictures.motherSchool, 6: inOrder(pictures.eat, pictures.studyHome) },
 };
 
 export function visualFor(course, topic, step) {
@@ -129,8 +166,12 @@ export function visualFor(course, topic, step) {
   }
   if (step.kind === "word") {
     const [word] = step.word;
+    if (topic.id === "weekdays") {
+      const day = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六"].indexOf(word);
+      return calendar(day < 0 ? 6 : day);
+    }
     if (word === "工作" && topic.id === "locations") return pictures.atWork;
-    return glossaryPictures[word] ?? shirtColors[word] ?? counts[word] ?? null;
+    return glossaryPictures[word] ?? colors[word] ?? counts[word] ?? null;
   }
   const picture = chineseExercisePictures[topic.id]?.[step.exerciseIndex];
   // The text of the task supplies its cues. Do not add a spoken description of the illustration.

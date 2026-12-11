@@ -1,4 +1,4 @@
-const version = "uroki-mini-offline-15";
+const version = "uroki-mini-offline-16";
 const root = new URL("./", self.location.href);
 const files = [
   "./", "./index.html", "./style.css", "./lesson.js", "./chinese.js",
@@ -29,6 +29,9 @@ const files = [
   "./art/chinese-mnemonic-shu.webp", "./art/chinese-mnemonic-above.webp",
   "./art/chinese-mnemonic-below.webp", "./art/chinese-mnemonic-book.webp",
   "./art/chinese-object-mnemonics.webp",
+  "./art/chinese-count-apple.webp", "./color-flags.js",
+  "./art/chinese-family.webp", "./art/chinese-nature-colors.webp",
+  "./art/chinese-practice-scenes.webp", "./art/chinese-practice-details.webp",
   "./audio/en-us-green-pencil.mp3", "./audio/en-us-curly-hair.mp3",
   "./audio/en-us-longest-pencil.mp3", "./audio/en-us-echo-ruler.mp3",
   "./audio/en-us-echo-book.mp3", "./audio/en-us-appearance-echo-text.mp3",

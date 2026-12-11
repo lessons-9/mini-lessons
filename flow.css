@@ -43,12 +43,12 @@ body:has(.focused-flow) {
 .picture-pair { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: 5px; max-width: 22rem; width: 100%; margin-inline: auto; }
 .picture-pair .flow-tile { width: min(100%, 138px); }
 .picture-order { height: 14px; background: var(--flow-violet); clip-path: polygon(0 40%, 65% 40%, 65% 0, 100% 50%, 65% 100%, 65% 60%, 0 60%); }
-.number-dots { display: grid; width: max-content; grid-template-columns: repeat(5, 16px); gap: 6px; margin-inline: auto; padding: 8px; }
-.number-dots span { width: 16px; height: 16px; border-radius: 50%; background: #8d5eb8; }
-.number-dots:not(:has(:nth-child(5))) { grid-template-columns: none; grid-auto-flow: column; }
-.color-shirt { height: 88px; width: 100px; margin-inline: auto; background: #64536e; position: relative; }
-.color-shirt, .color-shirt::after { clip-path: polygon(28% 8%, 37% 3%, 44% 11%, 56% 11%, 63% 3%, 72% 8%, 99% 26%, 88% 49%, 73% 41%, 73% 95%, 27% 95%, 27% 41%, 12% 49%, 1% 26%); }
-.color-shirt::after { content: ""; position: absolute; inset: 3px; background: var(--shirt-color); }
+.count-apples { display: grid; width: max-content; grid-template-columns: repeat(var(--apple-columns), auto); gap: 6px 8px; margin-inline: auto; }
+.count-apples img { display: block; width: clamp(29px, 11vw, 46px); aspect-ratio: 1; object-fit: contain; }
+.count-apples[data-count="1"] img { width: clamp(56px, 20vw, 76px); }
+.family-scene { position: relative; width: min(100%, 300px); margin: 0 auto; }
+.family-scene img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+.family-arrow { position: absolute; width: clamp(29px, 9vw, 40px); height: 20px; background: #693ca6; pointer-events: none; transform: translate(-112%, -65%) rotate(18deg); clip-path: polygon(0 33%, 57% 33%, 57% 0, 100% 50%, 57% 100%, 57% 67%, 0 67%); }
 .flow-active { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
 .flow-controls {
   position: fixed;
@@ -93,6 +93,7 @@ body:has(.focused-flow) {
 .flow-card .question .answer-solution { color: #295539; }
 .flow-card .question .answer-solution .gloss-token { color: inherit; }
 .flow-card .question .answer-solution[lang="zh"] { font-size: 1.25rem; line-height: 1.65; }
+.flow-card .question .answer-reading { font-size: 1.05rem; font-weight: 690; color: var(--flow-violet-dark); overflow-wrap: anywhere; }
 .flow-card .answer-breakdown { line-height: 1.45; }
 .flow-card .answer-breakdown b { display: block; font-size: .83rem; color: var(--flow-violet-dark); }
 .flow-card .topic-victory { display: grid; gap: 12px; text-align: center; }
@@ -113,6 +114,8 @@ body:has(.focused-flow) {
 .exercise-cloze-cue { color: var(--flow-ink); font-size: 1.12rem; font-weight: 650; line-height: 1.7; }
 .exercise-cloze-cue[lang="zh"] { font-size: 1.28rem; }
 .picture-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: 5px; max-width: 22rem; width: 100%; margin-inline: auto; }
+.picture-strip .flow-tile { width: min(100%, 124px); }
+.speaking .flow-tile { width: 74px; }
 .measurement-visual { display: grid; gap: 6px; margin: 2px 0 5px; min-width: 0; }
 .measurement-visual[data-mode="length"] { grid-template-columns: minmax(0, 1fr); }
 .measurement-visual:not([data-mode="length"]) { grid-template-columns: repeat(var(--items, 2), minmax(0, 1fr)); justify-items: center; align-items: end; }
@@ -214,8 +217,7 @@ body:has(.focused-flow) {
 .week-visual > * { display: grid; place-items: center; min-height: 35px; border-radius: 6px; background: #f7f3fa; font-size: .82rem; }
 .week-visual strong { background: #e8d8fb; color: var(--flow-violet-dark); }
 .week-visual .week-target { background: #fff3e7; color: #523633; box-shadow: inset 0 0 0 2px #a36d42; font-weight: 720; }
-.color-sequence { display: flex; justify-content: center; gap: 9px; }
-.color-sequence span { width: clamp(42px, 17vw, 64px); aspect-ratio: 1; border: 1px solid #5b5369; border-radius: 12px; }
+.color-flag { width: min(80%, 198px); margin-inline: auto; border: 1px solid var(--flow-edge); }
 .appearance-visual { display: grid; grid-template-columns: repeat(var(--portraits, 1), minmax(0, 1fr)); gap: 7px; width: min(100%, 28rem); margin: 0 auto 2px; }
 .appearance-visual[data-count="2"] { --portraits: 2; }
 .appearance-visual[data-count="3"] { --portraits: 3; }

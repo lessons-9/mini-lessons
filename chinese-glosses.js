@@ -1,4 +1,4 @@
-import { chinese } from "./chinese.js?v=14";
+import { chinese } from "./chinese.js?v=16";
 import { glossToken } from "./glosses.js?v=15";
 
 const separateWords = new Set(["一份", "不放", "街上"]);
@@ -46,21 +46,41 @@ const words = new Map([
 
 const longest = Math.max(...Array.from(words.keys(), word => word.length));
 
-export function chineseGlossedText(text) {
-  const fragment = document.createDocumentFragment();
+function* splitText(text) {
   for (let start = 0; start < text.length;) {
     let end = Math.min(start + longest, text.length);
     while (end > start && !words.has(text.slice(start, end))) end--;
     if (end === start) {
       const character = String.fromCodePoint(text.codePointAt(start));
-      fragment.append(character);
+      yield [character];
       start += character.length;
       continue;
     }
     const word = text.slice(start, end);
-    const [reading, meaning] = words.get(word);
-    fragment.append(glossToken(word, meaning, { lang: "zh", reading }));
+    yield [word, words.get(word)];
     start = end;
   }
+}
+
+export function chineseGlossedText(text) {
+  const fragment = document.createDocumentFragment();
+  for (const [word, entry] of splitText(text)) {
+    if (!entry) fragment.append(word);
+    else {
+      const [reading, meaning] = entry;
+      fragment.append(glossToken(word, meaning, { lang: "zh", reading }));
+    }
+  }
   return fragment;
+}
+
+const contextualTones = new Map([["一份", "yí"], ["一天", "yì"], ["不放", "bú"]]);
+
+export function chineseReading(text) {
+  if (!text || !/\p{Script=Han}/u.test(text)) return "";
+  const parts = Array.from(splitText(text));
+  return parts.map(([word, entry], index) =>
+    contextualTones.get(word + (parts[index + 1]?.[0] ?? "")) ?? entry?.[0].split(" / ")[0] ?? word,
+  ).join(" ").replace(/\s+([，。？！、,!?])/gu, "$1").replace(/[，、]/gu, ",").replace(/。/gu, ".")
+    .replace(/？/gu, "?").replace(/！/gu, "!").replace(/\s+/gu, " ").trim();
 }

@@ -1,4 +1,4 @@
-import { chineseGlossedText } from "./chinese-glosses.js?v=15";
+import { chineseGlossedText } from "./chinese-glosses.js?v=16";
 import { glossedExample } from "./glosses.js?v=15";
 
 export function clozeTemplate({ prompt, cue }) {

@@ -1,7 +1,7 @@
-import { chinese } from "./chinese.js?v=14";
+import { chinese } from "./chinese.js?v=16";
 import { english } from "./english.js?v=12";
 import { extraPractice } from "./teaching.js?v=12";
-import { chinesePlan, chineseMix } from "./chinese-plan.js?v=14";
+import { chinesePlan, chineseMix } from "./chinese-plan.js?v=16";
 import { englishPlan } from "./english-plan.js?v=12";
 import { audioLessons, topicSpeaking } from "./audio-lessons.js?v=13";
 

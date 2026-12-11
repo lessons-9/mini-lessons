@@ -1,16 +1,17 @@
-import { createReportView } from "./reports.js?v=15";
+import { createReportView } from "./reports.js?v=16";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=14";
+import { courses } from "./guided.js?v=16";
 import { createRankingView } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
-import { visualFor } from "./visuals.js?v=14";
+import { visualFor } from "./visuals.js?v=16";
 import { closeGloss, glossedExample } from "./glosses.js?v=15";
-import { chineseGlossedText } from "./chinese-glosses.js?v=15";
+import { chineseGlossedText, chineseReading } from "./chinese-glosses.js?v=16";
 import { comparisonVisual } from "./comparison-visuals.js?v=15";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
-import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=15";
+import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=16";
 import { celebration } from "./celebration.js";
+import { flagVisual } from "./color-flags.js";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -206,46 +207,28 @@ function weekVisual(markedDays, target) {
     element(markedDays.includes(index) ? "strong" : "span", index === target ? { class: "week-target" } : {}, day)));
 }
 
-function chineseExerciseAid(topic, index) {
-  if (topic.id === "everyday" && (index === 2 || index === 3)) {
-    const palette = index === 2
-      ? [["красный", "#d34451"], ["белый", "#fff"], ["зелёный", "#2f8458"]]
-      : [["синий", "#2f62b6"], ["чёрный", "#212128"], ["жёлтый", "#ffcb35"]];
-    return element("div", {
-      class: "color-sequence", role: "img", "data-prompt": "Выбери цвета по порядку.",
-      "aria-label": palette.map(([name]) => name).join(", "),
-    }, palette.map(([name, value]) => element("span", { title: name, style: `background-color:${value}` })));
-  }
-  if (topic.id === "time" && (index === 0 || index === 1)) return weekVisual([4]);
-  if (topic.id === "review" && index === 3) return weekVisual([2]);
-  return null;
-}
-
 function illustration(course, topic, step, exercise) {
   if (course.id === "english") return appearanceVisual(topic, step, exercise) ?? comparisonVisual(topic, step, exercise);
-  if (step.kind === "exercise") {
-    const aid = chineseExerciseAid(topic, step.exerciseIndex);
-    if (aid) return aid;
-  }
-  if (topic.id === "weekdays" && step.kind !== "exercise" && step.groupIndex < 3) {
-    const marked = step.kind === "word" ? ["一", "二", "三", "四", "五", "六", "日"].findIndex(day => step.word[0].includes(day)) : -1;
-    return weekVisual(marked >= 0 ? [marked] : [0, 1, 2, 3, 4, 5, 6].filter(index => Math.floor(index / 3) === step.groupIndex));
-  }
+  if (step.kind === "exercise" && exercise?.flag) return flagVisual(exercise.flag);
   const visual = visualFor(course, topic, step, exercise);
   if (!visual) return null;
+  if (visual.flag) return flagVisual(visual.flag);
   if (visual.days) return weekVisual(visual.days, visual.target);
   if (visual.strip) return element("div", { class: "picture-strip" }, visual.strip.map(illustratedPicture));
   if (visual.pair) return element("div", { class: "picture-pair" },
     illustratedPicture(visual.pair[0]), element("span", { class: "picture-order", "aria-label": "Затем", role: "img" }),
     illustratedPicture(visual.pair[1]));
-  if (visual.color) return element("div", { class: "color-shirt", role: "img", "aria-label": `Цвет: ${visual.name}`, style: `--shirt-color:${visual.color}` });
-  if (visual.count) return element("div", { class: "number-dots", role: "img", "aria-label": `Количество: ${visual.count}` },
-    Array.from({ length: visual.count }, () => element("span", {}, "")));
+  if (visual.count) return element("div", {
+    class: "count-apples", role: "img", "aria-label": `Яблоки, количество: ${visual.count}`,
+    "data-count": visual.count, style: `--apple-columns:${Math.min(5, visual.count)}`,
+  }, Array.from({ length: visual.count }, () => element("img", { src: "./art/chinese-count-apple.webp", alt: "", draggable: "false" })));
   return illustratedPicture(visual);
 }
 
 function illustratedPicture(visual) {
   const image = element("img", { src: visual.src, alt: visual.alt, draggable: "false" });
+  if (visual.familyFocus) return element("figure", { class: "family-scene" }, image,
+    visual.familyFocus.map(([x, y]) => element("span", { class: "family-arrow", "aria-hidden": "true", style: `left:${x}%;top:${y}%` })));
   const className = visual.mnemonic ? "flow-figure glyph-mnemonic" : "flow-figure";
   if (!visual.tile) return element("figure", { class: className }, image);
   const [col, row] = visual.tile;
@@ -340,6 +323,7 @@ function speakingContent(course, topic, step) {
   const card = element("div", { class: "contents question speaking" },
     element("div", { class: "quiz-head" }, `Задание ${countText(step.index + 1, step.group.drills.length)}`),
     element("h1", { tabindex: "-1" }, assignment.prompt),
+    course.id === "chinese" && assignment.mode !== "echo-audio" ? illustration(course, topic, step, exercise) : null,
     assignment.cue ? element("p", { class: "speaking-cue", ...htmlLanguage(assignment.cue, course) },
       showsOriginal ? solutionText(assignment.cue, course.id) : assignment.cue) : null,
     audioExample,
@@ -391,8 +375,8 @@ function wordContent(course, topic, step, action = advanceButton(), detailed = f
     element("h1", { class: "flow-term", tabindex: "-1", ...htmlLanguage(word, course) }, word),
     reading ? element("p", { class: "pinyin secondary", lang: "zh-Latn" }, reading) : null,
     element("p", { class: "flow-word-meaning" }, meaning),
-    detailed ? element("p", { class: "flow-rule-text" }, explanation) : null,
-    example(course, phrase),
+    detailed && explanation ? element("p", { class: "flow-rule-text" }, explanation) : null,
+    phrase ? example(course, phrase) : null,
     action);
 }
 
@@ -614,19 +598,22 @@ function practiceContent(course, topic) {
       const won = state.outcome === "correct";
       const target = paintChoice(true) || control;
       if (exercise.kind !== "choice") control.classList.add(won ? "answer-right" : "answer-wrong");
-      if (!won || state.wrongCount > 0) {
+      const solutions = exerciseSolutions(exercise, course.id);
+      const solution = won && exercise.kind === "order"
+        ? solutions.find(text => text.replace(/[^\p{L}\p{N}]/gu, "") === state.response?.replace(/[^\p{L}\p{N}]/gu, "")) ?? solutions[0]
+        : exercise.transcript ?? solutions[0];
+      const reading = course.id === "chinese" ? chineseReading(solution) || chineseReading(exercise.cue) : "";
+      const showExplanation = !won || state.wrongCount > 0 || exercise.flag;
+      if (showExplanation || reading) {
         feedback.hidden = false;
         feedback.className = won ? "feedback positive" : "feedback explanation";
-        const [canonical] = exerciseSolutions(exercise, course.id);
-        const solution = won && exercise.kind === "order" && course.id === "english"
-          ? state.response
-          : exercise.transcript ?? canonical;
-        const showSolution = exercise.kind === "order" || exercise.kind === "input" || cloze || exercise.transcript;
+        const showSolution = showExplanation && (exercise.kind === "order" || exercise.kind === "input" || cloze || exercise.transcript);
         feedback.replaceChildren(
           ...[
             showSolution ? element("strong", { class: "answer-solution", ...htmlLanguage(solution, course) }, solutionText(solution, course.id)) : null,
-            exercise.breakdown ? element("p", { class: "answer-breakdown" }, element("b", {}, "Дословно"), " ", exercise.breakdown) : null,
-            exercise.feedback ? element("p", {}, exercise.feedback) : null,
+            reading ? element("p", { class: "answer-reading", lang: "zh-Latn-pinyin" }, reading) : null,
+            showExplanation && exercise.breakdown ? element("p", { class: "answer-breakdown" }, element("b", {}, "Дословно"), " ", exercise.breakdown) : null,
+            showExplanation && exercise.feedback ? element("p", {}, exercise.feedback) : null,
           ].filter(Boolean),
         );
       }
