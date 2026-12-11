@@ -1,6 +1,6 @@
 import { loadRecording, speakingAssignment } from "./recordings.js?v=13";
 import { resultArchive } from "./result-archive.js";
-import { exerciseSolutions } from "./feedback.js?v=16";
+import { exerciseSolutions } from "./feedback.js?v=17";
 
 function reportElement(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -76,7 +76,8 @@ function reportEntryText(entry, audioFiles) {
     entry.revealed ? "Правильный ответ был показан." : "",
     entry.hintUsed ? "Подсказка открывалась." : "",
     entry.solutions.length ? `Принимается: ${entry.solutions.join(" / ")}` : "Задание ещё не закончено.",
-    entry.solutions.length && entry.exercise.breakdown ? `Дословно: ${entry.exercise.breakdown}` : "",
+    entry.solutions.length && (entry.exercise.readingBreakdown || entry.exercise.breakdown)
+      ? `Дословно: ${entry.exercise.readingBreakdown || entry.exercise.breakdown}` : "",
     entry.solutions.length ? entry.exercise.feedback : "",
   ].filter(Boolean).join("\n");
 }
@@ -135,7 +136,8 @@ function reportTopic(topic, recordings, answersGroup) {
       entry.revealed ? reportElement("p", { class: "secondary" }, "Правильный ответ был показан.") : null,
       entry.hintUsed ? reportElement("p", { class: "secondary" }, "Подсказка открывалась.") : null,
       entry.solutions.length ? reportElement("p", {}, "Принимается: ", entry.solutions.join(" / ")) : reportElement("p", { class: "secondary" }, "Задание ещё не закончено."),
-      entry.solutions.length && entry.exercise.breakdown ? reportElement("p", { class: "secondary" }, "Дословно: ", entry.exercise.breakdown) : null,
+      entry.solutions.length && (entry.exercise.readingBreakdown || entry.exercise.breakdown)
+        ? reportElement("p", { class: "secondary" }, "Дословно: ", entry.exercise.readingBreakdown || entry.exercise.breakdown) : null,
       entry.solutions.length ? reportElement("p", { class: "secondary" }, entry.exercise.feedback) : null);
   });
   detail.append(reportElement("ol", { class: "report-entries" }, entries));

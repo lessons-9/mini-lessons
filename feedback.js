@@ -1,5 +1,5 @@
-import { chineseGlossedText } from "./chinese-glosses.js?v=16";
-import { glossedExample } from "./glosses.js?v=15";
+import { chineseGlossedText } from "./chinese-glosses.js?v=17";
+import { glossedExample } from "./glosses.js?v=17";
 
 export function clozeTemplate({ prompt, cue }) {
   return [prompt, cue].find(value => /_{2,}/u.test(value ?? ""));

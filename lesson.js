@@ -1,17 +1,18 @@
-import { createReportView } from "./reports.js?v=16";
+import { createReportView } from "./reports.js?v=17";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=16";
+import { courses } from "./guided.js?v=17";
 import { createRankingView } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
-import { visualFor } from "./visuals.js?v=16";
-import { closeGloss, glossedExample } from "./glosses.js?v=15";
-import { chineseGlossedText, chineseReading } from "./chinese-glosses.js?v=16";
-import { comparisonVisual } from "./comparison-visuals.js?v=15";
+import { visualFor } from "./visuals.js?v=17";
+import { closeGloss, glossedExample } from "./glosses.js?v=17";
+import { chineseGlossedText, chineseReading } from "./chinese-glosses.js?v=17";
+import { comparisonVisual } from "./comparison-visuals.js?v=17";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
-import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=16";
+import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=17";
 import { celebration } from "./celebration.js";
-import { flagVisual } from "./color-flags.js";
+import { flagVisual } from "./color-flags.js?v=17";
+import { russianChineseGlossedText } from "./russian-chinese-glosses.js";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -284,6 +285,30 @@ function audioControl(exercise, label = "Прослушать") {
   return element("div", { class: "audio-control" }, audio, button, status);
 }
 
+function exerciseGlosses(text, course) {
+  if (/[а-яё]/iu.test(text)) return course.id === "chinese" ? russianChineseGlossedText(text) : text;
+  return course.id === "chinese" ? chineseGlossedText(text) : glossedExample(text);
+}
+
+function chineseTask(exercise, prompt, cue, cloze) {
+  if (exercise.display) return exercise.display;
+  if (exercise.kind === "order") return { label: prompt, target: cue };
+  if (cloze) return { label: "Дополни фразу", target: prompt, cue };
+  if (cue && /\p{Script=Han}/u.test(cue)) return { label: prompt, target: cue, question: true };
+  const quoted = /«([^»]+)»/u.exec(prompt);
+  if (quoted) return { label: prompt.startsWith("Спроси") ? "Подбери вопрос" : "Подбери перевод", target: quoted[1] };
+  if (exercise.audio) return { label: "Послушай", target: prompt };
+  return { target: prompt, cue };
+}
+
+function taskHeading(course, task, id) {
+  const heading = element("h1", { id, tabindex: "-1", class: "question-target", ...htmlLanguage(task.target, course) },
+    exerciseGlosses(task.target, course));
+  const label = task.label ? element("p", { class: "exercise-direction" },
+    task.question ? exerciseGlosses(task.label, course) : task.label) : null;
+  return element("div", { class: "exercise-task" }, label, heading);
+}
+
 function speakingContent(course, topic, step) {
   const { exerciseIndex } = step;
   const exercise = topic.exercises[exerciseIndex];
@@ -322,9 +347,11 @@ function speakingContent(course, topic, step) {
   }
   const card = element("div", { class: "contents question speaking" },
     element("div", { class: "quiz-head" }, `Задание ${countText(step.index + 1, step.group.drills.length)}`),
-    element("h1", { tabindex: "-1" }, assignment.prompt),
     course.id === "chinese" && assignment.mode !== "echo-audio" ? illustration(course, topic, step, exercise) : null,
-    assignment.cue ? element("p", { class: "speaking-cue", ...htmlLanguage(assignment.cue, course) },
+    course.id === "chinese" && assignment.cue
+      ? taskHeading(course, { label: assignment.prompt, target: assignment.cue }, "speaking-heading")
+      : element("h1", { tabindex: "-1" }, assignment.prompt),
+    course.id !== "chinese" && assignment.cue ? element("p", { class: "speaking-cue", ...htmlLanguage(assignment.cue, course) },
       showsOriginal ? solutionText(assignment.cue, course.id) : assignment.cue) : null,
     audioExample,
     recordingPanel({
@@ -384,6 +411,12 @@ function practiceContent(course, topic) {
   const content = element("div", { class: "contents" });
   const length = session.sequence.length;
   if (session.index === length) {
+    if (session.preview) {
+      content.append(element("div", { class: "completion" },
+        element("h1", { tabindex: "-1" }, "Практика завершена"),
+        controlShelf([element("a", { class: "btn primary", href: `#${course.id}/topics` }, "К темам")])));
+      return content;
+    }
     if (session.retry) {
       content.append(element("div", { class: "completion" },
         element("h1", { tabindex: "-1" }, "Повторение завершено"),
@@ -425,10 +458,10 @@ function practiceContent(course, topic) {
   const check = element("button", { class: "btn primary", type: "submit", disabled: "" }, "Проверить");
   const topicProgress = topicKey(course, topic);
   const answer = exercise.answer;
-  const history = !session.retry && session.index < flowPosition(course, topic);
+  const history = !session.retry && !session.preview && session.index < flowPosition(course, topic);
   const previous = profile.attempts[key];
   const checkpoint = profile.checked[topicProgress];
-  const state = !history && !session.retry && checkpoint?.exerciseIndex === exerciseIndex ? checkpoint : { exerciseIndex };
+  const state = !history && !session.retry && !session.preview && checkpoint?.exerciseIndex === exerciseIndex ? checkpoint : { exerciseIndex };
   if (history) {
     const last = previous?.answers?.at(-1);
     state.outcome = previous?.revealed ? "revealed" : last?.correct ? "correct" : "history";
@@ -438,15 +471,13 @@ function practiceContent(course, topic) {
   const art = illustration(course, topic, step, exercise);
   const cloze = Boolean(clozeTemplate(exercise));
   const prompt = cloze ? exercise.prompt : art?.dataset?.prompt ?? exercise.prompt;
-  const exerciseText = text => {
-    if (/[а-яё]/i.test(text)) return text;
-    return course.id === "english" ? glossedExample(text) : chineseGlossedText(text);
-  };
-  const heading = element("h1", { id: "question-heading", tabindex: "-1", ...htmlLanguage(prompt, course) }, exerciseText(prompt));
-  if (art) form.append(art);
-  form.append(heading);
   const cue = cloze ? exercise.cue : art?.dataset?.hideCue === "true" ? "" : art?.dataset?.cue ?? exercise.cue;
-  if (cue) form.append(element("p", { class: cloze ? "exercise-cloze-cue" : "secondary", ...htmlLanguage(cue, course) }, exerciseText(cue)));
+  const questionId = "question-heading";
+  const task = course.id === "chinese" ? chineseTask(exercise, prompt, cue, cloze) : { target: prompt, cue };
+  if (art) form.append(art);
+  if (course.id === "chinese") form.append(taskHeading(course, task, questionId));
+  else form.append(element("h1", { id: questionId, tabindex: "-1", ...htmlLanguage(prompt, course) }, exerciseGlosses(prompt, course)));
+  if (task.cue) form.append(element("p", { class: cloze ? "exercise-cloze-cue" : "secondary", ...htmlLanguage(task.cue, course) }, exerciseGlosses(task.cue, course)));
   if (exercise.audio) form.append(audioControl(exercise));
 
   function clearFeedback() {
@@ -458,7 +489,7 @@ function practiceContent(course, topic) {
   }
 
   function makeChoice() {
-    const options = element("div", { class: "options", role: "group", "aria-labelledby": heading.id });
+    const options = element("div", { class: "options", role: "group", "aria-labelledby": questionId });
     for (const option of exercise.options) {
       const button = element("button", { type: "button", "aria-pressed": String(option === value), ...htmlLanguage(option, course) }, option);
       button.addEventListener("click", () => {
@@ -535,7 +566,7 @@ function practiceContent(course, topic) {
   form.append(control, hint, feedback, controlShelf([check, next], toggleHint));
 
   function remember() {
-    if (!session.retry) profile.checked[topicProgress] = state;
+    if (!session.retry && !session.preview) profile.checked[topicProgress] = state;
     saveProfiles();
   }
 
@@ -599,20 +630,24 @@ function practiceContent(course, topic) {
       const target = paintChoice(true) || control;
       if (exercise.kind !== "choice") control.classList.add(won ? "answer-right" : "answer-wrong");
       const solutions = exerciseSolutions(exercise, course.id);
-      const solution = won && exercise.kind === "order"
+      const readback = exercise.readingBreakdown ? exercise.cue : exercise.breakdown ? exercise.transcript : "";
+      const solution = readback || (won && exercise.kind === "order"
         ? solutions.find(text => text.replace(/[^\p{L}\p{N}]/gu, "") === state.response?.replace(/[^\p{L}\p{N}]/gu, "")) ?? solutions[0]
-        : exercise.transcript ?? solutions[0];
+        : exercise.transcript ?? solutions[0]);
       const reading = course.id === "chinese" ? chineseReading(solution) || chineseReading(exercise.cue) : "";
-      const showExplanation = !won || state.wrongCount > 0 || exercise.flag;
+      const showExplanation = !won || state.wrongCount > 0 || exercise.flag || readback;
       if (showExplanation || reading) {
         feedback.hidden = false;
         feedback.className = won ? "feedback positive" : "feedback explanation";
-        const showSolution = showExplanation && (exercise.kind === "order" || exercise.kind === "input" || cloze || exercise.transcript);
+        const showSolution = showExplanation && (readback || exercise.kind === "order" || exercise.kind === "input" || cloze || exercise.transcript);
+        const breakdown = exercise.readingBreakdown || exercise.breakdown;
         feedback.replaceChildren(
           ...[
             showSolution ? element("strong", { class: "answer-solution", ...htmlLanguage(solution, course) }, solutionText(solution, course.id)) : null,
             reading ? element("p", { class: "answer-reading", lang: "zh-Latn-pinyin" }, reading) : null,
-            showExplanation && exercise.breakdown ? element("p", { class: "answer-breakdown" }, element("b", {}, "Дословно"), " ", exercise.breakdown) : null,
+            showExplanation && breakdown ? element("p", { class: "answer-breakdown" }, element("b", {}, "Дословно"), " ", breakdown) : null,
+            exercise.wordParts ? element("p", { class: "answer-word-parts" }, "Разбор слова ",
+              exercise.wordParts.map(word => solutionText(word, course.id))) : null,
             showExplanation && exercise.feedback ? element("p", {}, exercise.feedback) : null,
           ].filter(Boolean),
         );
@@ -706,6 +741,13 @@ function topicsPage(course) {
     state: mixedLocked(course, item) ? "locked" : isDone(course, item) ? "done" : item === current ? "current" : "available",
   }));
   const page = topicsContent({ course, topics });
+  if (course.id === "chinese") {
+    const audio = course.topics.find(topic => topic.id === "audio");
+    const speaking = course.topics.find(topic => topic.id === "actions");
+    page.querySelector(".flow-topic-list").before(element("nav", { class: "flow-media-links", "aria-label": "Устная практика" },
+      element("a", { class: "btn flow-secondary", href: `${routeUrl(course, audio)}/listening` }, "Аудирование"),
+      element("a", { class: "btn flow-secondary", href: `${routeUrl(course, speaking)}/speaking` }, "Говорение")));
+  }
   const links = element("div", { class: "flow-secondary-actions" },
     element("a", { class: "btn flow-secondary", href: `#${course.id}/results` }, "Результаты"),
     current.words?.length ? element("a", { class: "btn flow-secondary", href: routeUrl(course, current, "reference") }, "Справочник по текущей теме") : null,
@@ -768,14 +810,23 @@ function render(focusHeading = false) {
     if (currentRoute !== route) {
       session = exerciseSession(course, topic, mode);
       if (mode === "practice" && referenceIndex === "last") session.index = Math.min(session.index, Math.max(0, session.sequence.length - 1));
+      if (mode === "practice" && referenceIndex === "listening" && topic.id === "audio") {
+        session.index = 0;
+        session.preview = true;
+      }
       if (mode === "practice" && referenceIndex === "speaking") {
-        const first = session.sequence.findIndex(step => step.kind === "exercise" && topic.exercises[step.exerciseIndex].kind === "speak");
-        if (first > 0) session.index = Math.min(session.index, first - 1);
+        const speech = session.sequence.find(step => step.kind === "exercise" && topic.exercises[step.exerciseIndex].kind === "speak");
+        if (speech) {
+          const first = session.sequence.findIndex(step => step.group === speech.group);
+          session.sequence = session.sequence.slice(first);
+          session.index = 0;
+          session.preview = true;
+        }
       }
     }
     currentRoute = route;
     const locked = mixedLocked(course, topic);
-    if (mode === "practice" && !locked && (profile.recent[course.id] !== topic.id || profile.lastCourse !== course.id)) {
+    if (mode === "practice" && !session.preview && !locked && (profile.recent[course.id] !== topic.id || profile.lastCourse !== course.id)) {
       profile.recent[course.id] = topic.id;
       profile.lastCourse = course.id;
       saveProfiles();
@@ -785,7 +836,7 @@ function render(focusHeading = false) {
     const back = mode === "reference"
       ? backControl(previousWord >= 0 ? `${routeUrl(course, topic, mode)}/${previousWord}` : topicsUrl)
       : session.index > 0 && !locked ? backControl()
-        : backControl(mode === "retry" ? `${homeUrl}/results` : previousTopic && isDone(course, previousTopic)
+        : backControl(mode === "retry" ? `${homeUrl}/results` : session.preview ? topicsUrl : previousTopic && isDone(course, previousTopic)
           ? `${routeUrl(course, previousTopic)}/last` : homeUrl);
     const toolbar = element("div", { class: "flow-toolbar" },
       element("span", { class: "flow-count" }, mode === "reference" ? "Справочник" : topic.title),
@@ -884,7 +935,7 @@ main.addEventListener("click", event => {
   const topic = course.topics.find(item => item.id === topicId);
   const browsingEarlier = !session.retry && session.index < flowPosition(course, topic);
   session.index = command === "restart" ? 0 : session.index + 1;
-  if (session.retry || (browsingEarlier && command !== "restart")) {
+  if (session.retry || session.preview || (browsingEarlier && command !== "restart")) {
     window.scrollTo(0, 0);
     render(true);
     return;

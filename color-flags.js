@@ -22,11 +22,13 @@ const flags = {
 };
 
 function colorChoice(flag, prompt, options, correctIndex, feedback) {
+  const target = flag === "japan" ? "Цвета флага" : flag === "france" ? "Слева направо" : "Сверху вниз";
   return {
     kind: "choice",
     flag,
     prompt,
     cue: "",
+    display: { label: flag === "japan" ? "Выбери два цвета" : "Выбери цвета по порядку", target },
     options,
     answer: options[correctIndex],
     feedback,

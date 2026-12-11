@@ -107,12 +107,19 @@ body:has(.focused-flow) {
 .gloss-unit { position: relative; white-space: nowrap; }
 .gloss-token[lang="zh"] { padding-inline: 1px; }
 .gloss-reading { display: block; margin-bottom: 3px; color: var(--flow-violet-dark); }
+.gloss-han { display: block; font-size: 1.18em; }
 .gloss-token { display: inline; border: 0; padding: 0; color: #3e2e59; background: none; font: inherit; text-decoration: underline dotted #826696; text-underline-offset: .23em; cursor: pointer; }
 .gloss-token:hover, .gloss-token[aria-expanded="true"] { color: var(--flow-violet-dark); background: #f3e7fb; }
 .gloss-popover { position: absolute; z-index: 3; bottom: calc(100% + 6px); left: 50%; transform: translateX(calc(-50% + var(--gloss-shift, 0px))); padding: 7px 10px; max-width: min(13.5rem, 76vw); min-width: 6rem; width: max-content; white-space: normal; border: 1px solid var(--flow-edge); border-radius: 9px; background: #fff; box-shadow: 0 4px 12px #29164020; color: #392952; font-size: .9rem; font-weight: 600; line-height: 1.35; }
 .flow-card.lesson-card:has(.gloss-popover) { overflow: visible; }
 .exercise-cloze-cue { color: var(--flow-ink); font-size: 1.12rem; font-weight: 650; line-height: 1.7; }
 .exercise-cloze-cue[lang="zh"] { font-size: 1.28rem; }
+.exercise-task { display: grid; gap: 3px; }
+.exercise-task .exercise-direction { margin: 0; color: #665a75; font-size: .88rem; font-weight: 570; line-height: 1.4; }
+.flow-card .question h1.question-target { margin: 0; font-size: clamp(1.48rem, 7vw, 2rem); line-height: 1.35; }
+.answer-word-parts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; }
+.flow-media-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-block-end: 6px; }
+.flow-media-links .btn { padding-inline: 5px; }
 .picture-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: 5px; max-width: 22rem; width: 100%; margin-inline: auto; }
 .picture-strip .flow-tile { width: min(100%, 124px); }
 .speaking .flow-tile { width: 74px; }
@@ -447,6 +454,7 @@ img.flow-figure {
 .flow-figure.glyph-mnemonic > img,
 .glyph-mnemonic .flow-tile { width: clamp(110px, 42vw, 154px); }
 .flow-figure.glyph-mnemonic > img { height: clamp(100px, 39vw, 144px); }
+.flow-card:has([lang="zh"]) .question > .flow-figure > img { width: clamp(95px, 34vw, 130px); height: clamp(84px, 31vw, 120px); }
 .picture-strip .glyph-mnemonic > img { width: min(100%, 125px); height: clamp(78px, 31vw, 112px); }
 
 .flow-card .flow-word-card .flow-term {

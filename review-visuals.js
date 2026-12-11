@@ -1,4 +1,4 @@
-import { glossedExample } from "./glosses.js?v=15";
+import { glossedExample } from "./glosses.js?v=17";
 
 const reviewers = {
   A: { name: "Milo", avatar: "a" },

@@ -227,7 +227,7 @@ function dismissWithKeyboard(event) {
   if (event.key === "Escape") closeGloss();
 }
 
-function toggleGloss(unit, trigger, meaning, reading) {
+function toggleGloss(unit, trigger, meaning, reading, meaningLang) {
   const alreadyOpen = active?.trigger === trigger;
   closeGloss();
   if (alreadyOpen) return;
@@ -235,10 +235,16 @@ function toggleGloss(unit, trigger, meaning, reading) {
   const popup = document.createElement("span");
   popup.className = "gloss-popover";
   popup.id = "gloss-popover-" + (++nextTooltip);
-  popup.lang = "ru";
+  popup.lang = meaningLang;
   popup.setAttribute("role", "tooltip");
   popup.setAttribute("aria-live", "polite");
   unit.append(popup);
+  if (meaningLang === "zh") {
+    const characters = document.createElement("span");
+    characters.className = "gloss-han";
+    characters.textContent = meaning;
+    popup.append(characters);
+  }
   if (reading) {
     const pinyin = document.createElement("span");
     pinyin.className = "gloss-reading";
@@ -246,7 +252,7 @@ function toggleGloss(unit, trigger, meaning, reading) {
     pinyin.textContent = reading;
     popup.append(pinyin);
   }
-  popup.append(document.createTextNode(meaning));
+  if (meaningLang !== "zh") popup.append(document.createTextNode(meaning));
   trigger.setAttribute("aria-expanded", "true");
   trigger.setAttribute("aria-describedby", popup.id);
   unit.setAttribute("data-gloss-open", "");
@@ -268,7 +274,7 @@ function toggleGloss(unit, trigger, meaning, reading) {
   document.addEventListener("keydown", dismissWithKeyboard);
 }
 
-export function glossToken(text, meaning, { lang, reading } = {}) {
+export function glossToken(text, meaning, { lang, reading, meaningLang = "ru" } = {}) {
   const unit = document.createElement("span");
   unit.className = "gloss-unit";
   const trigger = document.createElement("button");
@@ -277,7 +283,7 @@ export function glossToken(text, meaning, { lang, reading } = {}) {
   if (lang) trigger.lang = lang;
   trigger.setAttribute("aria-expanded", "false");
   trigger.textContent = text;
-  trigger.addEventListener("click", () => toggleGloss(unit, trigger, meaning, reading));
+  trigger.addEventListener("click", () => toggleGloss(unit, trigger, meaning, reading, meaningLang));
   unit.append(trigger);
   return unit;
 }

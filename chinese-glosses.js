@@ -1,5 +1,5 @@
-import { chinese } from "./chinese.js?v=16";
-import { glossToken } from "./glosses.js?v=15";
+import { chinese } from "./chinese.js?v=17";
+import { glossToken } from "./glosses.js?v=17";
 
 const separateWords = new Set(["一份", "不放", "街上"]);
 
@@ -30,6 +30,8 @@ const words = new Map([
   ["绿茶", ["lǜchá", "зелёный чай"]],
   ["汉语", ["Hànyǔ", "китайский язык"]],
   ["汉字", ["hànzì", "иероглифы"]],
+  ["面", ["miàn", "в слове 面条 означает «мука» или «тесто»"]],
+  ["条", ["tiáo", "полоска; также счётное слово для длинных тонких предметов"]],
   ["吃饭", ["chīfàn", "есть"]],
   ["买单", ["mǎidān", "оплатить счёт. В кафе так просят счёт"]],
   ["点菜", ["diǎncài", "заказывать блюда"]],

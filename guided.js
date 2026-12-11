@@ -1,9 +1,10 @@
-import { chinese } from "./chinese.js?v=16";
+import { chinese } from "./chinese.js?v=17";
 import { english } from "./english.js?v=12";
 import { extraPractice } from "./teaching.js?v=12";
-import { chinesePlan, chineseMix } from "./chinese-plan.js?v=16";
+import { chinesePlan, chineseMix } from "./chinese-plan.js?v=17";
 import { englishPlan } from "./english-plan.js?v=12";
 import { audioLessons, topicSpeaking } from "./audio-lessons.js?v=13";
+import { chineseEarlyAudio } from "./chinese-early-audio.js";
 
 function guidedTopic(topic, groups, extras = [], mixed = false) {
   const exercises = [...topic.exercises, ...extras];
@@ -47,11 +48,11 @@ function listeningTopic({ topic, group }) {
   );
 }
 
-const chineseSpeaking = { ...topicSpeaking.chinese, weekdays: speakingSeries(audioLessons.chinese) };
+const chineseMedia = { ...chineseEarlyAudio, ...topicSpeaking.chinese, weekdays: speakingSeries(audioLessons.chinese) };
 const englishSpeaking = { ...topicSpeaking.english, basics: speakingSeries(audioLessons.english) };
 const chineseTopics = chineseOrder.map(id => guidedTopic(
   chinese.topics.find(topic => topic.id === id),
-  chineseSpeaking[id] ? [...chinesePlan[id], chineseSpeaking[id]] : chinesePlan[id],
+  chineseMedia[id] ? [...chinesePlan[id], chineseMedia[id]] : chinesePlan[id],
   extraPractice[id],
 ));
 const finalChinese = {
