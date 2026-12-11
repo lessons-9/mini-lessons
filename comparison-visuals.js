@@ -52,10 +52,25 @@ function visual(type, mode, entries, cue) {
     }
     const picture = node("img", "measurement-image");
     const asset = books ? booksByPages[value] : art[type][color] || art[type].default;
-    picture.src = `./art/${asset}.webp`;
     const colorName = type === "ruler" ? colors[color]?.replace(/ый$/u, "ая").replace(/ий$/u, "яя") : colors[color];
     picture.alt = id ? "" : colorName ? `${colorName} ${nouns[type].toLowerCase()}` : nouns[type];
     picture.draggable = false;
+    if (type === "ruler") {
+      const fallback = node("span", "ruler-fallback");
+      if (picture.alt) {
+        fallback.setAttribute("role", "img");
+        fallback.setAttribute("aria-label", picture.alt);
+      } else {
+        fallback.setAttribute("aria-hidden", "true");
+      }
+      picture.hidden = true;
+      picture.addEventListener("load", () => {
+        picture.hidden = false;
+        fallback.hidden = true;
+      }, { once: true });
+      figure.append(fallback);
+    }
+    picture.src = `./art/${asset}.webp`;
     figure.append(picture);
     const caption = node("div", "measurement-caption");
     if (id) caption.append(node("strong", "measurement-label", books ? `Книга ${id}` : id));

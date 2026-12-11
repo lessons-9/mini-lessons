@@ -37,7 +37,7 @@ export const english = {
         word('long', 'длинный', 'long, longer, the longest', 'The blue ruler is long.', 'Синяя линейка длинная.'),
         word('short', 'короткий, невысокий', 'short, shorter, the shortest', 'This pencil is short.', 'Этот карандаш короткий.'),
         word('tall', 'высокий', 'tall, taller, the tallest', 'This tree is tall.', 'Это дерево высокое.'),
-        word('than', 'чем', 'Ставим перед тем, с чем сравниваем.', 'The blue pencil is shorter than the red pencil.', 'Синий карандаш короче красного.'),
+        word('than', 'чем', 'Ставим перед тем, с чем сравниваем.', 'The blue pencil is shorter than the green pencil.', 'Синий карандаш короче зелёного.'),
         word('the', 'артикль, отдельно не переводится', 'В сочетании the tallest слово the стоит перед формой на -est. Вместе они означают «самый высокий».', 'That is the tallest tree in the park.', 'Это самое высокое дерево в парке.'),
         word('in the set', 'в наборе', 'Помогает назвать группу, из которой выбираем.', 'This is the longest pencil in the set.', 'Это самый длинный карандаш в наборе.'),
       ],

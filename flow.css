@@ -134,6 +134,19 @@ body:has(.focused-flow) {
 .measurement-image { display: block; width: 100%; height: auto; max-height: 76px; object-fit: contain; }
 .measurement-visual[data-mode="length"] .measurement-image { height: 17px; width: 100%; object-fit: fill; }
 .measurement-visual[data-object="ruler"][data-mode="length"] .measurement-image { height: 21px; }
+.ruler-fallback {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 1;
+  max-height: 76px;
+  border: 1px solid rgb(0 0 0 / 16%);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 8px, #f8f6ec 8px 10px) 5px 3px / calc(100% - 10px) 27% no-repeat,
+    linear-gradient(#ffffff25, transparent) var(--ruler-color, #397da3);
+}
+.measurement-item[data-color="green"] .ruler-fallback { --ruler-color: #427957; }
+.measurement-visual[data-mode="length"] .ruler-fallback { height: 21px; }
 .measurement-visual[data-mode="length"] .measurement-item:has(.measurement-caption) { grid-template-columns: minmax(0, 1fr) 4.5rem; }
 .measurement-visual[data-mode="height"] .measurement-art { width: auto; height: 66px; display: flex; justify-content: center; align-items: flex-end; }
 .measurement-visual[data-mode="height"] .measurement-image { width: auto; max-width: 100%; height: var(--extent, 100%); }

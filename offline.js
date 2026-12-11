@@ -1,4 +1,4 @@
-const version = "uroki-mini-offline-17";
+const version = "uroki-mini-offline-18";
 const root = new URL("./", self.location.href);
 const files = [
   "./", "./index.html", "./style.css", "./lesson.js", "./chinese.js",
@@ -65,13 +65,20 @@ self.addEventListener("fetch", event => {
   if (!supported.has(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(version);
+    const imageRequest = request.destination === "image";
+    if (imageRequest) {
+      const image = await cache.match(url.href);
+      if (image?.headers.get("content-type")?.startsWith("image/")) return image;
+    }
     try {
       const response = await fetch(request);
-      if (response.ok) await cache.put(url.href, response.clone()).catch(() => {});
+      if (response.ok && (!imageRequest || response.headers.get("content-type")?.startsWith("image/"))) {
+        await cache.put(url.href, response.clone()).catch(() => {});
+      }
       return response;
     } catch (error) {
       const cached = await cache.match(url.href);
-      if (cached) return cached;
+      if (cached && !imageRequest) return cached;
       throw error;
     }
   })());

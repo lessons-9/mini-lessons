@@ -1,12 +1,12 @@
 import { createReportView } from "./reports.js?v=17";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=17";
+import { courses } from "./guided.js?v=18";
 import { createRankingView } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
 import { visualFor } from "./visuals.js?v=17";
 import { closeGloss, glossedExample } from "./glosses.js?v=17";
 import { chineseGlossedText, chineseReading } from "./chinese-glosses.js?v=17";
-import { comparisonVisual } from "./comparison-visuals.js?v=17";
+import { comparisonVisual } from "./comparison-visuals.js?v=18";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
 import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=17";
