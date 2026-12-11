@@ -23,12 +23,13 @@ export function prepareReport(course, profile) {
       const answers = Array.isArray(attempt?.answers) ? attempt.answers.filter(answer => typeof answer?.text === "string" && answer.text.trim()) : [];
       const revealed = attempt?.revealed === true;
       const hintUsed = attempt?.hintUsed === true;
+      const solved = answers.some(answer => answer.correct === true);
       if (!answers.length && !revealed) return [];
       if (answers.length) counts.answered += 1;
       if (answers[0]?.correct === true) counts.firstTry += 1;
-      if (answers.some(answer => answer.correct === true)) counts.correct += 1;
+      if (solved) counts.correct += 1;
       if (revealed) counts.revealed += 1;
-      return [{ index: index + 1, exercise, answers, revealed, hintUsed, solutions: solutionsFor(exercise) }];
+      return [{ index: index + 1, exercise, answers, revealed, hintUsed, solutions: solved || revealed ? solutionsFor(exercise) : [] }];
     });
     return { title: topic.title, entries };
   }).filter(topic => topic.entries.length);
@@ -52,8 +53,8 @@ function reportEntryText(entry) {
     `${entry.index}. ${instruction}`,
     response + hint,
     entry.hintUsed ? "Подсказка открывалась." : "",
-    `Принимается: ${entry.solutions.join(" / ")}`,
-    entry.exercise.feedback,
+    entry.solutions.length ? `Принимается: ${entry.solutions.join(" / ")}` : "Задание ещё не закончено.",
+    entry.solutions.length ? entry.exercise.feedback : "",
   ].filter(Boolean).join("\n");
 }
 
@@ -74,8 +75,8 @@ function reportTopic(topic) {
           reportElement("li", {}, answer.text, reportElement("span", { class: "secondary" }, ` (${statusFor(answer)})`)))) : null,
         entry.revealed ? reportElement("p", { class: "secondary" }, "Правильный ответ был показан.") : null,
         entry.hintUsed ? reportElement("p", { class: "secondary" }, "Подсказка открывалась.") : null,
-        reportElement("p", {}, "Принимается: ", entry.solutions.join(" / ")),
-        reportElement("p", { class: "secondary" }, entry.exercise.feedback)))));
+        entry.solutions.length ? reportElement("p", {}, "Принимается: ", entry.solutions.join(" / ")) : reportElement("p", { class: "secondary" }, "Задание ещё не закончено."),
+        entry.solutions.length ? reportElement("p", { class: "secondary" }, entry.exercise.feedback) : null))));
 }
 
 function downloadReport(report, courseId) {
