@@ -104,7 +104,6 @@ body:has(.focused-flow) {
 @media (prefers-reduced-motion: reduce) { .answer-award { animation: none; } }
 .gloss-example { display: block; line-height: 1.75; }
 .gloss-unit { position: relative; white-space: nowrap; }
-.gloss-sentence { display: block; white-space: normal; }
 .gloss-token[lang="zh"] { padding-inline: 1px; }
 .gloss-reading { display: block; margin-bottom: 3px; color: var(--flow-violet-dark); }
 .gloss-token { display: inline; border: 0; padding: 0; color: #3e2e59; background: none; font: inherit; text-decoration: underline dotted #826696; text-underline-offset: .23em; cursor: pointer; }

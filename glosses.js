@@ -268,9 +268,9 @@ function toggleGloss(unit, trigger, meaning, reading) {
   document.addEventListener("keydown", dismissWithKeyboard);
 }
 
-export function glossToken(text, meaning, { lang, reading, sentence = false } = {}) {
+export function glossToken(text, meaning, { lang, reading } = {}) {
   const unit = document.createElement("span");
-  unit.className = sentence ? "gloss-unit gloss-sentence" : "gloss-unit";
+  unit.className = "gloss-unit";
   const trigger = document.createElement("button");
   trigger.className = "gloss-token";
   trigger.type = "button";

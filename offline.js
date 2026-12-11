@@ -1,4 +1,4 @@
-const version = "uroki-mini-offline-14";
+const version = "uroki-mini-offline-15";
 const root = new URL("./", self.location.href);
 const files = [
   "./", "./index.html", "./style.css", "./lesson.js", "./chinese.js",

@@ -1,15 +1,15 @@
-import { createReportView } from "./reports.js?v=14";
+import { createReportView } from "./reports.js?v=15";
 import { reportEndpoint } from "./delivery.js";
 import { courses } from "./guided.js?v=14";
 import { createRankingView } from "./ranking.js";
-import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=11";
+import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
 import { visualFor } from "./visuals.js?v=14";
-import { closeGloss, glossedExample, glossToken } from "./glosses.js?v=11";
-import { chineseGlossedText } from "./chinese-glosses.js?v=14";
-import { comparisonVisual } from "./comparison-visuals.js?v=11";
+import { closeGloss, glossedExample } from "./glosses.js?v=15";
+import { chineseGlossedText } from "./chinese-glosses.js?v=15";
+import { comparisonVisual } from "./comparison-visuals.js?v=15";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
-import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=14";
+import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=15";
 import { celebration } from "./celebration.js";
 
 const main = document.querySelector("main");
@@ -135,14 +135,9 @@ function countText(value, total) {
   return `${value} из ${total}`;
 }
 
-function example(course, [phrase, pronunciation, translation]) {
-  if (course.id === "english") {
-    return element("div", { class: "example" },
-      element("strong", { lang: "en", class: "gloss-example" }, glossedExample(phrase)));
-  }
+function example(course, phrase) {
   return element("div", { class: "example" },
-    element("strong", { lang: "zh", class: "gloss-example" },
-      glossToken(phrase, translation, { lang: "zh", reading: pronunciation, sentence: true })));
+    element("strong", { ...htmlLanguage(phrase, course), class: "gloss-example" }, solutionText(phrase, course.id)));
 }
 
 function normal(value) {
@@ -385,19 +380,19 @@ function ruleContent(course, topic, step) {
     illustration(course, topic, step),
     element("h1", { tabindex: "-1" }, group.title),
     group.rule ? element("p", { class: "flow-rule-text" }, group.rule) : null,
-    group.example ? example(course, group.example) : null,
+    group.example ? example(course, group.example[0]) : null,
     advanceButton());
 }
 
 function wordContent(course, topic, step, action = advanceButton(), detailed = false) {
-  const [word, reading, meaning, explanation, phrase, pronunciation, translation] = step.word;
+  const [word, reading, meaning, explanation, phrase] = step.word;
   return element("div", { class: "contents flow-word-card" },
     illustration(course, topic, step),
     element("h1", { class: "flow-term", tabindex: "-1", ...htmlLanguage(word, course) }, word),
     reading ? element("p", { class: "pinyin secondary", lang: "zh-Latn" }, reading) : null,
     element("p", { class: "flow-word-meaning" }, meaning),
     detailed ? element("p", { class: "flow-rule-text" }, explanation) : null,
-    example(course, [phrase, pronunciation, translation]),
+    example(course, phrase),
     action);
 }
 

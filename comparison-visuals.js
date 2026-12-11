@@ -1,4 +1,4 @@
-import { reviewVisual } from "./review-visuals.js?v=11";
+import { reviewVisual } from "./review-visuals.js?v=15";
 
 const art = {
   ruler: { blue: "blue-ruler", green: "green-ruler" },
