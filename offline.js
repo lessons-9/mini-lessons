@@ -1,4 +1,4 @@
-const version = "uroki-mini-offline-3";
+const version = "uroki-mini-offline-4";
 const root = new URL("./", self.location.href);
 const files = [
   "./", "./index.html", "./style.css", "./lesson.js", "./chinese.js",
@@ -7,6 +7,9 @@ const files = [
   "./flow.css", "./welcome.js", "./visuals.js", "./art/guide.webp",
   "./art/chinese-home.webp", "./art/english-pencils.webp", "./art/chinese-actions.webp",
   "./art/chinese-objects.webp", "./art/associations.webp", "./art/first-words.webp",
+  "./glosses.js", "./comparison-visuals.js", "./art/blue-ruler.webp", "./art/green-ruler.webp",
+  "./art/blue-pencil.webp", "./art/green-pencil.webp", "./art/orange-pencil.webp",
+  "./art/game.webp", "./art/pizza.webp", "./art/book.webp", "./art/tree.webp",
 ];
 const supported = new Set(files.map(path => new URL(path, root).href));
 

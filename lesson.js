@@ -4,6 +4,8 @@ import { courses } from "./guided.js";
 import { createRankingView, scoreFor } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js";
 import { visualFor } from "./visuals.js";
+import { glossedExample } from "./glosses.js";
+import { comparisonVisual } from "./comparison-visuals.js";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -16,7 +18,7 @@ let currentRoute;
 let session;
 
 function emptyProfile(name = "") {
-  return { name, attempts: {}, recent: {}, awards: {}, reviewed: {}, guidedPositions: {}, guidedCompleted: {}, checked: {}, flowPositions: {} };
+  return { name, attempts: {}, recent: {}, awards: {}, reviewed: {}, guidedPositions: {}, guidedCompleted: {}, checked: {}, flowPositions: {}, combos: {} };
 }
 
 try {
@@ -80,8 +82,22 @@ function flowPosition(course, topic) {
   if (saved === "done") return topic.flow.length;
   const index = topic.flow.findIndex(step => step.id === saved);
   if (index >= 0) return index;
+  const removedWord = /^word-(\d+)-\d+$/u.exec(saved);
+  if (removedWord) {
+    const updated = topic.flow.findIndex(step => step.id === `rule-${removedWord[1]}`);
+    if (updated >= 0) return updated;
+  }
   const previous = guidedPosition(course, topic);
-  return previous === topic.steps.length ? topic.flow.length : Math.max(0, topic.flow.findIndex(step => step.legacyIndex === previous));
+  if (previous === topic.steps.length) return topic.flow.length;
+  const indexBefore = topic.flow.findIndex(step => step.legacyIndex === previous);
+  if (indexBefore > 0) {
+    const target = topic.flow[indexBefore];
+    if (target.kind === "rule" && target.group.beforeWords) {
+      const firstWord = topic.flow.findIndex(step => step.kind === "word" && step.groupIndex === target.groupIndex);
+      if (firstWord >= 0) return firstWord;
+    }
+  }
+  return Math.max(0, indexBefore);
 }
 
 function isDone(course, topic) {
@@ -101,6 +117,10 @@ function countText(value, total) {
 }
 
 function example(course, [phrase, pronunciation, translation]) {
+  if (course.id === "english") {
+    return element("div", { class: "example" },
+      element("strong", { lang: "en", class: "gloss-example" }, glossedExample(phrase)));
+  }
   return element("div", { class: "example" },
     element("strong", htmlLanguage(phrase, course), phrase),
     pronunciation ? element("span", { class: "secondary pinyin", lang: "zh-Latn" }, pronunciation) : null,
@@ -148,6 +168,11 @@ function exerciseSession(course, topic, mode) {
 }
 
 function illustration(course, topic, step, exercise) {
+  if (course.id === "english") {
+    const comparison = comparisonVisual(topic, step, exercise);
+    if (comparison) return comparison;
+    if (exercise || ["basics", "spelling", "long-words", "good-bad", "review"].includes(topic.id)) return null;
+  }
   if (course.id === "chinese" && topic.id === "weekdays" && step.kind !== "exercise" && step.groupIndex < 3) {
     const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
     const marked = step.kind === "word" ? ["一", "二", "三", "四", "五", "六", "日"].findIndex(day => step.word[0].includes(day)) : -1;
@@ -167,8 +192,14 @@ function illustration(course, topic, step, exercise) {
 }
 
 function advanceButton() {
-  return element("div", { class: "flow-action-row" },
-    element("button", { class: "btn primary", type: "button", "data-command": "next" }, "Продолжить"));
+  return controlShelf([element("button", { class: "btn primary", type: "button", "data-command": "next" }, "Продолжить")]);
+}
+
+function controlShelf(primary, secondary) {
+  return element("div", { class: "flow-controls" },
+    element("div", { class: "flow-controls-inner" },
+      element("div", { class: "flow-hint-slot" }, secondary),
+      element("div", { class: "flow-action-row" }, primary)));
 }
 
 function ruleContent(course, topic, step) {
@@ -200,7 +231,7 @@ function practiceContent(course, topic) {
     if (session.retry) {
       content.append(element("div", { class: "completion" },
         element("h1", { tabindex: "-1" }, "Повторение завершено"),
-        element("div", { class: "flow-action-row" }, element("a", { class: "btn primary", href: routeUrl(course, topic) }, "Продолжить"))));
+        controlShelf([element("a", { class: "btn primary", href: routeUrl(course, topic) }, "Продолжить")])));
       return content;
     }
     const finished = lessonComplete(course);
@@ -209,8 +240,7 @@ function practiceContent(course, topic) {
     content.append(element("div", { class: "completion" },
       element("figure", { class: "flow-figure" }, element("img", { src: mascot, alt: "" })),
       element("h1", { tabindex: "-1" }, finished ? "Урок пройден" : "Тема пройдена"),
-      element("div", { class: "flow-action-row" },
-        element("a", { class: "btn primary", href: nextTopic ? routeUrl(course, nextTopic) : `#${course.id}/results` }, "Продолжить")),
+      controlShelf([element("a", { class: "btn primary", href: nextTopic ? routeUrl(course, nextTopic) : `#${course.id}/results` }, "Продолжить")]),
       element("div", { class: "flow-secondary-actions" },
         !finished ? element("button", { class: "btn flow-secondary", type: "button", "data-command": "restart" }, "Повторить тему") : null,
         mistakeIndices(course, topic).length ? element("a", { class: "btn flow-secondary", href: routeUrl(course, topic, "retry") }, "Повторить ошибки") : null)));
@@ -229,26 +259,37 @@ function practiceContent(course, topic) {
   const feedback = element("div", { class: "feedback", "aria-live": "polite", hidden: "" });
   const next = element("button", { class: "btn primary", type: "button", "data-command": "next", hidden: "" }, "Продолжить");
   const check = element("button", { class: "btn primary", type: "submit", disabled: "" }, "Проверить");
-  let value = exercise.kind === "order" ? [] : "";
   const topicProgress = topicKey(course, topic);
   const answer = exercise.answer;
+  const history = !session.retry && session.index < flowPosition(course, topic);
+  const previous = profile.attempts[key];
+  const checkpoint = profile.checked[topicProgress];
+  const state = !history && !session.retry && checkpoint?.exerciseIndex === exerciseIndex ? checkpoint : { exerciseIndex };
+  if (history) {
+    const last = previous?.answers?.at(-1);
+    state.outcome = previous?.revealed ? "revealed" : last?.correct ? "correct" : "history";
+    state.response = last?.text;
+  }
+  let value = exercise.kind === "order" ? (Array.isArray(state.selection) ? [...state.selection] : []) : state.selection ?? state.response ?? "";
   const heading = element("h1", { id: "question-heading", tabindex: "-1" }, exercise.prompt);
   const art = illustration(course, topic, step, exercise);
   if (art) form.append(art);
   form.append(heading);
-  if (exercise.cue) form.append(element("p", { class: "secondary", ...htmlLanguage(exercise.cue, course) }, exercise.cue));
+  const cue = art?.dataset?.hideCue === "true" ? "" : art?.dataset?.cue ?? exercise.cue;
+  if (cue) form.append(element("p", { class: "secondary", ...htmlLanguage(cue, course) }, cue));
 
   function clearFeedback() {
     if (!feedback.hidden) {
       feedback.hidden = true;
       feedback.replaceChildren();
     }
+    form.querySelectorAll(".answer-wrong").forEach(option => option.classList.remove("answer-wrong"));
   }
 
   function makeChoice() {
     const options = element("div", { class: "options", role: "group", "aria-labelledby": heading.id });
     for (const option of exercise.options) {
-      const button = element("button", { type: "button", "aria-pressed": "false", ...htmlLanguage(option, course) }, option);
+      const button = element("button", { type: "button", "aria-pressed": String(option === value), ...htmlLanguage(option, course) }, option);
       button.addEventListener("click", () => {
         if (value === option) return;
         clearFeedback();
@@ -264,14 +305,14 @@ function practiceContent(course, topic) {
 
   function makeOrder() {
     const assembly = element("div", { class: "options assembly", role: "group", "aria-label": "Ваше предложение" });
-    const bank = element("div", { class: "options", role: "group", "aria-label": "Доступные слова" });
+    const bank = element("div", { class: "options order-bank", role: "group", "aria-label": "Доступные слова" });
     const buttons = exercise.options.map((fragment, index) => {
       const button = element("button", { type: "button", ...htmlLanguage(fragment, course) }, fragment);
       button.addEventListener("click", () => {
         clearFeedback();
         value.push(index);
         updateOrder();
-        (buttons.find(item => !item.disabled) || check).focus();
+        (buttons.find(item => !item.disabled) || check).focus({ preventScroll: true });
       });
       return button;
     });
@@ -283,7 +324,7 @@ function practiceContent(course, topic) {
           clearFeedback();
           value = value.filter(item => item !== index);
           updateOrder();
-          buttons[index].focus();
+          buttons[index].focus({ preventScroll: true });
         });
         return button;
       }));
@@ -293,11 +334,12 @@ function practiceContent(course, topic) {
     }
     bank.append(...buttons);
     updateOrder();
-    return element("div", { class: "question" }, assembly, bank);
+    return element("div", { class: "order-controls" }, assembly, bank);
   }
 
   function makeInput() {
     const input = element("input", { class: "entry", "aria-label": "Ответ", placeholder: "Ответ", maxlength: "160", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    input.value = value;
     input.addEventListener("input", () => {
       clearFeedback();
       value = input.value;
@@ -316,83 +358,125 @@ function practiceContent(course, topic) {
     if (!hint.hidden) {
       const attempt = profile.attempts[key] ??= { answers: [], revealed: false };
       attempt.hintUsed = true;
-      saveProfiles();
+      state.hinted = true;
+      if (!session.retry) delete profile.combos[course.id];
+      remember();
     }
   });
-  form.append(control, hint, feedback,
-    element("div", { class: "flow-action-row" }, check, next),
-    element("div", { class: "flow-secondary-actions" }, toggleHint));
+  form.append(control, hint, feedback, controlShelf([check, next], toggleHint));
 
-  function remember(outcome) {
-    if (!session.retry) profile.checked[topicProgress] = { exerciseIndex, outcome };
+  function remember() {
+    if (!session.retry) profile.checked[topicProgress] = state;
+    saveProfiles();
   }
 
-  function finishAnswer(outcome, earned = 0, focus = false) {
+  function paintChoice(correct) {
+    if (exercise.kind !== "choice") return null;
+    let target = null;
+    for (const option of control.querySelectorAll("button")) {
+      if (correct && normal(option.textContent) === normal(answer)) {
+        option.classList.add("correct");
+        target = option;
+      } else if (option.getAttribute("aria-pressed") === "true") {
+        option.classList.add("answer-wrong");
+      }
+    }
+    return target;
+  }
+
+  function showAward(earned, combo, target) {
+    if (!earned) return;
+    const bubble = element("span", { class: "answer-award", role: "status" }, `+${earned}`,
+      combo > 1 ? element("span", { class: "answer-combo" }, `Комбо ×${combo}`) : null);
+    const position = target.getBoundingClientRect();
+    const anchor = form.getBoundingClientRect();
+    bubble.style.top = `${position.top - anchor.top + 2}px`;
+    bubble.style.right = `${Math.max(3, anchor.right - position.right + 4)}px`;
+    form.append(bubble);
+    window.setTimeout(() => bubble.remove(), 2350);
+    points.textContent = String(scoreFor(profile, course.id));
+  }
+
+  function showWrong() {
+    if (exercise.kind === "choice") paintChoice(false);
+    else control.classList.add("answer-wrong");
+    feedback.hidden = false;
+    feedback.className = "feedback retry";
+    check.disabled = true;
+    feedback.replaceChildren(element("strong", {}, "Попробуй ещё раз"));
+  }
+
+  function finishAnswer({ earned = 0, combo = 0, focus = false } = {}) {
     control.querySelectorAll("button").forEach(button => { button.disabled = true; });
     if (exercise.kind === "input") control.readOnly = true;
     hint.hidden = true;
     toggleHint.hidden = true;
     check.disabled = true;
     check.hidden = true;
-    feedback.hidden = false;
     next.hidden = false;
-
-    if (outcome === "revealed") {
-      const solution = exercise.kind === "order" ? answer[0].join(" ") : Array.isArray(answer) ? answer[0] : answer;
-      feedback.className = "feedback";
-      feedback.replaceChildren(element("strong", {}, "Правильный ответ"),
-        element("p", htmlLanguage(solution, course), solution),
-        element("p", {}, exercise.feedback),
-        element("p", { class: "secondary" }, "За это задание балл не начисляется."));
-    } else {
-      feedback.className = "feedback positive";
-      feedback.replaceChildren(element("strong", {}, "Верно"), element("p", {}, exercise.feedback));
-      if (earned) feedback.append(element("p", { class: "points-notice" }, "+ 1 за верный ответ"));
-      if (earned === 2) feedback.append(element("p", { class: "points-notice" }, "+ 1 без подсказки!"));
-      if (exercise.kind === "choice") control.querySelector('[aria-pressed="true"]')?.classList.add("correct");
-      points.textContent = String(scoreFor(profile, course.id));
+    if (state.outcome !== "history") {
+      const won = state.outcome === "correct";
+      const target = paintChoice(true) || control;
+      if (exercise.kind !== "choice") control.classList.add(won ? "answer-right" : "answer-wrong");
+      if (!won || state.wrongCount > 0) {
+        feedback.hidden = false;
+        feedback.className = won ? "feedback positive" : "feedback explanation";
+        const solution = exercise.kind === "order" ? answer[0].join(" ") : Array.isArray(answer) ? answer[0] : answer;
+        feedback.replaceChildren(element("p", {}, exercise.feedback));
+        if (!won && exercise.kind !== "choice") feedback.prepend(element("strong", { class: "answer-solution", ...htmlLanguage(solution, course) }, solution));
+      }
+      showAward(earned, combo, target);
     }
-    if (focus) next.focus();
+    if (focus) next.focus({ preventScroll: true });
   }
 
-  const checked = profile.checked[topicProgress];
-  if (!session.retry && checked?.exerciseIndex === exerciseIndex) finishAnswer(checked.outcome);
+  if (state.outcome) finishAnswer();
+  else if (state.wrongCount && state.selection !== undefined) showWrong();
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (check.disabled) return;
+    if (check.disabled || state.outcome) return;
     const correct = exercise.kind === "order"
       ? answer.some(sequence => sequence.every((fragment, index) => fragment === exercise.options[value[index]]))
       : (Array.isArray(answer) ? answer : [answer]).some(option => normal(option) === normal(value));
     const attempt = profile.attempts[key] ??= { answers: [], revealed: false };
-    const independent = !attempt.answers.length && !attempt.revealed && !attempt.hintUsed;
     const response = exercise.kind === "order" ? value.map(index => exercise.options[index]).join(" ") : value.trim();
     attempt.answers.push({ text: response, correct });
-    const earned = correct && !attempt.revealed && !profile.awards[key] ? (independent && !session.retry ? 2 : 1) : 0;
-    if (earned) profile.awards[key] = earned;
-    if (!session.retry && !correct) delete profile.reviewed[key];
-    if (session.retry && correct) profile.reviewed[key] = true;
-    if (correct) remember("correct");
-    saveProfiles();
+    state.selection = Array.isArray(value) ? [...value] : value;
+    state.response = response;
 
     if (correct) {
-      finishAnswer("correct", earned, true);
+      let combo = 0;
+      let earned = 0;
+      if (!profile.awards[key] && !attempt.revealed) {
+        const independent = !session.retry && !state.wrongCount && !state.hinted && !attempt.hintUsed && attempt.answers.length === 1;
+        if (independent) {
+          combo = (profile.combos[course.id] || 0) + 1;
+          profile.combos[course.id] = combo;
+        } else if (!session.retry) delete profile.combos[course.id];
+        earned = independent ? combo + 1 : 1;
+        profile.awards[key] = earned;
+      }
+      if (session.retry) profile.reviewed[key] = true;
+      state.outcome = "correct";
+      remember();
+      finishAnswer({ earned, combo, focus: true });
       return;
     }
 
-    feedback.hidden = false;
-    feedback.className = "feedback retry";
-    check.disabled = true;
-    feedback.replaceChildren(element("strong", {}, "Попробуй ещё раз"));
-    if (attempt.answers.filter(item => !item.correct).length >= 2) {
-      const revealButton = element("button", { class: "btn", type: "button" }, "Показать решение");
-      revealButton.addEventListener("click", () => {
-        attempt.revealed = true;
-        remember("revealed");
-        saveProfiles();
-        finishAnswer("revealed", 0, true);
-      });
-      feedback.append(revealButton);
+    if (!session.retry) {
+      delete profile.combos[course.id];
+      delete profile.reviewed[key];
+    }
+    state.wrongCount = (state.wrongCount || 0) + 1;
+    if (state.wrongCount >= 2) {
+      attempt.revealed = true;
+      state.outcome = "revealed";
+      remember();
+      finishAnswer({ focus: true });
+    } else {
+      remember();
+      showWrong();
     }
   });
   content.append(element("div", { class: "quiz-head" },
@@ -439,7 +523,7 @@ function topicsPage(course) {
 }
 
 function referencePage(course, topic, page) {
-  const words = topic.flow.filter(step => step.kind === "word");
+  const words = (topic.words ?? []).map(word => ({ kind: "word", word }));
   if (!words.length) {
     return element("div", { class: "contents guided-rule" },
       element("h1", { tabindex: "-1" }, topic.title),
@@ -449,8 +533,8 @@ function referencePage(course, topic, page) {
   const index = Number.isInteger(requested) ? Math.min(words.length - 1, Math.max(0, requested)) : 0;
   const more = index + 1 < words.length;
   const next = more ? `${routeUrl(course, topic, "reference")}/${index + 1}` : routeUrl(course, topic);
-  return wordContent(course, topic, words[index], element("div", { class: "flow-action-row" },
-    element("a", { class: "btn primary", href: next }, "Продолжить")), true);
+  return wordContent(course, topic, words[index], controlShelf([
+    element("a", { class: "btn primary", href: next }, "Продолжить")]), true);
 }
 
 function lockedMixedContent(course) {
@@ -458,7 +542,13 @@ function lockedMixedContent(course) {
   return element("div", { class: "contents guided-rule" },
     element("h1", { tabindex: "-1" }, "Смешанная практика"),
     element("p", {}, "Откроется после остальных тем."),
-    element("div", { class: "flow-action-row" }, element("a", { class: "btn primary", href: routeUrl(course, first) }, "Продолжить")));
+    controlShelf([element("a", { class: "btn primary", href: routeUrl(course, first) }, "Продолжить")]));
+}
+
+function backControl(href) {
+  const attributes = { class: "btn flow-back step-back", "aria-label": "Назад" };
+  return href ? element("a", { ...attributes, href }, "Назад")
+    : element("button", { ...attributes, type: "button", "data-command": "back" }, "Назад");
 }
 
 function render(focusHeading = false) {
@@ -479,8 +569,11 @@ function render(focusHeading = false) {
   const continueUrl = lessonComplete(course) ? `${homeUrl}/results` : routeUrl(course, resumeTopic(course));
   let view;
   if (focused) {
-    const route = routeUrl(course, topic, mode);
-    if (currentRoute !== route) session = exerciseSession(course, topic, mode);
+    const route = `${routeUrl(course, topic, mode)}${referenceIndex !== undefined ? `/${referenceIndex}` : ""}`;
+    if (currentRoute !== route) {
+      session = exerciseSession(course, topic, mode);
+      if (mode === "practice" && referenceIndex === "last") session.index = Math.min(session.index, Math.max(0, session.sequence.length - 1));
+    }
     currentRoute = route;
     const locked = mixedLocked(course, topic);
     if (mode === "practice" && !locked && (profile.recent[course.id] !== topic.id || profile.lastCourse !== course.id)) {
@@ -488,9 +581,17 @@ function render(focusHeading = false) {
       profile.lastCourse = course.id;
       saveProfiles();
     }
-    const toolbar = element("div", { class: "flow-toolbar" },
-      element("a", { class: "btn flow-back", href: mode === "retry" ? `${homeUrl}/results` : topicsUrl }, mode === "retry" ? "К результатам" : "К темам"),
-      element("span", { class: "flow-count" }, mode === "reference" ? "Справочник" : topic.title));
+    const previousTopic = course.topics[course.topics.indexOf(topic) - 1];
+    const previousWord = Number(referenceIndex || 0) - 1;
+    const back = mode === "reference"
+      ? backControl(previousWord >= 0 ? `${routeUrl(course, topic, mode)}/${previousWord}` : topicsUrl)
+      : session.index > 0 && !locked ? backControl()
+        : backControl(mode === "retry" ? `${homeUrl}/results` : previousTopic && isDone(course, previousTopic)
+          ? `${routeUrl(course, previousTopic)}/last` : homeUrl);
+    const toolbar = element("div", { class: "flow-toolbar" }, back,
+      element("span", { class: "flow-count" }, mode === "reference" ? "Справочник" : topic.title),
+      element("a", { class: "btn flow-back flow-to-topics", href: mode === "retry" ? `${homeUrl}/results` : topicsUrl },
+        mode === "retry" ? "К результатам" : "К темам"));
     const card = locked ? lockedMixedContent(course) : mode === "reference" ? referencePage(course, topic, referenceIndex) : practiceContent(course, topic);
     const meter = !locked && mode !== "reference" && session.sequence.length
       ? element("progress", { class: "flow-meter", value: session.index, max: session.sequence.length, "aria-label": "Прогресс темы" }) : null;
@@ -526,6 +627,10 @@ function render(focusHeading = false) {
         view = welcomeContent({ course, started: Boolean(profile.name && profile.recent[course.id]),
           startUrl: `${homeUrl}/intro`, continueUrl, topicsUrl, mascot });
     }
+    if (["intro", "name", "topics", "results"].includes(mode)) {
+      const back = mode === "name" && !profile.recent[course.id] ? `${homeUrl}/intro` : homeUrl;
+      view = element("div", { class: "flow-entry-frame" }, element("div", { class: "flow-toolbar" }, backControl(back)), view);
+    }
   }
 
   main.replaceChildren(element("div", { class: "flow-frame" }, view));
@@ -544,6 +649,12 @@ main.addEventListener("click", event => {
   if (!command) return;
   const [, language, topicId] = currentRoute.split(/[#/]/u);
   const course = courses[language];
+  if (command === "back") {
+    session.index = Math.max(0, session.index - 1);
+    window.scrollTo(0, 0);
+    render(true);
+    return;
+  }
   if (command === "restart-lesson") {
     if (!window.confirm("Пройти урок заново? Ответы по этому языку сбросятся, баллы сохранятся.")) return;
     const prefix = `${course.id}/`;
@@ -554,18 +665,22 @@ main.addEventListener("click", event => {
       }
     }
     if (profile.recent) delete profile.recent[course.id];
+    delete profile.combos[course.id];
     saveProfiles();
     location.hash = routeUrl(course, course.topics[0], "practice");
     return;
   }
   const topic = course.topics.find(item => item.id === topicId);
+  const browsingEarlier = !session.retry && session.index < flowPosition(course, topic);
   session.index = command === "restart" ? 0 : session.index + 1;
-  if (session.retry) {
+  if (session.retry || (browsingEarlier && command !== "restart")) {
+    window.scrollTo(0, 0);
     render(true);
     return;
   }
   const key = topicKey(course, topic);
   delete profile.checked[key];
+  if (command === "restart") delete profile.combos[course.id];
   const topicFinished = session.index === session.sequence.length;
   profile.flowPositions[key] = session.sequence[session.index]?.id || "done";
   if (topicFinished) profile.guidedCompleted[key] = true;

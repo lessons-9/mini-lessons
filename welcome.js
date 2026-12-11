@@ -26,12 +26,13 @@ export function welcomeContent({ course, started, startUrl, continueUrl, topicsU
       started ? action("Темы урока", topicsUrl, true) : null));
 }
 
-export function introContent({ continueUrl, mascot }) {
+export function introContent({ course, continueUrl, mascot }) {
   return screen("intro", "Повторим важные темы", mascotArt(mascot),
     node("div", { class: "flow-copy" },
       node("p", {}, "Можно остановиться и доделать урок позже. Прогресс сохраняется автоматически."),
       node("p", {}, "Перед уроком впиши имя."),
-      node("p", {}, "В заданиях есть подсказки. За ответ без подсказки получишь больше баллов.")),
+      node("p", {}, "В заданиях есть подсказки. За ответ без подсказки получишь больше баллов."),
+      course.id === "english" ? node("p", {}, "Нажми на подчёркнутое английское слово, чтобы увидеть его перевод.") : null),
     node("div", { class: "flow-actions" }, action("Продолжить", continueUrl)));
 }
 

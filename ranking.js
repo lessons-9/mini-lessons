@@ -18,7 +18,7 @@ export function scoreFor(profile, courseId) {
     const [course, topic, exercise, extra] = key.split("/");
     if (extra !== undefined || !rankingCourseIds.has(course) || !topic || !/^\d+$/.test(exercise ?? "")) continue;
     if (courseId !== undefined && courseId !== course) continue;
-    if (award === 1 || award === 2) score += award;
+    if (Number.isSafeInteger(award) && award > 0) score += award;
   }
   return score;
 }
@@ -47,7 +47,7 @@ export function createRankingView({ profiles, profile }) {
   const rankings = collectRanking(profiles);
   const view = rankElement("div", { class: "contents ranking" },
     rankElement("p", { class: "secondary ranking-scope" }, "Рейтинг на этом устройстве."),
-    rankElement("p", { class: "ranking-rules" }, "1 балл за верный ответ. Ещё 1 за первую попытку без подсказки."));
+    rankElement("p", { class: "ranking-rules" }, "Правильные ответы с первой попытки без подсказки дают 2, 3, 4 балла и дальше по одному дополнительному баллу за каждый ответ подряд."));
 
   if (!rankings.length) {
     view.append(rankElement("p", { class: "ranking-empty" }, "Впиши имя вверху, чтобы появиться в рейтинге."));

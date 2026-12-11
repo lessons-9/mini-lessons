@@ -17,11 +17,13 @@ function guidedTopic(topic, groups, extras = [], mixed = false) {
   });
   const flow = steps.flatMap((step, legacyIndex) => {
     if (step.kind === "exercise") return { ...step, legacyIndex, id: `exercise-${step.exerciseIndex}` };
-    const words = (step.group.words || []).map(label => topic.words?.find(word => word[0] === label)).filter(Boolean);
-    return [
-      { ...step, legacyIndex, id: `rule-${step.groupIndex}` },
-      ...words.map((word, index) => ({ ...step, kind: "word", word, id: `word-${step.groupIndex}-${index}` })),
-    ];
+    const words = (step.group.words || []).map((label, index) => {
+      const word = topic.words?.find(entry => entry[0] === label);
+      return word && !step.group.hideWordCards?.includes(label)
+        ? { ...step, kind: "word", word, id: `word-${step.groupIndex}-${index}` } : null;
+    }).filter(Boolean);
+    const rule = { ...step, legacyIndex, id: `rule-${step.groupIndex}` };
+    return step.group.beforeWords ? [...words, rule] : [rule, ...words];
   });
   return { ...topic, exercises, hints, steps, flow, mixed };
 }
