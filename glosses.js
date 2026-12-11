@@ -244,6 +244,7 @@ function toggleGloss(unit, trigger, meaning) {
   trigger.setAttribute("aria-describedby", popup.id);
   unit.setAttribute("data-gloss-open", "");
   active = { unit, trigger, popup };
+  trigger.dispatchEvent(new CustomEvent("lesson-gloss-opened", { bubbles: true }));
 
   const card = unit.closest(".flow-card, .flow-screen");
   if (card) {
