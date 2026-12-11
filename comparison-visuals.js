@@ -1,3 +1,5 @@
+import { reviewVisual } from "./review-visuals.js";
+
 const art = {
   ruler: { blue: "blue-ruler", green: "green-ruler" },
   pencil: { blue: "blue-pencil", green: "green-pencil", orange: "orange-pencil" },
@@ -25,19 +27,9 @@ function node(tag, className, value) {
   return element;
 }
 
-function rating(points, outOf) {
-  const bar = node("span", "measurement-rating");
-  bar.setAttribute("aria-hidden", "true");
-  for (let index = 0; index < outOf; index++) {
-    const mark = node("span", "measurement-mark");
-    if (index < points) mark.dataset.filled = "true";
-    bar.append(mark);
-  }
-  return bar;
-}
-
 function visual(type, mode, entries, cue) {
-  const panel = node("div", "measurement-visual");
+  const panel = mode === "score" ? reviewVisual(type, entries) : node("div", "measurement-visual");
+  if (!panel) return null;
   panel.dataset.mode = mode;
   panel.dataset.count = String(entries.length);
   panel.dataset.object = type;
@@ -46,7 +38,8 @@ function visual(type, mode, entries, cue) {
     if (compact) panel.dataset.cue = compact;
     else panel.dataset.hideCue = "true";
   }
-  for (const { id, color, value, unit, extent, maximum, focus } of entries) {
+  if (mode === "score") return panel;
+  for (const { id, color, value, unit, extent, focus } of entries) {
     const item = node("div", "measurement-item");
     if (id) item.dataset.item = id;
     if (color) item.dataset.color = color;
@@ -65,7 +58,6 @@ function visual(type, mode, entries, cue) {
     const caption = node("div", "measurement-caption");
     if (id) caption.append(node("strong", "measurement-label", id));
     if (value !== undefined) caption.append(node("span", "measurement-value", `${value} ${unit}`));
-    if (mode === "score") caption.append(rating(value, maximum));
     if (extent !== undefined && value !== undefined) figure.append(node("span", "measurement-scale"));
     item.append(figure);
     if (caption.childNodes.length) item.append(caption);
@@ -188,7 +180,7 @@ function illustratedSample(text) {
   if (/\bpizza\b/iu.test(text)) {
     return sampleRatings("pizza", text, ratedPizzas) ?? (/\bthis pizza\b/iu.test(text) ? visual("pizza", "items", [{}]) : null);
   }
-  if (/\bgame\b/iu.test(text)) return sampleRatings("game", text, ratedGames) ?? objectGroup("game", text);
+  if (/\bgame\b/iu.test(text)) return sampleRatings("game", text, ratedGames);
   if (/\bbook\b/iu.test(text)) return objectGroup("book", text);
   return null;
 }
@@ -208,7 +200,7 @@ export function comparisonVisual(topic, step, exercise) {
       const measured = quantified(type, "length", prompt, cue);
       if (measured) return measured;
     }
-    if (type === "game" || type === "book") {
+    if (type === "book") {
       const contextual = objectGroup(type, prompt);
       if (contextual) return contextual;
     }

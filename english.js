@@ -117,8 +117,8 @@ export const english = {
       exercises: [
         choice('Pizza A is ___ than pizza B.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5.', ['the best', 'worse', 'better'], 'better', 'У A оценка выше, чем у B. Better than значит «лучше, чем».'),
         choice('Pizza C is ___ than pizza B.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5.', ['worse', 'better', 'the worst'], 'worse', 'У C оценка ниже, чем у B. Worse than значит «хуже, чем».'),
-        choice('Pizza A is ___.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5. Пицца A лучше всех.', ['better', 'good', 'the best'], 'the best', 'У A самая высокая оценка. The best значит «лучше всех».'),
-        choice('Pizza C is ___.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5. Пицца C хуже всех.', ['the worst', 'bad', 'worse'], 'the worst', 'У C самая низкая оценка. The worst значит «хуже всех».'),
+        choice('Pizza A is ___.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5. Назови лучшую из трёх.', ['better', 'good', 'the best'], 'the best', 'У A больше всего звёзд. The best значит «лучше всех».'),
+        choice('Pizza C is ___.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5. Назови худшую из трёх.', ['the worst', 'bad', 'worse'], 'the worst', 'У C меньше всего звёзд. The worst значит «хуже всех».'),
         order('Собери предложение.', 'Тот результат хуже этого.', ['than', 'is', 'this one', 'That result', 'worse'], ['That result', 'is', 'worse', 'than', 'this one'], 'После is ставим worse, затем than и второй результат.'),
         input('This game is ___ than that one.', 'Эта игра лучше той. Впиши одно слово.', ['better'], 'У good сравнительная форма better.'),
         input('This is ___ result in the set.', 'Это худший результат из всего набора. Впиши два слова.', ['the worst'], 'У bad превосходная форма the worst.'),
