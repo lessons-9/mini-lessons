@@ -1,4 +1,4 @@
-import { reviewVisual } from "./review-visuals.js?v=10";
+import { reviewVisual } from "./review-visuals.js?v=11";
 
 const art = {
   ruler: { blue: "blue-ruler", green: "green-ruler" },
@@ -176,13 +176,13 @@ export function comparisonVisual(topic, step, exercise) {
   }
   const question = exercise ?? topic.exercises[step.exerciseIndex];
   if (!question) return null;
-  const { prompt, cue = "" } = question;
+  const { prompt, cue = "", visualCue = cue } = question;
   for (const [type, pattern] of Object.entries(objects)) {
     if (!pattern.test(`${prompt} ${cue}`)) continue;
-    const ratings = quantified(type, "score", prompt, cue);
+    const ratings = quantified(type, "score", prompt, visualCue);
     if (ratings) return ratings;
     if (type === "book" || type === "pencil") {
-      const measured = quantified(type, "length", prompt, cue);
+      const measured = quantified(type, "length", prompt, visualCue);
       if (measured) return measured;
     }
   }

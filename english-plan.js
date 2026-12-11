@@ -1,5 +1,5 @@
-function choice(prompt, cue, options, answer, feedback) {
-  return { kind: "choice", prompt, cue, options, answer, feedback };
+function choice(prompt, cue, options, answer, feedback, visualCue) {
+  return { kind: "choice", prompt, cue, options, answer, feedback, visualCue };
 }
 
 export const englishPlan = {
@@ -40,7 +40,7 @@ export const englishPlan = {
       words: ["nice"],
       drills: [
         0,
-        choice("This is the ___ card.", "Это самая симпатичная открытка. Используй nice.", ["nicest", "niceest", "nicer"], "nicest", "В nice уже есть e. Добавим только st."),
+        choice("This is the ___ card.", "Это самая симпатичная открытка.", ["nicest", "niceest", "nicer"], "nicest", "В nice уже есть e. Добавим только st."),
       ],
       hints: ["Буква e уже есть в nice.", "Для «самый» добавь к nice только st."],
     },
@@ -65,7 +65,7 @@ export const englishPlan = {
       rule: "У short на конце две согласные, r и t. Оставь их как есть и добавь -er или -est.",
       example: ["The green pencil is shorter than the blue pencil.", "", "Зелёный карандаш короче синего."],
       drills: [
-        choice("The green line is ___ than the blue line.", "Зелёная линия короче синей. Используй short.", ["shorter", "shortter", "the shortest"], "shorter", "В short на конце rt. Прибавляем er."),
+        choice("The green line is ___ than the blue line.", "Зелёная линия короче синей.", ["shorter", "shortter", "the shortest"], "shorter", "В short на конце rt. Прибавляем er."),
         5,
       ],
       hints: ["Посмотри на последние две буквы short.", "Оставь rt и добавь est."],
@@ -107,7 +107,7 @@ export const englishPlan = {
       hideWordCards: ["the best"],
       drills: [
         2,
-        choice("Game B is ___.", "Оценки: A 2 из 5, B 5 из 5, C 4 из 5. Назови лучшую из трёх.", ["good", "the best", "better"], "the best", "У игры B больше всего звёзд. Используем the best."),
+        choice("Game B is ___.", "Игра B лучшая из всех.", ["good", "the best", "better"], "the best", "У игры B больше всего звёзд. Используем the best.", "A 2 из 5, B 5 из 5, C 4 из 5."),
       ],
       hints: ["Выбирай из всех трёх пицц.", "Какая форма good подходит для выбора из всей группы?"],
     },
@@ -129,7 +129,7 @@ export const englishPlan = {
       hideWordCards: ["the worst"],
       drills: [
         3, 6,
-        choice("Game A is ___.", "Оценки: A 2 из 5, B 5 из 5, C 4 из 5. Назови худшую из трёх.", ["worse", "bad", "the worst"], "the worst", "У игры A меньше всего звёзд. The worst значит «хуже всех»."),
+        choice("Game A is ___.", "Игра A худшая из всех.", ["worse", "bad", "the worst"], "the worst", "У игры A меньше всего звёзд. The worst значит «хуже всех».", "A 2 из 5, B 5 из 5, C 4 из 5."),
       ],
       hints: ["Выбирай пиццу с самой низкой оценкой.", "Перед формой bad для «худший» поставь the.", "Посмотри, у какой игры самая низкая оценка."],
     },
@@ -198,7 +198,7 @@ export const englishPlan = {
         4,
         3,
         choice("Book C is ___ book on the shelf.", "Книга C самая интересная на полке.", ["more interesting", "the most interesting", "interesting"], "the most interesting", "Выбираем одну книгу из всех. Перед interesting ставим the most."),
-        choice("Sam is ___ than Alex.", "Сэму 12 лет, Алексу 13.", ["younger", "older", "the youngest"], "younger", "Сэму меньше лет. Younger than значит «младше, чем»."),
+        choice("Sam is ___ than Alex.", "Сэм младше Алекса.", ["younger", "older", "the youngest"], "younger", "Сэму меньше лет. Younger than значит «младше, чем»."),
         5,
       ],
       hints: [

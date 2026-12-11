@@ -6,16 +6,16 @@ const word = (term, meaning, explanation, example, translation) => [
   term, '', meaning, explanation, example, '', translation,
 ];
 
-const choice = (prompt, cue, options, answer, feedback) => ({
-  kind: 'choice', prompt, cue, options, answer, feedback,
+const choice = (prompt, cue, options, answer, feedback, visualCue) => ({
+  kind: 'choice', prompt, cue, options, answer, feedback, visualCue,
 });
 
 const order = (prompt, cue, options, correct, feedback, ...alternatives) => ({
   kind: 'order', prompt, cue, options, answer: [correct, ...alternatives], feedback,
 });
 
-const input = (prompt, cue, answer, feedback) => ({
-  kind: 'input', prompt, cue, answer, feedback,
+const input = (prompt, cue, answer, feedback, visualCue) => ({
+  kind: 'input', prompt, cue, answer, feedback, visualCue,
 });
 
 export const english = {
@@ -42,8 +42,8 @@ export const english = {
         word('in the set', 'в наборе', 'Помогает назвать группу, из которой выбираем.', 'This is the longest pencil in the set.', 'Это самый длинный карандаш в наборе.'),
       ],
       exercises: [
-        choice('Pencil A is ___ than pencil B.', 'A: 15 см, B: 10 см.', ['the longest', 'longer', 'long'], 'longer', 'Сравниваем два карандаша. К long прибавляем -er.'),
-        choice('Pencil C is ___.', 'A: 15 см, B: 10 см, C: 5 см. Сравни три карандаша.', ['shortest than', 'shorter', 'the shortest'], 'the shortest', 'Карандаш C самый короткий из трёх. Используем the shortest.'),
+        choice('Pencil A is ___ than pencil B.', 'Карандаш A длиннее карандаша B.', ['the longest', 'longer', 'long'], 'longer', 'Сравниваем два карандаша. К long прибавляем -er.', 'A: 15 см, B: 10 см.'),
+        choice('Pencil C is ___.', 'Карандаш C самый короткий.', ['shortest than', 'shorter', 'the shortest'], 'the shortest', 'Карандаш C самый короткий из трёх. Используем the shortest.', 'A: 15 см, B: 10 см, C: 5 см.'),
         choice('Leo is taller ___ Mia.', 'Лео выше Мии.', ['than', 'the', 'in'], 'than', 'Than показывает, с кем сравниваем Лео.'),
         choice('Mia is ___ tallest in the group.', 'Мия самая высокая в группе.', ['than', 'the', 'a'], 'the', 'В сочетании the tallest нужен артикль the.'),
         choice('The blue ruler is ___.', 'Синяя линейка длинная.', ['long', 'longer', 'the longest'], 'long', 'Называем признак одной линейки. Используем long.'),
@@ -68,13 +68,13 @@ export const english = {
         word('pretty', 'красивый, милый', 'pretty, prettier, the prettiest. Можно описывать открытки, цветы или рисунки.', 'This flower is prettier than that one.', 'Этот цветок красивее того.'),
       ],
       exercises: [
-        choice('This notebook is ___ than that one.', 'Используй nice.', ['niceer', 'the nicest', 'nicer'], 'nicer', 'В nice уже есть e. Добавим только r.'),
-        input('This is the ___ question.', 'Впиши форму easy. Слово the уже стоит в предложении.', ['easiest'], 'Меняем y на i и добавляем est: easiest.'),
-        choice('My bag is ___ than your bag.', 'Используй big.', ['biger', 'bigger', 'biggest'], 'bigger', 'Удваиваем g: bigger.'),
-        input('The tea is ___ than the milk.', 'Впиши форму hot.', ['hotter'], 'Удваиваем t: hotter.'),
-        choice('This flower is ___ than that one.', 'Используй pretty.', ['prettier', 'prettyer', 'the prettiest'], 'prettier', 'Меняем y на i и добавляем er: prettier.'),
-        choice('This is the ___ pencil.', 'Это самый короткий карандаш. Используй short.', ['shorttest', 'shorter', 'shortest'], 'shortest', 'У short в конце rt. Просто добавляем est: shortest.'),
-        input('This is the ___ bag.', 'Впиши форму big. Слово the уже стоит в предложении.', ['biggest'], 'Пишем две g и прибавляем est: biggest.'),
+        choice('This notebook is ___ than that one.', 'Эта тетрадь симпатичнее той.', ['niceer', 'the nicest', 'nicer'], 'nicer', 'В nice уже есть e. Добавим только r.'),
+        input('This is the ___ question.', 'Это самый лёгкий вопрос. Используй easy.', ['easiest'], 'Меняем y на i и добавляем est: easiest.'),
+        choice('My bag is ___ than your bag.', 'Моя сумка больше твоей.', ['biger', 'bigger', 'biggest'], 'bigger', 'Удваиваем g: bigger.'),
+        input('The tea is ___ than the milk.', 'Чай горячее молока. Используй hot.', ['hotter'], 'Удваиваем t: hotter.'),
+        choice('This flower is ___ than that one.', 'Этот цветок красивее того.', ['prettier', 'prettyer', 'the prettiest'], 'prettier', 'Меняем y на i и добавляем er: prettier.'),
+        choice('This is the ___ pencil.', 'Это самый короткий карандаш.', ['shorttest', 'shorter', 'shortest'], 'shortest', 'У short в конце rt. Просто добавляем est: shortest.'),
+        input('This is the ___ bag.', 'Это самая большая сумка. Используй big.', ['biggest'], 'Пишем две g и прибавляем est: biggest.'),
       ],
     },
     {
@@ -95,7 +95,7 @@ export const english = {
         choice('This is ___ picture in the book.', 'Это самая красивая картинка в книге.', ['most beautiful', 'more beautiful', 'the most beautiful'], 'the most beautiful', 'Выбираем из всех картинок в книге, поэтому ставим the most beautiful.'),
         choice('Task B is more ___ than task A.', 'Задание B труднее задания A.', ['difficult', 'difficulter', 'the most difficult'], 'difficult', 'С more само прилагательное остаётся прежним.'),
         order('Собери предложение.', 'Книга C самая интересная в списке.', ['interesting', 'Book C', 'in the list', 'the most', 'is'], ['Book C', 'is', 'the most', 'interesting', 'in the list'], 'The most ставим перед interesting, а in the list называет группу.'),
-        input('This picture is ___ than that one.', 'Используй beautiful. Впиши всю сравнительную форму.', ['more beautiful'], 'Сравнительная форма beautiful состоит из двух слов: more beautiful.'),
+        input('This picture is ___ than that one.', 'Эта картинка красивее той. Используй beautiful.', ['more beautiful'], 'Сравнительная форма beautiful состоит из двух слов: more beautiful.'),
       ],
     },
     {
@@ -115,10 +115,10 @@ export const english = {
         word('the worst', 'худший, хуже всех', 'Превосходная форма bad. Здесь пишем the.', 'That result is the worst.', 'Тот результат хуже всех.'),
       ],
       exercises: [
-        choice('Pizza A is ___ than pizza B.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5.', ['the best', 'worse', 'better'], 'better', 'У A оценка выше, чем у B. Better than значит «лучше, чем».'),
-        choice('Pizza C is ___ than pizza B.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5.', ['worse', 'better', 'the worst'], 'worse', 'У C оценка ниже, чем у B. Worse than значит «хуже, чем».'),
-        choice('Pizza A is ___.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5. Назови лучшую из трёх.', ['better', 'good', 'the best'], 'the best', 'У A больше всего звёзд. The best значит «лучше всех».'),
-        choice('Pizza C is ___.', 'Оценки за вкус: A 5 из 5, B 3 из 5, C 1 из 5. Назови худшую из трёх.', ['the worst', 'bad', 'worse'], 'the worst', 'У C меньше всего звёзд. The worst значит «хуже всех».'),
+        choice('Pizza A is ___ than pizza B.', 'Пицца A лучше пиццы B.', ['the best', 'worse', 'better'], 'better', 'У A оценка выше, чем у B. Better than значит «лучше, чем».', 'A 5 из 5, B 3 из 5, C 1 из 5.'),
+        choice('Pizza C is ___ than pizza B.', 'Пицца C хуже пиццы B.', ['worse', 'better', 'the worst'], 'worse', 'У C оценка ниже, чем у B. Worse than значит «хуже, чем».', 'A 5 из 5, B 3 из 5, C 1 из 5.'),
+        choice('Pizza A is ___.', 'Пицца A лучшая из всех.', ['better', 'good', 'the best'], 'the best', 'У A больше всего звёзд. The best значит «лучше всех».', 'A 5 из 5, B 3 из 5, C 1 из 5.'),
+        choice('Pizza C is ___.', 'Пицца C худшая из всех.', ['the worst', 'bad', 'worse'], 'the worst', 'У C меньше всего звёзд. The worst значит «хуже всех».', 'A 5 из 5, B 3 из 5, C 1 из 5.'),
         order('Собери предложение.', 'Тот результат хуже этого.', ['than', 'is', 'this one', 'That result', 'worse'], ['That result', 'is', 'worse', 'than', 'this one'], 'После is ставим worse, затем than и второй результат.'),
         input('This game is ___ than that one.', 'Эта игра лучше той. Впиши одно слово.', ['better'], 'У good сравнительная форма better.'),
         input('This is ___ result in the set.', 'Это худший результат из всего набора. Впиши два слова.', ['the worst'], 'У bad превосходная форма the worst.'),
@@ -148,8 +148,8 @@ export const english = {
         word('good-looking', 'привлекательный, симпатичный', 'Можно сказать more good-looking и the most good-looking.', 'The hero in the story is good-looking.', 'Герой сказки симпатичный.'),
       ],
       exercises: [
-        choice('Leo is ___ than Mia.', 'Лео 13 лет, Мии 11. Лео старше.', ['older', 'younger', 'the oldest'], 'older', 'Older than значит «старше, чем».'),
-        choice('Mia is ___ in the group.', 'Мии 11 лет, Сэму 12, Лео 13. Мия младше всех.', ['younger', 'the youngest', 'the oldest'], 'the youngest', 'Мия младше остальных. The youngest значит «самая младшая».'),
+        choice('Leo is ___ than Mia.', 'Лео старше Мии.', ['older', 'younger', 'the oldest'], 'older', 'Older than значит «старше, чем».'),
+        choice('Mia is ___ in the group.', 'Мия младше всех в группе.', ['younger', 'the youngest', 'the oldest'], 'the youngest', 'Мия младше остальных. The youngest значит «самая младшая».'),
         choice('Как описать волосы Алекса?', 'Выбери описание по картинке.', ['Alex has long, straight hair.', 'Alex has short, curly hair.', 'Alex has long, wavy hair.'], 'Alex has long, wavy hair.', 'Long значит «длинные», wavy значит «волнистые».'),
         choice('Mia has dark, curly hair and light eyes.', 'Выбери перевод.', ['У Мии светлые волнистые волосы и тёмные глаза.', 'У Мии тёмные кудрявые волосы и светлые глаза.', 'У Мии короткие прямые волосы и светлые глаза.'], 'У Мии тёмные кудрявые волосы и светлые глаза.', 'Dark значит «тёмные», curly значит «кудрявые», light eyes значит «светлые глаза».'),
         choice('Как описать волосы Лео и Сэма?', 'Выбери описание по картинке.', ['Leo has short, light hair and Sam has straight hair.', 'Leo has short, dark hair and Sam has wavy hair.', 'Leo has long, light hair and Sam has curly hair.'], 'Leo has short, light hair and Sam has straight hair.', 'Short значит «короткие», light значит «светлые», straight значит «прямые».'),
@@ -166,12 +166,12 @@ export const english = {
         rule('Данные о книгах', 'Book A: 20 страниц, оценка 4 из 5. Book B: 40 страниц, оценка 2 из 5. Book C: 60 страниц, оценка 5 из 5.', 'Book B is longer than book A.', 'Книга B длиннее книги A.'),
       ],
       exercises: [
-        choice('Book A is ___ than book C.', 'A: 20 страниц. C: 60 страниц. Сравни длину.', ['the shortest', 'longer', 'shorter'], 'shorter', 'У A меньше страниц, чем у C. Shorter than значит «короче, чем».'),
-        choice('Book C is ___ in the set.', 'A: 20 страниц. B: 40 страниц. C: 60 страниц. Сравни длину.', ['the longest', 'longer', 'the shortest'], 'the longest', 'У C больше всего страниц. The longest значит «самая длинная».'),
-        choice('Book A is ___ than book B.', 'Оценка A: 4 из 5. Оценка B: 2 из 5.', ['worse', 'better', 'the best'], 'better', 'У A оценка выше, чем у B. Здесь подходит better.'),
-        input('Book B is ___ than book C.', 'Оценка B: 2 из 5. Оценка C: 5 из 5. Впиши одно слово.', ['worse'], 'У B оценка хуже, чем у C. Нужна форма worse.'),
+        choice('Book A is ___ than book C.', 'Книга A короче книги C.', ['the shortest', 'longer', 'shorter'], 'shorter', 'У A меньше страниц, чем у C. Shorter than значит «короче, чем».', 'A: 20 страниц. C: 60 страниц.'),
+        choice('Book C is ___ in the set.', 'Книга C самая длинная в наборе.', ['the longest', 'longer', 'the shortest'], 'the longest', 'У C больше всего страниц. The longest значит «самая длинная».', 'A: 20 страниц. B: 40 страниц. C: 60 страниц.'),
+        choice('Book A is ___ than book B.', 'Книга A лучше книги B.', ['worse', 'better', 'the best'], 'better', 'У A оценка выше, чем у B. Здесь подходит better.', 'A: 4 из 5. B: 2 из 5.'),
+        input('Book B is ___ than book C.', 'Книга B хуже книги C.', ['worse'], 'У B оценка хуже, чем у C. Нужна форма worse.', 'B: 2 из 5. C: 5 из 5.'),
         order('Собери предложение о лучшей книге.', 'Оценки: A 4 из 5, B 2 из 5, C 5 из 5.', ['in the set', 'Book C', 'the best', 'is'], ['Book C', 'is', 'the best', 'in the set'], 'У C самая высокая оценка. The best значит «лучшая».'),
-        input('Book B is ___ in the set.', 'Оценки: A 4 из 5, B 2 из 5, C 5 из 5. Используй bad. Впиши два слова.', ['the worst'], 'У B самая низкая оценка из трёх. The worst значит «худшая».'),
+        input('Book B is ___ in the set.', 'Книга B худшая в наборе. Используй bad.', ['the worst'], 'У B самая низкая оценка из трёх. The worst значит «худшая».', 'A 4 из 5, B 2 из 5, C 5 из 5.'),
       ],
     },
   ],

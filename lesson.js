@@ -1,11 +1,12 @@
 import { createReportView } from "./reports.js?v=10";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=10";
+import { courses } from "./guided.js?v=11";
 import { createRankingView } from "./ranking.js";
-import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js";
-import { visualFor } from "./visuals.js?v=6";
-import { glossedExample } from "./glosses.js?v=10";
-import { comparisonVisual } from "./comparison-visuals.js?v=10";
+import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=11";
+import { visualFor } from "./visuals.js?v=11";
+import { closeGloss, glossedExample, glossToken } from "./glosses.js?v=11";
+import { chineseGlossedText } from "./chinese-glosses.js?v=11";
+import { comparisonVisual } from "./comparison-visuals.js?v=11";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel } from "./recordings.js";
 
@@ -138,9 +139,8 @@ function example(course, [phrase, pronunciation, translation]) {
       element("strong", { lang: "en", class: "gloss-example" }, glossedExample(phrase)));
   }
   return element("div", { class: "example" },
-    element("strong", htmlLanguage(phrase, course), phrase),
-    pronunciation ? element("span", { class: "secondary pinyin", lang: "zh-Latn" }, pronunciation) : null,
-    element("span", { class: "secondary" }, translation));
+    element("strong", { lang: "zh", class: "gloss-example" },
+      glossToken(phrase, translation, { lang: "zh", reading: pronunciation, sentence: true })));
 }
 
 function normal(value) {
@@ -202,10 +202,10 @@ function exerciseSession(course, topic, mode) {
   return { index: retry ? 0 : flowPosition(course, topic), retry, sequence };
 }
 
-function weekVisual(markedDays) {
+function weekVisual(markedDays, target) {
   const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   return element("div", { class: "week-visual", "aria-label": "Дни недели" }, days.map((day, index) =>
-    element(markedDays.includes(index) ? "strong" : "span", {}, day)));
+    element(markedDays.includes(index) ? "strong" : "span", index === target ? { class: "week-target" } : {}, day)));
 }
 
 function chineseExerciseAid(topic, index) {
@@ -235,12 +235,26 @@ function illustration(course, topic, step, exercise) {
   }
   const visual = visualFor(course, topic, step, exercise);
   if (!visual) return null;
+  if (visual.days) return weekVisual(visual.days, visual.target);
+  if (visual.strip) return element("div", { class: "picture-strip" }, visual.strip.map(illustratedPicture));
+  if (visual.pair) return element("div", { class: "picture-pair" },
+    illustratedPicture(visual.pair[0]), element("span", { class: "picture-order", "aria-label": "Затем", role: "img" }),
+    illustratedPicture(visual.pair[1]));
+  if (visual.color) return element("div", { class: "color-shirt", role: "img", "aria-label": `Цвет: ${visual.name}`, style: `--shirt-color:${visual.color}` });
+  if (visual.count) return element("div", { class: "number-dots", role: "img", "aria-label": `Количество: ${visual.count}` },
+    Array.from({ length: visual.count }, () => element("span", {}, "")));
+  return illustratedPicture(visual);
+}
+
+function illustratedPicture(visual) {
   const image = element("img", { src: visual.src, alt: visual.alt, draggable: "false" });
   if (!visual.tile) return element("figure", { class: "flow-figure" }, image);
   const [col, row] = visual.tile;
   image.style.left = `${col * -100}%`;
   image.style.top = `${row * -100}%`;
-  return element("figure", { class: "flow-figure" }, element("span", { class: "flow-tile" }, image));
+  const tile = element("span", { class: "flow-tile", style: `--tile-count:${visual.tiles ?? 2}` }, image);
+  if (visual.pointer) tile.append(element("span", { class: "scene-pointer", "data-target": visual.pointer, "aria-hidden": "true" }));
+  return element("figure", { class: "flow-figure" }, tile);
 }
 
 function advanceButton() {
@@ -337,7 +351,7 @@ function ruleContent(course, topic, step) {
   return element("div", { class: "contents guided-rule" },
     illustration(course, topic, step),
     element("h1", { tabindex: "-1" }, group.title),
-    element("p", { class: "flow-rule-text" }, group.rule),
+    group.rule ? element("p", { class: "flow-rule-text" }, group.rule) : null,
     group.example ? example(course, group.example) : null,
     advanceButton());
 }
@@ -403,13 +417,17 @@ function practiceContent(course, topic) {
   }
   let value = exercise.kind === "order" ? (Array.isArray(state.selection) ? [...state.selection] : []) : state.selection ?? state.response ?? "";
   const art = illustration(course, topic, step, exercise);
-  const prompt = art?.dataset?.prompt ?? exercise.prompt;
-  const exerciseText = text => course.id === "english" && !/[а-яё]/i.test(text) ? glossedExample(text) : text;
-  const heading = element("h1", { id: "question-heading", tabindex: "-1" }, exerciseText(prompt));
+  const cloze = [exercise.prompt, exercise.cue].some(text => /_{2,}/u.test(text ?? ""));
+  const prompt = cloze ? exercise.prompt : art?.dataset?.prompt ?? exercise.prompt;
+  const exerciseText = text => {
+    if (/[а-яё]/i.test(text)) return text;
+    return course.id === "english" ? glossedExample(text) : chineseGlossedText(text);
+  };
+  const heading = element("h1", { id: "question-heading", tabindex: "-1", ...htmlLanguage(prompt, course) }, exerciseText(prompt));
   if (art) form.append(art);
   form.append(heading);
-  const cue = art?.dataset?.hideCue === "true" ? "" : art?.dataset?.cue ?? exercise.cue;
-  if (cue) form.append(element("p", { class: "secondary", ...htmlLanguage(cue, course) }, exerciseText(cue)));
+  const cue = cloze ? exercise.cue : art?.dataset?.hideCue === "true" ? "" : art?.dataset?.cue ?? exercise.cue;
+  if (cue) form.append(element("p", { class: cloze ? "exercise-cloze-cue" : "secondary", ...htmlLanguage(cue, course) }, exerciseText(cue)));
   if (exercise.audio) form.append(audioControl(exercise));
 
   function clearFeedback() {
@@ -695,6 +713,7 @@ function backControl(href) {
 }
 
 function render(focusHeading = false) {
+  closeGloss();
   activeLessonAudio?.pause();
   activeLessonAudio = undefined;
   const [language, topicId, requestedMode, referenceIndex] = location.hash.slice(1).split("/");

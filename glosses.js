@@ -206,7 +206,7 @@ function glossFor(token, previous, following) {
   return Object.hasOwn(meanings, word) ? meanings[word] : undefined;
 }
 
-function closeGloss() {
+export function closeGloss() {
   if (!active) return;
   const { unit, trigger, popup } = active;
   trigger.setAttribute("aria-expanded", "false");
@@ -227,7 +227,7 @@ function dismissWithKeyboard(event) {
   if (event.key === "Escape") closeGloss();
 }
 
-function toggleGloss(unit, trigger, meaning) {
+function toggleGloss(unit, trigger, meaning, reading) {
   const alreadyOpen = active?.trigger === trigger;
   closeGloss();
   if (alreadyOpen) return;
@@ -239,7 +239,14 @@ function toggleGloss(unit, trigger, meaning) {
   popup.setAttribute("role", "tooltip");
   popup.setAttribute("aria-live", "polite");
   unit.append(popup);
-  popup.textContent = meaning;
+  if (reading) {
+    const pinyin = document.createElement("span");
+    pinyin.className = "gloss-reading";
+    pinyin.lang = "zh-Latn-pinyin";
+    pinyin.textContent = reading;
+    popup.append(pinyin);
+  }
+  popup.append(document.createTextNode(meaning));
   trigger.setAttribute("aria-expanded", "true");
   trigger.setAttribute("aria-describedby", popup.id);
   unit.setAttribute("data-gloss-open", "");
@@ -261,6 +268,20 @@ function toggleGloss(unit, trigger, meaning) {
   document.addEventListener("keydown", dismissWithKeyboard);
 }
 
+export function glossToken(text, meaning, { lang, reading, sentence = false } = {}) {
+  const unit = document.createElement("span");
+  unit.className = sentence ? "gloss-unit gloss-sentence" : "gloss-unit";
+  const trigger = document.createElement("button");
+  trigger.className = "gloss-token";
+  trigger.type = "button";
+  if (lang) trigger.lang = lang;
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.textContent = text;
+  trigger.addEventListener("click", () => toggleGloss(unit, trigger, meaning, reading));
+  unit.append(trigger);
+  return unit;
+}
+
 export function glossedExample(text) {
   const fragment = document.createDocumentFragment();
   const tokens = [...text.matchAll(englishWords)];
@@ -275,16 +296,7 @@ export function glossedExample(text) {
       return;
     }
 
-    const unit = document.createElement("span");
-    unit.className = "gloss-unit";
-    const trigger = document.createElement("button");
-    trigger.className = "gloss-token";
-    trigger.type = "button";
-    trigger.setAttribute("aria-expanded", "false");
-    trigger.textContent = token;
-    trigger.addEventListener("click", () => toggleGloss(unit, trigger, meaning));
-    unit.append(trigger);
-    fragment.append(unit);
+    fragment.append(glossToken(token, meaning));
   });
   if (cursor < text.length) fragment.append(text.slice(cursor));
   return fragment;
