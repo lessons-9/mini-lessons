@@ -93,6 +93,7 @@ body:has(.focused-flow) {
 .measurement-visual[data-mode="height"] .measurement-image { width: auto; max-width: 100%; height: var(--extent, 100%); }
 .measurement-item[data-focus="true"] { border: 1px solid #aa85ce; }
 .measurement-scale { display: block; height: 4px; background: repeating-linear-gradient(to right, #745989 0 1px, transparent 1px 9px); border-bottom: 1px solid #aa91ba; }
+.measurement-page-bar { display: block; height: 10px; border: 1px solid #8667ab; border-radius: 4px; background: repeating-linear-gradient(to bottom, #8667ab 0 1px, #eee5f8 1px 3px); }
 .measurement-visual[data-mode="height"] .measurement-scale { display: none; }
 .measurement-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; justify-content: center; font-size: .82rem; font-weight: 700; }
 .review-visual { display: grid; gap: 7px; margin: 0 0 5px; }
@@ -128,6 +129,8 @@ body:has(.focused-flow) {
 .week-visual { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 24rem; width: 100%; margin-inline: auto; }
 .week-visual > * { display: grid; place-items: center; min-height: 35px; border-radius: 6px; background: #f7f3fa; font-size: .82rem; }
 .week-visual strong { background: #e8d8fb; color: var(--flow-violet-dark); }
+.color-sequence { display: flex; justify-content: center; gap: 9px; }
+.color-sequence span { width: clamp(42px, 17vw, 64px); aspect-ratio: 1; border: 1px solid #5b5369; border-radius: 12px; }
 .flow-screen,
 .flow-card.lesson-card {
   border: 1px solid var(--flow-edge);

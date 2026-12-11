@@ -1,7 +1,7 @@
 import { chinese } from "./chinese.js";
-import { english } from "./english.js";
+import { english } from "./english.js?v=6";
 import { extraPractice } from "./teaching.js";
-import { chinesePlan, chineseMix } from "./chinese-plan.js";
+import { chinesePlan, chineseMix } from "./chinese-plan.js?v=6";
 import { englishPlan } from "./english-plan.js";
 
 function guidedTopic(topic, groups, extras = [], mixed = false) {

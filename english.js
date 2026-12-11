@@ -73,7 +73,7 @@ export const english = {
         choice('My bag is ___ than your bag.', 'Используй big.', ['biger', 'bigger', 'biggest'], 'bigger', 'Удваиваем g: bigger.'),
         input('The tea is ___ than the milk.', 'Впиши форму hot.', ['hotter'], 'Удваиваем t: hotter.'),
         choice('This flower is ___ than that one.', 'Используй pretty.', ['prettier', 'prettyer', 'the prettiest'], 'prettier', 'Меняем y на i и добавляем er: prettier.'),
-        choice('This is the ___ pencil.', 'Используй short.', ['shorttest', 'shorter', 'shortest'], 'shortest', 'У short в конце rt. Просто добавляем est: shortest.'),
+        choice('This is the ___ pencil.', 'Это самый короткий карандаш. Используй short.', ['shorttest', 'shorter', 'shortest'], 'shortest', 'У short в конце rt. Просто добавляем est: shortest.'),
         input('This is the ___ bag.', 'Впиши форму big. Слово the уже стоит в предложении.', ['biggest'], 'Пишем две g и прибавляем est: biggest.'),
       ],
     },

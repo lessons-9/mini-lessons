@@ -1,11 +1,11 @@
 import { createReportView } from "./reports.js";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js";
+import { courses } from "./guided.js?v=6";
 import { createRankingView, scoreFor } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js";
-import { visualFor } from "./visuals.js";
+import { visualFor } from "./visuals.js?v=6";
 import { glossedExample } from "./glosses.js";
-import { comparisonVisual } from "./comparison-visuals.js";
+import { comparisonVisual } from "./comparison-visuals.js?v=6";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -167,19 +167,36 @@ function exerciseSession(course, topic, mode) {
   return { index: retry ? 0 : flowPosition(course, topic), retry, sequence };
 }
 
-function illustration(course, topic, step, exercise) {
-  if (course.id === "english") {
-    const comparison = comparisonVisual(topic, step, exercise);
-    if (comparison) return comparison;
-    if (exercise || ["basics", "spelling", "long-words", "good-bad", "review"].includes(topic.id)) return null;
+function weekVisual(markedDays) {
+  const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  return element("div", { class: "week-visual", "aria-label": "Дни недели" }, days.map((day, index) =>
+    element(markedDays.includes(index) ? "strong" : "span", {}, day)));
+}
+
+function chineseExerciseAid(topic, index) {
+  if (topic.id === "everyday" && (index === 2 || index === 3)) {
+    const palette = index === 2
+      ? [["красный", "#d34451"], ["белый", "#fff"], ["зелёный", "#2f8458"]]
+      : [["синий", "#2f62b6"], ["чёрный", "#212128"], ["жёлтый", "#ffcb35"]];
+    return element("div", {
+      class: "color-sequence", role: "img", "data-prompt": "Выбери цвета по порядку.",
+      "aria-label": palette.map(([name]) => name).join(", "),
+    }, palette.map(([name, value]) => element("span", { title: name, style: `background-color:${value}` })));
   }
-  if (course.id === "chinese" && topic.id === "weekdays" && step.kind !== "exercise" && step.groupIndex < 3) {
-    const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  if (topic.id === "time" && (index === 0 || index === 1)) return weekVisual([4]);
+  if (topic.id === "review" && index === 3) return weekVisual([2]);
+  return null;
+}
+
+function illustration(course, topic, step, exercise) {
+  if (course.id === "english") return comparisonVisual(topic, step, exercise);
+  if (step.kind === "exercise") {
+    const aid = chineseExerciseAid(topic, step.exerciseIndex);
+    if (aid) return aid;
+  }
+  if (topic.id === "weekdays" && step.kind !== "exercise" && step.groupIndex < 3) {
     const marked = step.kind === "word" ? ["一", "二", "三", "四", "五", "六", "日"].findIndex(day => step.word[0].includes(day)) : -1;
-    return element("div", { class: "week-visual", "aria-label": "Дни недели" }, days.map((day, index) => {
-      const current = marked >= 0 ? marked === index : Math.floor(index / 3) === step.groupIndex;
-      return element(current ? "strong" : "span", {}, day);
-    }));
+    return weekVisual(marked >= 0 ? [marked] : [0, 1, 2, 3, 4, 5, 6].filter(index => Math.floor(index / 3) === step.groupIndex));
   }
   const visual = visualFor(course, topic, step, exercise);
   if (!visual) return null;
@@ -271,8 +288,8 @@ function practiceContent(course, topic) {
     state.response = last?.text;
   }
   let value = exercise.kind === "order" ? (Array.isArray(state.selection) ? [...state.selection] : []) : state.selection ?? state.response ?? "";
-  const heading = element("h1", { id: "question-heading", tabindex: "-1" }, exercise.prompt);
   const art = illustration(course, topic, step, exercise);
+  const heading = element("h1", { id: "question-heading", tabindex: "-1" }, art?.dataset?.prompt ?? exercise.prompt);
   if (art) form.append(art);
   form.append(heading);
   const cue = art?.dataset?.hideCue === "true" ? "" : art?.dataset?.cue ?? exercise.cue;

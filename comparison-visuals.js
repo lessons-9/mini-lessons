@@ -4,8 +4,6 @@ const art = {
   ruler: { blue: "blue-ruler", green: "green-ruler" },
   pencil: { blue: "blue-pencil", green: "green-pencil", orange: "orange-pencil" },
   pizza: { default: "pizza" },
-  game: { default: "game" },
-  book: { default: "book" },
   tree: { default: "tree" },
 };
 
@@ -45,20 +43,26 @@ function visual(type, mode, entries, cue) {
     if (color) item.dataset.color = color;
     if (focus) item.dataset.focus = "true";
     const figure = node("div", "measurement-art");
-    const picture = node("img", "measurement-image");
-    picture.src = `./art/${art[type][color] || art[type].default}.webp`;
-    const colorName = type === "ruler" ? colors[color]?.replace(/ый$/u, "ая").replace(/ий$/u, "яя") : colors[color];
-    picture.alt = id ? "" : colorName ? `${colorName} ${nouns[type].toLowerCase()}` : nouns[type];
-    picture.draggable = false;
     if (extent !== undefined) {
       item.style.setProperty("--extent", `${Math.round(extent * 100)}%`);
       figure.style.setProperty("--extent", `${Math.round(extent * 100)}%`);
     }
-    figure.append(picture);
+    if (type === "book") {
+      const pages = node("span", "measurement-page-bar");
+      pages.setAttribute("aria-hidden", "true");
+      figure.append(pages);
+    } else {
+      const picture = node("img", "measurement-image");
+      picture.src = `./art/${art[type][color] || art[type].default}.webp`;
+      const colorName = type === "ruler" ? colors[color]?.replace(/ый$/u, "ая").replace(/ий$/u, "яя") : colors[color];
+      picture.alt = id ? "" : colorName ? `${colorName} ${nouns[type].toLowerCase()}` : nouns[type];
+      picture.draggable = false;
+      figure.append(picture);
+    }
     const caption = node("div", "measurement-caption");
     if (id) caption.append(node("strong", "measurement-label", id));
     if (value !== undefined) caption.append(node("span", "measurement-value", `${value} ${unit}`));
-    if (extent !== undefined && value !== undefined) figure.append(node("span", "measurement-scale"));
+    if (type !== "book" && extent !== undefined && value !== undefined) figure.append(node("span", "measurement-scale"));
     item.append(figure);
     if (caption.childNodes.length) item.append(caption);
     panel.append(item);
@@ -125,22 +129,6 @@ function coloredLengths(type, text) {
   return visual(type, "length", availableColors.slice(0, 2).map((color, index) => ({ color, extent: before[index] })));
 }
 
-function objectGroup(type, text) {
-  const labels = labelledTerms(text, type);
-  if (/\bthan\b/iu.test(text)) {
-    if (labels.length === 2) return visual(type, "items", labels.map(id => ({ id })));
-    if (/\bthis (?:game|book)\b.*\bthan that one\b/iu.test(text)) {
-      return visual(type, "items", (type === "book" ? ["Эта", "Та"] : ["Эта игра", "Та игра"]).map(id => ({ id })));
-    }
-    return null;
-  }
-  if (labels.length && /\b(?:most|best|worst)\b/iu.test(text)) {
-    return visual(type, "items", ["A", "B", "C"].map(id => ({ id })));
-  }
-  if (/\b(?:in|on) the book\b|\bthis (?:game|book)\b/iu.test(text)) return visual(type, "items", [{}]);
-  return null;
-}
-
 function sampleRatings(type, text, table) {
   const labels = labelledTerms(text, type);
   const ids = /\bthan\b/iu.test(text) ? labels : /\b(?:best|worst)\b/iu.test(text) ? Object.keys(table) : [];
@@ -181,7 +169,6 @@ function illustratedSample(text) {
     return sampleRatings("pizza", text, ratedPizzas) ?? (/\bthis pizza\b/iu.test(text) ? visual("pizza", "items", [{}]) : null);
   }
   if (/\bgame\b/iu.test(text)) return sampleRatings("game", text, ratedGames);
-  if (/\bbook\b/iu.test(text)) return objectGroup("book", text);
   return null;
 }
 
@@ -200,17 +187,12 @@ export function comparisonVisual(topic, step, exercise) {
       const measured = quantified(type, "length", prompt, cue);
       if (measured) return measured;
     }
-    if (type === "book") {
-      const contextual = objectGroup(type, prompt);
-      if (contextual) return contextual;
-    }
   }
   if (/\bThe blue ruler is ___/iu.test(prompt) && !/\bthan\b/iu.test(prompt)) {
     return visual("ruler", "items", [{ color: "blue" }]);
   }
   if (/\bThis tree is ___/iu.test(prompt)) return trees();
   if (topic.id === "basics" && step.exerciseIndex === 6 && /самое высокое дерево/iu.test(cue)) return trees(true);
-  if (/\bThis is the ___ pencil\b/iu.test(prompt) && /\bshort\b/iu.test(cue)) return pencilSet("shortest");
   if (topic.id === "basics" && step.exerciseIndex === 5 && /зел[её]н/iu.test(cue)) {
     return visual("ruler", "length", [{ color: "green", extent: 2 / 3 }, { color: "blue", extent: 1 }]);
   }
