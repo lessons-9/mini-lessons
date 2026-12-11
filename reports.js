@@ -167,7 +167,7 @@ export function createReportView({ course, profile, endpoint, restart }) {
   section.append(
     reportElement("dl", { class: "report-stats" }, report.summary.map(([label, count]) =>
       reportElement("div", {}, reportElement("dt", {}, label), reportElement("dd", {}, count)))),
-    reportElement("div", { class: "action-row report-actions" }, restart, download, sendButton(url, report, course.id, status)),
+    reportElement("div", { class: "action-row report-actions" }, sendButton(url, report, course.id, status), restart, download),
     status,
     reportElement("div", { class: "report-topics" }, report.topics.map(reportTopic)));
   return section;

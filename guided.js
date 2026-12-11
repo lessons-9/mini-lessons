@@ -15,7 +15,15 @@ function guidedTopic(topic, groups, extras = [], mixed = false) {
     });
     return [{ kind: "rule", group, groupIndex }, ...drills];
   });
-  return { ...topic, exercises, hints, steps, groupCount: groups.length, mixed };
+  const flow = steps.flatMap((step, legacyIndex) => {
+    if (step.kind === "exercise") return { ...step, legacyIndex, id: `exercise-${step.exerciseIndex}` };
+    const words = (step.group.words || []).map(label => topic.words?.find(word => word[0] === label)).filter(Boolean);
+    return [
+      { ...step, legacyIndex, id: `rule-${step.groupIndex}` },
+      ...words.map((word, index) => ({ ...step, kind: "word", word, id: `word-${step.groupIndex}-${index}` })),
+    ];
+  });
+  return { ...topic, exercises, hints, steps, flow, mixed };
 }
 
 const chineseOrder = ["basics", "locations", "everyday", "actions", "weekdays", "time", "cafe"];
