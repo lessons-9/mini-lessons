@@ -43,7 +43,7 @@ export const english = {
       ],
       exercises: [
         choice('Pencil A is ___ than pencil B.', 'A: 15 см, B: 10 см.', ['the longest', 'longer', 'long'], 'longer', 'Сравниваем два карандаша. К long прибавляем -er.'),
-        choice('Pencil C is ___.', 'A: 15 см, B: 10 см, C: 5 см. Карандаш C самый короткий.', ['shortest than', 'shorter', 'the shortest'], 'the shortest', 'Карандаш C самый короткий из трёх. Используем the shortest.'),
+        choice('Pencil C is ___.', 'A: 15 см, B: 10 см, C: 5 см. Сравни три карандаша.', ['shortest than', 'shorter', 'the shortest'], 'the shortest', 'Карандаш C самый короткий из трёх. Используем the shortest.'),
         choice('Leo is taller ___ Mia.', 'Лео выше Мии.', ['than', 'the', 'in'], 'than', 'Than показывает, с кем сравниваем Лео.'),
         choice('Mia is ___ tallest in the group.', 'Мия самая высокая в группе.', ['than', 'the', 'a'], 'the', 'В сочетании the tallest нужен артикль the.'),
         choice('The blue ruler is ___.', 'Синяя линейка длинная.', ['long', 'longer', 'the longest'], 'long', 'Называем признак одной линейки. Используем long.'),

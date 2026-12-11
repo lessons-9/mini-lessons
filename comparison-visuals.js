@@ -17,6 +17,7 @@ const objects = {
 };
 const ratedPizzas = { A: 5, B: 3, C: 1 };
 const ratedGames = { A: 2, B: 5, C: 4 };
+const booksByPages = { 20: "book-thin", 40: "book-medium", 60: "book-thick" };
 
 function node(tag, className, value) {
   const element = document.createElement(tag);
@@ -26,9 +27,11 @@ function node(tag, className, value) {
 }
 
 function visual(type, mode, entries, cue) {
+  const books = type === "book" && mode === "length";
+  if (books && entries.some(({ value }) => !Object.hasOwn(booksByPages, value))) return null;
   const panel = mode === "score" ? reviewVisual(type, entries) : node("div", "measurement-visual");
   if (!panel) return null;
-  panel.dataset.mode = mode;
+  panel.dataset.mode = books ? "books" : mode;
   panel.dataset.count = String(entries.length);
   panel.dataset.object = type;
   if (cue !== undefined) {
@@ -47,20 +50,15 @@ function visual(type, mode, entries, cue) {
       item.style.setProperty("--extent", `${Math.round(extent * 100)}%`);
       figure.style.setProperty("--extent", `${Math.round(extent * 100)}%`);
     }
-    if (type === "book") {
-      const pages = node("span", "measurement-page-bar");
-      pages.setAttribute("aria-hidden", "true");
-      figure.append(pages);
-    } else {
-      const picture = node("img", "measurement-image");
-      picture.src = `./art/${art[type][color] || art[type].default}.webp`;
-      const colorName = type === "ruler" ? colors[color]?.replace(/ый$/u, "ая").replace(/ий$/u, "яя") : colors[color];
-      picture.alt = id ? "" : colorName ? `${colorName} ${nouns[type].toLowerCase()}` : nouns[type];
-      picture.draggable = false;
-      figure.append(picture);
-    }
+    const picture = node("img", "measurement-image");
+    const asset = books ? booksByPages[value] : art[type][color] || art[type].default;
+    picture.src = `./art/${asset}.webp`;
+    const colorName = type === "ruler" ? colors[color]?.replace(/ый$/u, "ая").replace(/ий$/u, "яя") : colors[color];
+    picture.alt = id ? "" : colorName ? `${colorName} ${nouns[type].toLowerCase()}` : nouns[type];
+    picture.draggable = false;
+    figure.append(picture);
     const caption = node("div", "measurement-caption");
-    if (id) caption.append(node("strong", "measurement-label", id));
+    if (id) caption.append(node("strong", "measurement-label", books ? `Книга ${id}` : id));
     if (value !== undefined) caption.append(node("span", "measurement-value", `${value} ${unit}`));
     if (type !== "book" && extent !== undefined && value !== undefined) figure.append(node("span", "measurement-scale"));
     item.append(figure);
@@ -112,7 +110,7 @@ function quantified(type, mode, prompt, cue) {
     return {
       id, ...quantity,
       color: type === "pencil" ? palette[index] : undefined,
-      extent: mode === "length" && max > 0 ? quantity.value / max : undefined,
+      extent: mode === "length" && type !== "book" && max > 0 ? quantity.value / max : undefined,
     };
   });
   return visual(type, mode, entries, remaining);

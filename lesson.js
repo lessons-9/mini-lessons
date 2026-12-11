@@ -1,11 +1,11 @@
 import { createReportView } from "./reports.js";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=8";
+import { courses } from "./guided.js?v=9";
 import { createRankingView, scoreFor } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js";
 import { visualFor } from "./visuals.js?v=6";
 import { glossedExample } from "./glosses.js?v=7";
-import { comparisonVisual } from "./comparison-visuals.js?v=7";
+import { comparisonVisual } from "./comparison-visuals.js?v=9";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 
 const main = document.querySelector("main");
