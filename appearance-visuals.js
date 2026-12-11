@@ -13,7 +13,6 @@ const details = {
   "dark hair": ["hair-dark", "Тёмные волосы."],
   "light hair": ["hair-light", "Светлые волосы."],
   "short hair": ["hair-short", "Короткие волосы."],
-  "long hair": ["hair-long", "Длинные волосы."],
   "light eyes": ["eyes-light", "Светлые глаза."],
 };
 
@@ -74,17 +73,10 @@ const drills = [
   [portrait("leo", { alt: "Лео со светлыми волосами." })],
 ];
 
-const rulePictures = [
-  [agePortrait("sam"), agePortrait("mia")],
-  [portrait("alex")],
-  [portrait("sam")],
-  [portrait("mia"), portrait("leo")],
-  [portrait("prince")],
-];
-
 const wordPortraits = {
-  young: [agePortrait("mia"), agePortrait("leo")],
+  young: [agePortrait("mia"), agePortrait("sam"), agePortrait("leo")],
   old: [agePortrait("leo"), agePortrait("mia")],
+  "long hair": [portrait("mia"), portrait("leo")],
   handsome: [portrait("prince")],
   "good-looking": [portrait("prince")],
 };
@@ -105,11 +97,7 @@ export function appearanceVisual(topic, step) {
     return visual;
   }
   if (step.kind === "rule") {
-    const items = rulePictures[step.groupIndex];
-    if (!items) return null;
-    const visual = figure(items, "portrait");
-    if (step.groupIndex === 2) visual.classList.add("appearance-focus-eyes");
-    return visual;
+    return step.groupIndex === 1 ? figure([portrait("alex")], "portrait") : null;
   }
   if (step.kind !== "word") return null;
   const word = step.word[0];

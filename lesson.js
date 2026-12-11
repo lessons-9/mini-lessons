@@ -1,12 +1,12 @@
 import { createReportView } from "./reports.js";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=7";
+import { courses } from "./guided.js?v=8";
 import { createRankingView, scoreFor } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js";
 import { visualFor } from "./visuals.js?v=6";
 import { glossedExample } from "./glosses.js?v=7";
 import { comparisonVisual } from "./comparison-visuals.js?v=7";
-import { appearanceVisual } from "./appearance-visuals.js";
+import { appearanceVisual } from "./appearance-visuals.js?v=8";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -83,9 +83,9 @@ function flowPosition(course, topic) {
   if (saved === "done") return topic.flow.length;
   const index = topic.flow.findIndex(step => step.id === saved);
   if (index >= 0) return index;
-  const removedWord = /^word-(\d+)-\d+$/u.exec(saved);
-  if (removedWord) {
-    const updated = topic.flow.findIndex(step => step.id === `rule-${removedWord[1]}`);
+  const removedStep = /^(?:rule|word)-(\d+)(?:-\d+)?$/u.exec(saved);
+  if (removedStep) {
+    const updated = topic.flow.findIndex(step => step.groupIndex === Number(removedStep[1]));
     if (updated >= 0) return updated;
   }
   const previous = guidedPosition(course, topic);
@@ -222,6 +222,13 @@ function controlShelf(primary, secondary) {
 
 function ruleContent(course, topic, step) {
   const { group } = step;
+  if (topic.mixed) {
+    return element("div", { class: "contents guided-rule flow-challenge" },
+      element("figure", { class: "flow-figure" }, element("img", { src: mascot, alt: "" })),
+      element("h1", { tabindex: "-1" }, "А теперь самое сложное!"),
+      element("p", { class: "flow-rule-text" }, "У тебя уже многое получилось. Дойдём до конца?"),
+      advanceButton());
+  }
   return element("div", { class: "contents guided-rule" },
     illustration(course, topic, step),
     element("h1", { tabindex: "-1" }, group.title),
@@ -545,7 +552,7 @@ function referencePage(course, topic, page) {
   if (!words.length) {
     return element("div", { class: "contents guided-rule" },
       element("h1", { tabindex: "-1" }, topic.title),
-      element("div", { class: "flow-action-row" }, element("a", { class: "btn primary", href: routeUrl(course, topic) }, "К уроку")));
+      controlShelf([element("a", { class: "btn primary", href: routeUrl(course, topic) }, "К уроку")]));
   }
   const requested = Number(page ?? 0);
   const index = Number.isInteger(requested) ? Math.min(words.length - 1, Math.max(0, requested)) : 0;
@@ -606,11 +613,12 @@ function render(focusHeading = false) {
       : session.index > 0 && !locked ? backControl()
         : backControl(mode === "retry" ? `${homeUrl}/results` : previousTopic && isDone(course, previousTopic)
           ? `${routeUrl(course, previousTopic)}/last` : homeUrl);
-    const toolbar = element("div", { class: "flow-toolbar" }, back,
+    const toolbar = element("div", { class: "flow-toolbar" },
       element("span", { class: "flow-count" }, mode === "reference" ? "Справочник" : topic.title),
       element("a", { class: "btn flow-back flow-to-topics", href: mode === "retry" ? `${homeUrl}/results` : topicsUrl },
         mode === "retry" ? "К результатам" : "К темам"));
     const card = locked ? lockedMixedContent(course) : mode === "reference" ? referencePage(course, topic, referenceIndex) : practiceContent(course, topic);
+    card.querySelector(".flow-hint-slot")?.prepend(back);
     const meter = !locked && mode !== "reference" && session.sequence.length
       ? element("progress", { class: "flow-meter", value: session.index, max: session.sequence.length, "aria-label": "Прогресс темы" }) : null;
     view = element("div", {}, toolbar, meter, element("article", { class: "lesson-card flow-card" }, card));
@@ -645,9 +653,12 @@ function render(focusHeading = false) {
         view = welcomeContent({ course, started: Boolean(profile.name && profile.recent[course.id]),
           startUrl: `${homeUrl}/intro`, continueUrl, topicsUrl, mascot });
     }
-    if (["intro", "name", "topics", "results"].includes(mode)) {
+    if (mode === "intro" || mode === "name") {
       const back = mode === "name" && !profile.recent[course.id] ? `${homeUrl}/intro` : homeUrl;
-      view = element("div", { class: "flow-entry-frame" }, element("div", { class: "flow-toolbar" }, backControl(back)), view);
+      view.querySelector(".flow-actions")?.prepend(element("div", { class: "flow-hint-slot" }, backControl(back)));
+      view = element("div", { class: "flow-entry-frame" }, view);
+    } else if (mode === "topics" || mode === "results") {
+      view = element("div", { class: "flow-entry-frame" }, element("div", { class: "flow-toolbar" }, backControl(homeUrl)), view);
     }
   }
 

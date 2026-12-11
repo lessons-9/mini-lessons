@@ -1,8 +1,8 @@
 import { chinese } from "./chinese.js";
-import { english } from "./english.js?v=7";
+import { english } from "./english.js?v=8";
 import { extraPractice } from "./teaching.js";
 import { chinesePlan, chineseMix } from "./chinese-plan.js?v=6";
-import { englishPlan } from "./english-plan.js?v=7";
+import { englishPlan } from "./english-plan.js?v=8";
 
 function guidedTopic(topic, groups, extras = [], mixed = false) {
   const exercises = [...topic.exercises, ...extras];
@@ -20,9 +20,10 @@ function guidedTopic(topic, groups, extras = [], mixed = false) {
     const words = (step.group.words || []).map((label, index) => {
       const word = topic.words?.find(entry => entry[0] === label);
       return word && !step.group.hideWordCards?.includes(label)
-        ? { ...step, kind: "word", word, id: `word-${step.groupIndex}-${index}` } : null;
+        ? { ...step, kind: "word", word, legacyIndex, id: `word-${step.groupIndex}-${index}` } : null;
     }).filter(Boolean);
     const rule = { ...step, legacyIndex, id: `rule-${step.groupIndex}` };
+    if (step.group.skipRule && words.length) return words;
     return step.group.beforeWords ? [...words, rule] : [rule, ...words];
   });
   return { ...topic, exercises, hints, steps, flow, mixed };

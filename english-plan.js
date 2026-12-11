@@ -137,6 +137,7 @@ export const englishPlan = {
   appearance: [
     {
       title: "Кто младше и кто старше",
+      skipRule: true,
       rule: "После is можно назвать возраст. Younger значит «младше», older значит «старше».",
       example: ["Sam is older than Mia.", "", "Сэм старше Мии."],
       words: ["young", "old"],
@@ -156,6 +157,7 @@ export const englishPlan = {
     },
     {
       title: "Цвет волос и глаз",
+      skipRule: true,
       rule: "Dark значит «тёмный», light значит «светлый». Поставь выбранное слово перед hair или eyes.",
       example: ["Sam has dark hair and light eyes.", "", "У Сэма тёмные волосы и светлые глаза."],
       words: ["dark hair", "light hair", "light eyes"],
@@ -167,6 +169,7 @@ export const englishPlan = {
     },
     {
       title: "У кого волосы длиннее",
+      skipRule: true,
       rule: "Long hair значит «длинные волосы», short hair значит «короткие волосы». Для сравнения скажи longer hair than.",
       example: ["Mia has longer hair than Leo.", "", "У Мии волосы длиннее, чем у Лео."],
       words: ["short hair", "long hair"],
@@ -175,6 +178,7 @@ export const englishPlan = {
     },
     {
       title: "Слова о внешности",
+      skipRule: true,
       rule: "Handsome и good-looking описывают приятную внешность.",
       example: ["The hero is good-looking.", "", "Герой симпатичный."],
       words: ["handsome", "good-looking"],

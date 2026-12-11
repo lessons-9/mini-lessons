@@ -49,16 +49,20 @@ body:has(.focused-flow) {
   box-shadow: 0 -7px 22px rgb(65 39 105 / 8%);
   pointer-events: auto;
 }
-.flow-controls .flow-hint-slot { display: flex; align-items: start; min-height: 46px; }
+.flow-hint-slot { display: flex; align-items: start; min-height: 46px; }
+.flow-hint-slot > :not(.step-back) { margin-inline-start: auto; }
 .flow-hint-slot .btn { min-height: 42px; }
 .flow-card .flow-controls .flow-action-row { margin: 0; }
-.flow-entry-frame:has(.flow-intro, .flow-name) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.flow-entry-frame:has(.flow-intro, .flow-name) { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
 .flow-intro .flow-actions, .flow-name .flow-actions {
   position: fixed; z-index: 4; width: min(100% - 48px, 33rem);
   left: 50%; transform: translateX(-50%); bottom: calc(11px + env(safe-area-inset-bottom));
+  gap: 0;
 }
 .flow-toolbar:has(.step-back) { margin-bottom: 8px; }
-.flow-toolbar:has(.flow-to-topics) .flow-count { margin-inline: auto; text-align: center; }
+.flow-toolbar:has(.flow-to-topics) .flow-count { margin-inline: 0 auto; text-align: start; }
+.flow-challenge { text-align: center; }
+.flow-challenge .flow-figure img { width: clamp(110px, 40vw, 170px); height: clamp(108px, 37vw, 156px); }
 .step-back::before { content: "←"; margin-right: 5px; font-size: 1.15em; line-height: 1; }
 .flow-card .question { position: relative; }
 .flow-card .order-controls { display: grid; gap: 9px; }
