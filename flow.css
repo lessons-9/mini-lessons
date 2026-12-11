@@ -91,6 +91,13 @@ body:has(.focused-flow) {
 .flow-card .order-controls.answer-right .assembly, .flow-card .question .entry.answer-right { background: #e7f3e8; }
 .flow-card .question .options button:is(.correct, .answer-wrong):disabled { opacity: 1; }
 .flow-card .question .answer-solution { color: #295539; }
+.flow-card .question .answer-solution .gloss-token { color: inherit; }
+.flow-card .question .answer-solution[lang="zh"] { font-size: 1.25rem; line-height: 1.65; }
+.flow-card .answer-breakdown { line-height: 1.45; }
+.flow-card .answer-breakdown b { display: block; font-size: .83rem; color: var(--flow-violet-dark); }
+.flow-card .topic-victory { display: grid; gap: 12px; text-align: center; }
+.flow-card .topic-victory-points { display: grid; gap: 3px; justify-self: center; min-width: 10.5rem; padding: 10px 20px; border-radius: 15px; background: var(--flow-lilac); color: var(--flow-violet-dark); font-weight: 690; }
+.flow-card .topic-victory-points strong { font-size: clamp(2.6rem, 11vw, 3.8rem); line-height: 1; }
 .answer-award { position: absolute; z-index: 2; display: grid; justify-items: end; gap: 1px; border-radius: 11px; background: #e3f2e6; box-shadow: 0 2px 6px #274a3226; color: #234f31; padding: 4px 8px; font-size: 1.1rem; line-height: 1; font-weight: 800; pointer-events: none; animation: award-pop 2.25s ease both; }
 .answer-combo { font-size: .73rem; font-weight: 750; white-space: nowrap; }
 @keyframes award-pop { 0% { opacity: 0; transform: translateY(3px) scale(.93); } 9%, 84% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-7px); } }

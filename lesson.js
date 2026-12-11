@@ -1,14 +1,16 @@
-import { createReportView } from "./reports.js?v=10";
+import { createReportView } from "./reports.js?v=12";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=11";
+import { courses } from "./guided.js?v=12";
 import { createRankingView } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=11";
 import { visualFor } from "./visuals.js?v=11";
 import { closeGloss, glossedExample, glossToken } from "./glosses.js?v=11";
-import { chineseGlossedText } from "./chinese-glosses.js?v=11";
+import { chineseGlossedText } from "./chinese-glosses.js?v=12";
 import { comparisonVisual } from "./comparison-visuals.js?v=11";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel } from "./recordings.js";
+import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js";
+import { celebration } from "./celebration.js";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -167,11 +169,12 @@ function exerciseKey(course, topic, index) {
   return `${course.id}/${topic.id}/${index}`;
 }
 
-function runScore(course) {
+function runScore(course, topic) {
+  const prefix = topic ? `${topicKey(course, topic)}/` : `${course.id}/`;
   let points = 0;
   let bestCombo = 0;
   for (const [key, award] of Object.entries(profile.runAwards)) {
-    if (!key.startsWith(`${course.id}/`)) continue;
+    if (!key.startsWith(prefix)) continue;
     points += award.points;
     bestCombo = Math.max(bestCombo, award.combo);
   }
@@ -381,10 +384,13 @@ function practiceContent(course, topic) {
     const finished = lessonComplete(course);
     const available = item => !isDone(course, item) && !mixedLocked(course, item);
     const nextTopic = course.topics.slice(course.topics.indexOf(topic) + 1).find(available) ?? course.topics.find(available);
-    content.append(element("div", { class: "completion" },
-      element("figure", { class: "flow-figure" }, element("img", { src: mascot, alt: "" })),
-      element("h1", { tabindex: "-1" }, finished ? "Урок пройден" : "Тема пройдена"),
-      controlShelf([element("a", { class: "btn primary", href: nextTopic ? routeUrl(course, nextTopic) : `#${course.id}/results` }, "Продолжить")]),
+    const fireworks = session.celebrateCompletion ? celebration() : null;
+    session.celebrateCompletion = false;
+    content.append(element("div", { class: "completion topic-victory" },
+      element("figure", { class: "flow-figure topic-celebration-stage" }, element("img", { src: mascot, alt: "" }), fireworks),
+      element("h1", { tabindex: "-1" }, "Ура! Тема пройдена"),
+      element("p", { class: "topic-victory-points" }, element("strong", {}, String(runScore(course, topic).points)), "Баллы за тему"),
+      controlShelf([element("a", { class: "btn primary", href: nextTopic ? routeUrl(course, nextTopic) : `#${course.id}/results` }, nextTopic ? "Продолжить" : "К итогам")]),
       element("div", { class: "flow-secondary-actions" },
         !finished ? element("button", { class: "btn flow-secondary", type: "button", "data-command": "restart" }, "Повторить тему") : null,
         mistakeIndices(course, topic).length ? element("a", { class: "btn flow-secondary", href: routeUrl(course, topic, "retry") }, "Повторить ошибки") : null)));
@@ -417,7 +423,7 @@ function practiceContent(course, topic) {
   }
   let value = exercise.kind === "order" ? (Array.isArray(state.selection) ? [...state.selection] : []) : state.selection ?? state.response ?? "";
   const art = illustration(course, topic, step, exercise);
-  const cloze = [exercise.prompt, exercise.cue].some(text => /_{2,}/u.test(text ?? ""));
+  const cloze = Boolean(clozeTemplate(exercise));
   const prompt = cloze ? exercise.prompt : art?.dataset?.prompt ?? exercise.prompt;
   const exerciseText = text => {
     if (/[а-яё]/i.test(text)) return text;
@@ -582,9 +588,18 @@ function practiceContent(course, topic) {
       if (!won || state.wrongCount > 0) {
         feedback.hidden = false;
         feedback.className = won ? "feedback positive" : "feedback explanation";
-        const solution = exercise.kind === "order" ? answer[0].join(" ") : Array.isArray(answer) ? answer[0] : answer;
-        feedback.replaceChildren(element("p", {}, exercise.feedback));
-        if (!won && exercise.kind !== "choice") feedback.prepend(element("strong", { class: "answer-solution", ...htmlLanguage(solution, course) }, solution));
+        const [canonical] = exerciseSolutions(exercise, course.id);
+        const solution = won && exercise.kind === "order" && course.id === "english"
+          ? state.response
+          : exercise.transcript ?? canonical;
+        const showSolution = exercise.kind === "order" || exercise.kind === "input" || cloze || exercise.transcript;
+        feedback.replaceChildren(
+          ...[
+            showSolution ? element("strong", { class: "answer-solution", ...htmlLanguage(solution, course) }, solutionText(solution, course.id)) : null,
+            exercise.breakdown ? element("p", { class: "answer-breakdown" }, element("b", {}, "Дословно"), " ", exercise.breakdown) : null,
+            exercise.feedback ? element("p", {}, exercise.feedback) : null,
+          ].filter(Boolean),
+        );
       }
       showAward(earned, combo, target);
     }
@@ -858,13 +873,10 @@ main.addEventListener("click", event => {
   delete profile.checked[key];
   if (command === "restart") delete profile.combos[course.id];
   const topicFinished = session.index === session.sequence.length;
+  session.celebrateCompletion = topicFinished && !isDone(course, topic);
   profile.flowPositions[key] = session.sequence[session.index]?.id || "done";
   if (topicFinished) profile.guidedCompleted[key] = true;
   saveProfiles();
-  if (topicFinished && lessonComplete(course)) {
-    location.hash = `#${course.id}/results`;
-    return;
-  }
   window.scrollTo(0, 0);
   render(true);
 });

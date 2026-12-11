@@ -1,0 +1,98 @@
+.topic-celebration-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 300px);
+  min-height: 120px;
+  margin-inline: auto;
+}
+
+.topic-celebration {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.topic-celebration-burst {
+  position: absolute;
+  top: var(--burst-top);
+  left: var(--burst-left);
+  transform: scale(var(--burst-size));
+}
+
+.topic-celebration-burst:nth-child(1) {
+  --burst-left: 20%;
+  --burst-top: 37%;
+  --burst-size: .88;
+  --burst-delay: 50ms;
+  --burst-color: #9269db;
+  --burst-accent: #ebb740;
+}
+
+.topic-celebration-burst:nth-child(2) {
+  --burst-left: 79%;
+  --burst-top: 31%;
+  --burst-size: 1;
+  --burst-delay: 250ms;
+  --burst-color: #db6c98;
+  --burst-accent: #9269db;
+}
+
+.topic-celebration-burst:nth-child(3) {
+  --burst-left: 12%;
+  --burst-top: 74%;
+  --burst-size: .6;
+  --burst-delay: 520ms;
+  --burst-color: #ebb740;
+  --burst-accent: #db6c98;
+}
+
+.topic-celebration-burst:nth-child(4) {
+  --burst-left: 90%;
+  --burst-top: 67%;
+  --burst-size: .66;
+  --burst-delay: 660ms;
+  --burst-color: #60a88c;
+  --burst-accent: #9269db;
+}
+
+.topic-celebration-ray {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: rotate(var(--ray-angle));
+}
+
+.topic-celebration-ray::before {
+  display: block;
+  position: absolute;
+  width: 9px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--burst-color);
+  content: "";
+  opacity: 0;
+  animation: topic-firework-ray 960ms cubic-bezier(.16, .7, .3, 1) var(--burst-delay) both;
+}
+
+.topic-celebration-ray:nth-child(even)::before {
+  width: 4px;
+  height: 4px;
+  background: var(--burst-accent);
+}
+
+@keyframes topic-firework-ray {
+  0% { opacity: 0; transform: translateX(1px) scale(.25); }
+  16% { opacity: 1; }
+  52% { opacity: 1; transform: translateX(clamp(12px, 6vw, 24px)) scale(1); }
+  100% { opacity: 0; transform: translateX(clamp(19px, 8vw, 35px)) scale(.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic-celebration-ray::before {
+    opacity: .8;
+    transform: translateX(16px) scale(.72);
+    animation: none;
+  }
+}
