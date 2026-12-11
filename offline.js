@@ -1,4 +1,4 @@
-const version = "uroki-mini-offline-18";
+const version = "uroki-mini-offline-19";
 const root = new URL("./", self.location.href);
 const files = [
   "./", "./index.html", "./style.css", "./lesson.js", "./chinese.js",
@@ -9,6 +9,8 @@ const files = [
   "./art/chinese-objects.webp", "./art/associations.webp", "./art/first-words.webp",
   "./glosses.js", "./comparison-visuals.js", "./art/blue-ruler.webp", "./art/green-ruler.webp",
   "./art/blue-pencil.webp", "./art/green-pencil.webp", "./art/orange-pencil.webp",
+  "./art/english-adjective-scenes.webp", "./art/english-comparison-scenes.webp",
+  "./art/english-height-scenes.webp",
   "./art/game.webp", "./art/pizza.webp", "./art/book.webp", "./art/tree.webp",
   "./review-visuals.js", "./art/reviewer-a.webp", "./art/reviewer-b.webp", "./art/reviewer-c.webp",
   "./appearance-visuals.js", "./art/appearance-alex.webp", "./art/appearance-mia.webp",

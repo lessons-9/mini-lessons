@@ -40,7 +40,7 @@ export const englishPlan = {
       words: ["nice"],
       drills: [
         0,
-        choice("This is the ___ card.", "Это самая симпатичная открытка.", ["nicest", "niceest", "nicer"], "nicest", "В nice уже есть e. Добавим только st."),
+        choice("This is the ___ picture.", "Это самая симпатичная картинка.", ["nicest", "niceest", "nicer"], "nicest", "В nice уже есть e. Добавим только st."),
       ],
       hints: ["В nice уже есть e. Проверь, нужно ли повторять её перед окончанием.", "Для самой симпатичной подойдёт форма на -est. Посмотри, какая буква уже есть на конце nice."],
     },
@@ -55,7 +55,7 @@ export const englishPlan = {
     {
       title: "Когда удваиваем согласную",
       rule: "Если в односложном слове сразу перед последней согласной стоит одна гласная буква, обычно удваиваем согласную перед -er и -est. Big → bigger, hot → hotter.",
-      example: ["The soup is hotter than the tea.", "", "Суп горячее чая."],
+      example: ["The tea is hotter than the milk.", "", "Чай горячее молока."],
       words: ["big", "hot"],
       drills: [2, 3, 6],
       hints: ["В big одна гласная буква перед последней согласной. Вспомни, как это меняет написание.", "Посмотри на последнюю согласную в hot и на букву прямо перед ней.", "Для «самая большая» нужен -est. Проверь, что происходит с последней согласной в big."],
@@ -83,7 +83,7 @@ export const englishPlan = {
     {
       title: "the most + прилагательное",
       rule: "Чтобы сказать «самый», поставь the most перед длинным прилагательным. Само слово оставь как есть.",
-      example: ["This is the most difficult task in the book.", "", "Это самое трудное задание в книге."],
+      example: ["Book C is the most interesting.", "", "Книга C самая интересная."],
       drills: [1, 3],
       hints: ["Здесь выбирают одну картинку из всей книги. Вспомни, сколько слов нужно перед длинным прилагательным.", "Сначала назови книгу. Слова, которые передают «самая интересная», собери в одну группу."],
     },
@@ -194,7 +194,7 @@ export const englishPlan = {
         0,
         2,
         1,
-        choice("The red bag is ___ than the green bag.", "Красная сумка больше зелёной.", ["biger", "bigger", "the biggest"], "bigger", "В bigger удваиваем g. Than показывает сравнение двух сумок."),
+        choice("The yellow bag is ___ than the green bag.", "Жёлтая сумка больше зелёной.", ["biger", "bigger", "the biggest"], "bigger", "В bigger удваиваем g. Than показывает сравнение двух сумок."),
         4,
         3,
         choice("Book C is ___ book on the shelf.", "Книга C самая интересная на полке.", ["more interesting", "the most interesting", "interesting"], "the most interesting", "Для «самая» перед длинным interesting ставим the most. Само interesting не меняется."),

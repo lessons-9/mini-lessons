@@ -1,4 +1,4 @@
-import { reviewVisual } from "./review-visuals.js?v=17";
+import { reviewVisual } from "./review-visuals.js?v=19";
 
 const art = {
   ruler: { blue: "blue-ruler", green: "green-ruler" },
@@ -17,6 +17,7 @@ const objects = {
 };
 const ratedPizzas = { A: 5, B: 3, C: 1 };
 const ratedGames = { A: 2, B: 5, C: 4 };
+const interestingBooks = { A: 4, B: 2, C: 5 };
 const booksByPages = { 20: "book-thin", 40: "book-medium", 60: "book-thick" };
 
 function node(tag, className, value) {
@@ -144,9 +145,21 @@ function coloredLengths(type, text) {
 
 function sampleRatings(type, text, table) {
   const labels = labelledTerms(text, type);
-  const ids = /\bthan\b/iu.test(text) ? labels : /\b(?:best|worst)\b/iu.test(text) ? Object.keys(table) : [];
+  const ids = /\bthan\b/iu.test(text) ? labels : /\b(?:best|worst|most interesting)\b/iu.test(text) ? Object.keys(table) : [];
   if (ids.length < 2 || !ids.every(id => table[id] !== undefined)) return null;
   return visual(type, "score", ids.map(id => ({ id, value: table[id], unit: "из 5", maximum: 5 })));
+}
+
+function ratedCards(type, entries) {
+  return visual(type, "score", entries.map(([id, value, label, focus]) => ({ id, value, maximum: 5, label, focus })));
+}
+
+function coloredLines() {
+  const visual = node("div", "line-comparison");
+  visual.setAttribute("role", "img");
+  visual.setAttribute("aria-label", "Зелёная линия короче синей.");
+  visual.append(node("span", "line-green"), node("span", "line-blue"));
+  return visual;
 }
 
 function pencilSet(focus) {
@@ -179,9 +192,12 @@ function illustratedSample(text) {
     }
   }
   if (/\bpizza\b/iu.test(text)) {
-    return sampleRatings("pizza", text, ratedPizzas) ?? (/\bthis pizza\b/iu.test(text) ? visual("pizza", "items", [{}]) : null);
+    return sampleRatings("pizza", text, ratedPizzas) ?? (/\bthis pizza is good\b/iu.test(text)
+      ? ratedCards("pizza", [["A", 4, "Эта пицца"]]) : null);
   }
   if (/\bgame\b/iu.test(text)) return sampleRatings("game", text, ratedGames);
+  if (/\bbooks?\b.*\binteresting\b/iu.test(text)) return sampleRatings("book", text, interestingBooks);
+  if (/\bthis result is bad\b/iu.test(text)) return ratedCards("result", [["A", 1, "Результат"]]);
   return null;
 }
 
@@ -205,9 +221,24 @@ export function comparisonVisual(topic, step, exercise) {
     return visual("ruler", "items", [{ color: "blue" }]);
   }
   if (/\bThis tree is ___/iu.test(prompt)) return trees();
+  if (topic.id === "basics" && step.exerciseIndex === 3 && /tallest/iu.test(prompt)) return trees(true);
   if (topic.id === "basics" && step.exerciseIndex === 6 && /самое высокое дерево/iu.test(cue)) return trees(true);
   if (topic.id === "basics" && step.exerciseIndex === 5 && /зел[её]н/iu.test(cue)) {
     return visual("ruler", "length", [{ color: "green", extent: 2 / 3 }, { color: "blue", extent: 1 }]);
+  }
+  if (topic.id === "spelling") {
+    if (step.exerciseIndex === 5) return pencilSet("shortest");
+    if (step.exerciseIndex === 8) return coloredLines();
+  }
+  if (topic.id === "long-words" && step.exerciseIndex === 0) return ratedCards("book", [["A", 4], ["B", 2]]);
+  if ((topic.id === "long-words" && step.exerciseIndex === 3) || (topic.id === "review" && step.exerciseIndex === 7)) {
+    return sampleRatings("book", "Book C is the most interesting.", interestingBooks);
+  }
+  if (topic.id === "good-bad") {
+    if (step.exerciseIndex === 4) return ratedCards("result", [["A", 4, "Этот результат"], ["B", 1, "Тот результат"]]);
+    if (step.exerciseIndex === 5) return ratedCards("game", [["A", 5, "Эта игра"], ["B", 2, "Та игра"]]);
+    if (step.exerciseIndex === 6) return ratedCards("result", [["A", 4], ["B", 1, "Этот результат", true], ["C", 3]]);
+    if (step.exerciseIndex === 7) return ratedCards("puzzle", [["A", 2, "Эта головоломка"], ["B", 5, "Та головоломка"]]);
   }
   return null;
 }

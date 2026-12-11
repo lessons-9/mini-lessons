@@ -21,6 +21,46 @@ const inOrder = (...pictures) => ({ pair: pictures });
 const count = count => ({ count });
 const calendar = (...days) => ({ days });
 
+const studyScene = (index, alt) => scene("english-comparison-scenes", index, alt);
+const adjectiveScene = (col, row, alt) => art("english-adjective-scenes", alt, [col, row]);
+const caption = (picture, caption) => ({ ...picture, caption });
+const englishPictures = {
+  niceNotebooks: studyScene(0, "Две тетради. У одной цветочная обложка, у другой простая потёртая."),
+  prettyFlowers: studyScene(1, "Рядом стоят два цветка с разными лепестками."),
+  backpacks: studyScene(2, "Жёлтый рюкзак заметно больше зелёного."),
+  hotTea: studyScene(3, "Над чаем поднимается пар. Рядом стакан холодного молока."),
+  easyTask: studyScene(4, "Лисёнок почти собрал простую головоломку из четырёх деталей."),
+  difficultTask: studyScene(5, "Лисёнок пытается найти путь в запутанном лабиринте."),
+  floralPicture: studyScene(6, "Красочный пейзаж с озером и цветами в рамке."),
+  plainPicture: studyScene(7, "Спокойный пейзаж с холмами в простой рамке."),
+  interesting: adjectiveScene(0, 0, "Енот увлечённо читает приключения. Над раскрытой книгой виден замок из истории."),
+  beautiful: adjectiveScene(1, 0, "Картина с горами и цветами в рамке."),
+  difficult: adjectiveScene(0, 1, "Лисёнок задумался над сложным лабиринтом."),
+  leoAndMia: art("english-height-scenes", "Лео и Мия стоят рядом на одном полу. Лео выше Мии.", [0, 0]),
+};
+const taskComparison = strip(caption(englishPictures.easyTask, "A"), caption(englishPictures.difficultTask, "B"));
+const pictureComparison = strip(caption(englishPictures.floralPicture, "Эта"), caption(englishPictures.plainPicture, "Та"));
+const englishWordPictures = {
+  nice: englishPictures.floralPicture,
+  easy: englishPictures.easyTask,
+  pretty: englishPictures.prettyFlowers,
+  big: englishPictures.backpacks,
+  hot: englishPictures.hotTea,
+  interesting: englishPictures.interesting,
+  beautiful: englishPictures.beautiful,
+  difficult: englishPictures.difficult,
+};
+const englishRulePictures = {
+  spelling: [englishPictures.niceNotebooks, taskComparison, englishPictures.hotTea],
+};
+const englishExercisePictures = {
+  basics: { 2: englishPictures.leoAndMia },
+  spelling: { 0: englishPictures.niceNotebooks, 1: englishPictures.easyTask, 2: englishPictures.backpacks,
+    3: englishPictures.hotTea, 4: englishPictures.prettyFlowers, 6: englishPictures.backpacks, 7: pictureComparison },
+  "long-words": { 1: pictureComparison, 2: taskComparison, 4: pictureComparison },
+  review: { 6: englishPictures.backpacks },
+};
+
 const familyFaces = {
   妈妈: [36, 21], 爸爸: [62, 16], 哥哥: [17, 46], 弟弟: [36, 59], 姐姐: [57, 53], 妹妹: [79, 63],
 };
@@ -161,6 +201,11 @@ const chineseExercisePictures = {
 };
 
 export function visualFor(course, topic, step) {
+  if (course.id === "english") {
+    if (step.kind === "rule") return englishRulePictures[topic.id]?.[step.groupIndex] ?? null;
+    if (step.kind === "word") return englishWordPictures[step.word[0]] ?? null;
+    return englishExercisePictures[topic.id]?.[step.exerciseIndex] ?? null;
+  }
   if (course.id !== "chinese") return null;
   if (step.kind === "rule") {
     return rulePictures[topic.id]?.[step.groupIndex] ?? null;

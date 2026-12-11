@@ -6,7 +6,7 @@ const reviewers = {
   C: { name: "Bo", avatar: "c" },
 };
 
-const products = { game: "Игра", pizza: "Пицца", book: "Книга" };
+const products = { game: "Игра", pizza: "Пицца", book: "Книга", puzzle: "Головоломка", result: "Результат" };
 const comments = {
   game: [
     "I did not like it.",
@@ -26,8 +26,15 @@ const comments = {
     "I did not like the story.",
     "I got bored.",
     "The story was OK.",
-    "A good story!",
-    "I love this book!",
+    "The story was fun!",
+    "I love this story!",
+  ],
+  puzzle: [
+    "I did not like it.",
+    "I got bored.",
+    "It was OK.",
+    "It was fun!",
+    "I love it!",
   ],
 };
 
@@ -56,17 +63,24 @@ export function reviewVisual(type, entries) {
   const panel = node("div", "review-visual");
   panel.dataset.count = String(entries.length);
   panel.setAttribute("role", "list");
-  panel.setAttribute("aria-label", "Отзывы");
+  panel.setAttribute("aria-label", type === "result" ? "Результаты" : "Отзывы");
 
-  for (const { id, value, maximum, length } of entries) {
+  for (const { id, value, maximum, length, label, focus } of entries) {
     const reviewer = reviewers[id];
     if (!reviewer || !Number.isInteger(maximum) || maximum < 1 || maximum > 5 || !Number.isInteger(value) || value < 0 || value > maximum) return null;
     const item = node("div", "review-card");
     item.setAttribute("role", "listitem");
     item.dataset.reviewer = id;
+    if (focus) item.classList.add("review-focus");
     const title = node("div", "review-main");
-    title.append(node("strong", "review-product", `${products[type]} ${id}`));
+    title.append(node("strong", "review-product", label || `${products[type]} ${id}`));
     if (length) title.append(node("span", "review-length", `${length.value} ${length.unit}`));
+    if (type === "result") {
+      item.classList.add("review-result");
+      item.append(title, stars(value, maximum));
+      panel.append(item);
+      continue;
+    }
 
     const meta = node("div", "review-meta");
     const avatar = node("img", "review-avatar");
@@ -81,11 +95,14 @@ export function reviewVisual(type, entries) {
     details.append(author, stars(value, maximum));
     meta.append(avatar, details);
 
-    const text = comments[type][Math.max(1, Math.round(value * 5 / maximum)) - 1];
-    const quote = node("p", "review-copy");
-    quote.lang = "en";
-    quote.append(glossedExample(text));
-    item.append(title, meta, quote);
+    item.append(title, meta);
+    if (comments[type]) {
+      const text = comments[type][Math.max(1, Math.round(value * 5 / maximum)) - 1];
+      const quote = node("p", "review-copy");
+      quote.lang = "en";
+      quote.append(glossedExample(text));
+      item.append(quote);
+    }
     panel.append(item);
   }
   return panel;

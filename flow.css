@@ -122,6 +122,7 @@ body:has(.focused-flow) {
 .flow-media-links .btn { padding-inline: 5px; }
 .picture-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: 5px; max-width: 22rem; width: 100%; margin-inline: auto; }
 .picture-strip .flow-tile { width: min(100%, 124px); }
+.scene-caption { text-align: center; font-size: .85rem; font-weight: 690; }
 .speaking .flow-tile { width: 74px; }
 .measurement-visual { display: grid; gap: 6px; margin: 2px 0 5px; min-width: 0; }
 .measurement-visual[data-mode="length"] { grid-template-columns: minmax(0, 1fr); }
@@ -132,6 +133,10 @@ body:has(.focused-flow) {
 .measurement-visual[data-mode="length"] .measurement-item { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 5px; align-items: center; }
 .measurement-art { width: var(--extent, 100%); margin: 0; min-width: 0; }
 .measurement-image { display: block; width: 100%; height: auto; max-height: 76px; object-fit: contain; }
+.line-comparison { display: grid; gap: 12px; padding: 8px; }
+.line-comparison span { display: block; height: 6px; border-radius: 3px; }
+.line-green { width: 62%; background: #4b855c; }
+.line-blue { width: 100%; background: #3771b5; }
 .measurement-visual[data-mode="length"] .measurement-image { height: 17px; width: 100%; object-fit: fill; }
 .measurement-visual[data-object="ruler"][data-mode="length"] .measurement-image { height: 21px; }
 .ruler-fallback {
@@ -187,6 +192,8 @@ body:has(.focused-flow) {
 .review-star[data-filled="true"]::after { inset: 1px; background: #ffc464; }
 .review-visual .review-copy { grid-area: text; margin: 0 0 0 42px; color: #31263d; font-size: .99rem; font-weight: 650; line-height: 1.4; }
 .review-copy .gloss-token { text-decoration-color: #938099; }
+.review-visual .review-focus { border-color: #9c74bf; }
+.review-visual .review-result > .review-stars { grid-area: reviewer; align-self: center; }
 .flow-secondary-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 8px; }
 .flow-secondary-actions .btn { min-height: 48px; }
 .flow-card .question .quiz-head,

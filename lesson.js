@@ -1,12 +1,12 @@
 import { createReportView } from "./reports.js?v=17";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=18";
+import { courses } from "./guided.js?v=19";
 import { createRankingView } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
-import { visualFor } from "./visuals.js?v=17";
+import { visualFor } from "./visuals.js?v=19";
 import { closeGloss, glossedExample } from "./glosses.js?v=17";
 import { chineseGlossedText, chineseReading } from "./chinese-glosses.js?v=17";
-import { comparisonVisual } from "./comparison-visuals.js?v=18";
+import { comparisonVisual } from "./comparison-visuals.js?v=19";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
 import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=17";
@@ -209,9 +209,9 @@ function weekVisual(markedDays, target) {
 }
 
 function illustration(course, topic, step, exercise) {
-  if (course.id === "english") return appearanceVisual(topic, step, exercise) ?? comparisonVisual(topic, step, exercise);
   if (step.kind === "exercise" && exercise?.flag) return flagVisual(exercise.flag);
   const visual = visualFor(course, topic, step, exercise);
+  if (course.id === "english" && !visual) return appearanceVisual(topic, step, exercise) ?? comparisonVisual(topic, step, exercise);
   if (!visual) return null;
   if (visual.flag) return flagVisual(visual.flag);
   if (visual.days) return weekVisual(visual.days, visual.target);
@@ -231,13 +231,14 @@ function illustratedPicture(visual) {
   if (visual.familyFocus) return element("figure", { class: "family-scene" }, image,
     visual.familyFocus.map(([x, y]) => element("span", { class: "family-arrow", "aria-hidden": "true", style: `left:${x}%;top:${y}%` })));
   const className = visual.mnemonic ? "flow-figure glyph-mnemonic" : "flow-figure";
-  if (!visual.tile) return element("figure", { class: className }, image);
+  const caption = visual.caption ? element("figcaption", { class: "scene-caption" }, visual.caption) : null;
+  if (!visual.tile) return element("figure", { class: className }, image, caption);
   const [col, row] = visual.tile;
   image.style.left = `${col * -100}%`;
   image.style.top = `${row * -100}%`;
   const tile = element("span", { class: "flow-tile", style: `--tile-count:${visual.tiles ?? 2}` }, image);
   if (visual.pointer) tile.append(element("span", { class: "scene-pointer", "data-target": visual.pointer, "aria-hidden": "true" }));
-  return element("figure", { class: className }, tile);
+  return element("figure", { class: className }, tile, caption);
 }
 
 function advanceButton() {
