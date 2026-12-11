@@ -78,7 +78,7 @@ const glossaryPictures = {
   是: pictures.pupil, 有: pictures.book, 学生: pictures.girl, 老师: pictures.teacher, 书: pictures.bookMnemonic,
   什么: pictures.what, 谁: pictures.who, 的: pictures.owner, 们: pictures.pupils,
   在: pictures.atHome, 家: pictures.homeMnemonic, 学校: pictures.schoolTeacher, 树: pictures.treeMnemonic,
-  上: pictures.aboveMnemonic, 下: pictures.belowMnemonic, 街上: pictures.street, 上班: pictures.atWork,
+  上: pictures.aboveMnemonic, 下: pictures.belowMnemonic, 街上: pictures.street,
   妈妈: pictures.mother, 爸爸: pictures.father, "哥哥 / 弟弟": pictures.brothers,
   "姐姐 / 妹妹": pictures.sisters, 猫: pictures.treeAndAnimals, 狗: pictures.dog, 鸟: pictures.birdMnemonic,
   米饭: pictures.rice, 面条: pictures.noodles, 苹果: pictures.apple, 水: pictures.waterMnemonic,
@@ -129,6 +129,7 @@ export function visualFor(course, topic, step) {
   }
   if (step.kind === "word") {
     const [word] = step.word;
+    if (word === "工作" && topic.id === "locations") return pictures.atWork;
     return glossaryPictures[word] ?? shirtColors[word] ?? counts[word] ?? null;
   }
   const picture = chineseExercisePictures[topic.id]?.[step.exerciseIndex];

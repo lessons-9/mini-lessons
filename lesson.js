@@ -1,15 +1,15 @@
-import { createReportView } from "./reports.js?v=13";
+import { createReportView } from "./reports.js?v=14";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=13";
+import { courses } from "./guided.js?v=14";
 import { createRankingView } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=11";
-import { visualFor } from "./visuals.js?v=13";
+import { visualFor } from "./visuals.js?v=14";
 import { closeGloss, glossedExample, glossToken } from "./glosses.js?v=11";
-import { chineseGlossedText } from "./chinese-glosses.js?v=13";
+import { chineseGlossedText } from "./chinese-glosses.js?v=14";
 import { comparisonVisual } from "./comparison-visuals.js?v=11";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
-import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=13";
+import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=14";
 import { celebration } from "./celebration.js";
 
 const main = document.querySelector("main");

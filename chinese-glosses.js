@@ -1,4 +1,4 @@
-import { chinese } from "./chinese.js?v=13";
+import { chinese } from "./chinese.js?v=14";
 import { glossToken } from "./glosses.js?v=11";
 
 const words = new Map([
