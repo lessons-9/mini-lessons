@@ -1,5 +1,5 @@
 import { chinese } from "./chinese.js?v=17";
-import { glossToken } from "./glosses.js?v=17";
+import { glossToken } from "./glosses.js?v=20";
 
 const separateWords = new Set(["一份", "不放", "街上"]);
 

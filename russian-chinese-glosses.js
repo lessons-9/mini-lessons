@@ -1,4 +1,4 @@
-import { glossToken } from "./glosses.js?v=17";
+import { glossToken } from "./glosses.js?v=20";
 
 // Keep a Russian expression together only when it names one Mandarin word or fixed phrase.
 const definitions = [

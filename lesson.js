@@ -1,18 +1,18 @@
-import { createReportView } from "./reports.js?v=17";
+import { createReportView } from "./reports.js?v=20";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=19";
+import { courses } from "./guided.js?v=20";
 import { createRankingView } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
 import { visualFor } from "./visuals.js?v=19";
-import { closeGloss, glossedExample } from "./glosses.js?v=17";
-import { chineseGlossedText, chineseReading } from "./chinese-glosses.js?v=17";
-import { comparisonVisual } from "./comparison-visuals.js?v=19";
+import { closeGloss, glossedExample } from "./glosses.js?v=20";
+import { chineseGlossedText, chineseReading } from "./chinese-glosses.js?v=20";
+import { comparisonVisual } from "./comparison-visuals.js?v=20";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
-import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=17";
+import { clozeTemplate, exerciseSolutions, solutionPattern, solutionText } from "./feedback.js?v=20";
 import { celebration } from "./celebration.js";
 import { flagVisual } from "./color-flags.js?v=17";
-import { russianChineseGlossedText } from "./russian-chinese-glosses.js";
+import { russianChineseGlossedText } from "./russian-chinese-glosses.js?v=20";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -641,15 +641,16 @@ function practiceContent(course, topic) {
         feedback.hidden = false;
         feedback.className = won ? "feedback positive" : "feedback explanation";
         const showSolution = showExplanation && (readback || exercise.kind === "order" || exercise.kind === "input" || cloze || exercise.transcript);
+        const pattern = showSolution ? solutionPattern(exercise, solution) : null;
         const breakdown = exercise.readingBreakdown || exercise.breakdown;
         feedback.replaceChildren(
           ...[
-            showSolution ? element("strong", { class: "answer-solution", ...htmlLanguage(solution, course) }, solutionText(solution, course.id)) : null,
+            pattern ?? (showSolution ? element("strong", { class: "answer-solution", ...htmlLanguage(solution, course) }, solutionText(solution, course.id)) : null),
             reading ? element("p", { class: "answer-reading", lang: "zh-Latn-pinyin" }, reading) : null,
             showExplanation && breakdown ? element("p", { class: "answer-breakdown" }, element("b", {}, "Дословно"), " ", breakdown) : null,
             exercise.wordParts ? element("p", { class: "answer-word-parts" }, "Разбор слова ",
               exercise.wordParts.map(word => solutionText(word, course.id))) : null,
-            showExplanation && exercise.feedback ? element("p", {}, exercise.feedback) : null,
+            showExplanation && !pattern && exercise.feedback ? element("p", {}, exercise.feedback) : null,
           ].filter(Boolean),
         );
       }

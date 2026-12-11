@@ -6,7 +6,7 @@ export const englishPlan = {
   basics: [
     {
       title: "Назови признак",
-      rule: "Если просто описываешь предмет, оставь слово как есть.",
+      rule: "Назови предмет, затем поставь is и добавь признак. Для простого описания бери обычную форму, например long.",
       example: ["The blue ruler is long.", "", "Синяя линейка длинная."],
       words: ["long", "short", "tall"],
       drills: [
@@ -17,7 +17,7 @@ export const englishPlan = {
     },
     {
       title: "tall → taller",
-      rule: "Tall значит «высокий», taller значит «выше». Добавь -er, когда сравниваешь два предмета. Than значит «чем».",
+      rule: "Добавь -er к tall, чтобы получилось taller, «выше». Поставь than сразу перед тем, с чем сравниваешь.",
       example: ["The first tree is taller than the second tree.", "", "Первое дерево выше второго."],
       words: ["than"],
       drills: [0, 2, 5],
@@ -25,7 +25,7 @@ export const englishPlan = {
     },
     {
       title: "tall → the tallest",
-      rule: "Добавь -est, чтобы сказать «самый высокий». Перед формой поставь the. Оно показывает, что выбираем самый высокий предмет из группы, и отдельно не переводится.",
+      rule: "Выбираешь самый высокий предмет из группы? Добавь -est к tall и поставь the перед tallest. Из long так же получается the longest.",
       example: ["This is the longest pencil in the set.", "", "Это самый длинный карандаш в наборе."],
       words: ["the", "in the set"],
       drills: [1, 3, 6],
@@ -82,7 +82,7 @@ export const englishPlan = {
     },
     {
       title: "the most + прилагательное",
-      rule: "Чтобы сказать «самый», поставь the most перед длинным прилагательным. Само слово оставь как есть.",
+      rule: "Выбираешь один предмет из всей группы? Для «самый» поставь the most целиком перед длинным прилагательным. Само слово оставь как есть.",
       example: ["Book C is the most interesting.", "", "Книга C самая интересная."],
       drills: [1, 3],
       hints: ["Здесь выбирают одну картинку из всей книги. Вспомни, сколько слов нужно перед длинным прилагательным.", "Сначала назови книгу. Слова, которые передают «самая интересная», собери в одну группу."],
@@ -101,7 +101,7 @@ export const englishPlan = {
     },
     {
       title: "good → the best",
-      rule: "The best значит «лучший» или «лучше всех». Когда выбираешь лучшее из всей группы, говори the best.",
+      rule: "Для «лучше всех» замени good на best и поставь перед ним the.",
       example: ["Pizza A is the best.", "", "Пицца A лучше всех."],
       words: ["the best"],
       hideWordCards: ["the best"],
@@ -123,7 +123,7 @@ export const englishPlan = {
     },
     {
       title: "bad → the worst",
-      rule: "The worst значит «худший» или «хуже всех». Когда выбираешь худшее из всей группы, говори the worst.",
+      rule: "Для «хуже всех» замени bad на worst и поставь перед ним the.",
       example: ["Pizza C is the worst.", "", "Пицца C хуже всех."],
       words: ["the worst"],
       hideWordCards: ["the worst"],
@@ -146,7 +146,7 @@ export const englishPlan = {
     },
     {
       title: "Как он выглядит?",
-      rule: "Чтобы описать волосы или глаза, используй has.",
+      rule: "Чтобы описать волосы или глаза человека, назови его имя, поставь has и добавь описание.",
       example: ["Alex has wavy hair.", "", "У Алекса волнистые волосы."],
       words: ["wavy hair", "straight hair", "curly hair"],
       drills: [

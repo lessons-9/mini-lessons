@@ -1,6 +1,6 @@
 import { loadRecording, speakingAssignment } from "./recordings.js?v=13";
 import { resultArchive } from "./result-archive.js";
-import { exerciseSolutions } from "./feedback.js?v=17";
+import { exerciseSolutions } from "./feedback.js?v=20";
 
 function reportElement(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
