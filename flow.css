@@ -131,6 +131,20 @@ body:has(.focused-flow) {
 .week-visual strong { background: #e8d8fb; color: var(--flow-violet-dark); }
 .color-sequence { display: flex; justify-content: center; gap: 9px; }
 .color-sequence span { width: clamp(42px, 17vw, 64px); aspect-ratio: 1; border: 1px solid #5b5369; border-radius: 12px; }
+.appearance-visual { display: grid; grid-template-columns: repeat(var(--portraits, 1), minmax(0, 1fr)); gap: 7px; width: min(100%, 28rem); margin: 0 auto 2px; }
+.appearance-visual[data-count="2"] { --portraits: 2; }
+.appearance-visual[data-count="3"] { --portraits: 3; }
+.appearance-card { display: grid; min-width: 0; justify-items: center; align-content: end; gap: 3px; border-radius: 12px; padding: 5px 5px 4px; background: #f7f1fc; }
+.appearance-visual[data-count="1"] .appearance-card { background: transparent; padding: 0; }
+.appearance-image { display: block; width: 100%; max-width: 10rem; height: clamp(72px, 24vw, 114px); object-fit: contain; object-position: center bottom; }
+.appearance-visual[data-count="1"] .appearance-image { height: clamp(110px, 37vw, 158px); }
+.appearance-visual[data-count="1"][data-kind="detail"] .appearance-image { height: clamp(100px, 35vw, 146px); }
+.appearance-visual.appearance-focus-eyes .appearance-image { height: clamp(146px, 47vw, 204px); max-width: 13rem; }
+.appearance-label { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 1px 5px; text-align: center; font-size: .79rem; line-height: 1.3; }
+.appearance-name { font-weight: 750; color: #38244f; }
+.appearance-age { color: #574763; white-space: nowrap; }
+.appearance-visual[data-count="3"] .appearance-image { height: clamp(60px, 20vw, 105px); }
+.appearance-visual[data-count="3"] .appearance-label { font-size: .75rem; }
 .flow-screen,
 .flow-card.lesson-card {
   border: 1px solid var(--flow-edge);

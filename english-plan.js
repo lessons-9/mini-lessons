@@ -144,12 +144,12 @@ export const englishPlan = {
       hints: ["У Лео больше лет.", "Ищи форму young для выбора из всей группы."],
     },
     {
-      title: "Прямые, волнистые или кудрявые",
-      rule: "Чтобы сказать, какие у человека волосы, поставь после имени has и описание перед hair.",
+      title: "Как он выглядит?",
+      rule: "Чтобы описать волосы или глаза, используй has.",
       example: ["Alex has wavy hair.", "", "У Алекса волнистые волосы."],
       words: ["wavy hair", "straight hair", "curly hair"],
       drills: [
-        choice("У Мии кудрявые волосы.", "Выбери перевод.", ["Mia has straight hair.", "Mia has curly hair.", "Mia has wavy hair."], "Mia has curly hair.", "Curly hair значит «кудрявые волосы»."),
+        choice("Как описать волосы Мии?", "Выбери описание по картинке.", ["Mia has straight hair.", "Mia has curly hair.", "Mia has wavy hair."], "Mia has curly hair.", "Curly hair значит «кудрявые волосы»."),
         choice("Sam has straight hair.", "Выбери перевод.", ["У Сэма волнистые волосы.", "У Сэма кудрявые волосы.", "У Сэма прямые волосы."], "У Сэма прямые волосы.", "Straight hair значит «прямые волосы»."),
       ],
       hints: ["Проверь слово перед hair.", "Вспомни, что straight говорит о форме волос."],
@@ -160,7 +160,7 @@ export const englishPlan = {
       example: ["Sam has dark hair and light eyes.", "", "У Сэма тёмные волосы и светлые глаза."],
       words: ["dark hair", "light hair", "light eyes"],
       drills: [
-        choice("У Лео светлые волосы.", "Выбери перевод.", ["Leo has dark hair.", "Leo has light eyes.", "Leo has light hair."], "Leo has light hair.", "Light hair значит «светлые волосы», а light eyes значит «светлые глаза»."),
+        choice("Как описать волосы Лео?", "Выбери описание по картинке.", ["Leo has dark hair.", "Leo has light eyes.", "Leo has light hair."], "Leo has light hair.", "Light hair значит «светлые волосы», а light eyes значит «светлые глаза»."),
         3,
       ],
       hints: ["Нужны волосы, поэтому ищи hair.", "Посмотри, что именно стоит после light."],
@@ -168,7 +168,7 @@ export const englishPlan = {
     {
       title: "У кого волосы длиннее",
       rule: "Long hair значит «длинные волосы», short hair значит «короткие волосы». Для сравнения скажи longer hair than.",
-      example: ["Mia has longer hair than Alex.", "", "У Мии волосы длиннее, чем у Алекса."],
+      example: ["Mia has longer hair than Leo.", "", "У Мии волосы длиннее, чем у Лео."],
       words: ["short hair", "long hair"],
       drills: [2, 4, 5],
       hints: ["Проверь и длину, и форму волос.", "Лео нужны короткие светлые волосы, а Сэму прямые.", "После Mia поставь has, а потом сравнение длины."],
@@ -194,7 +194,7 @@ export const englishPlan = {
         4,
         3,
         choice("Book C is ___ book on the shelf.", "Книга C самая интересная на полке.", ["more interesting", "the most interesting", "interesting"], "the most interesting", "Выбираем одну книгу из всех. Перед interesting ставим the most."),
-        choice("Sam is ___ than Alex.", "Сэму 10 лет, Алексу 13.", ["younger", "older", "the youngest"], "younger", "Сэму меньше лет. Younger than значит «младше, чем»."),
+        choice("Sam is ___ than Alex.", "Сэму 12 лет, Алексу 13.", ["younger", "older", "the youngest"], "younger", "Сэму меньше лет. Younger than значит «младше, чем»."),
         5,
       ],
       hints: [

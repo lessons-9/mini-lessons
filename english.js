@@ -131,7 +131,7 @@ export const english = {
       intro: 'Вспомни слова для описания роста, возраста, волос и глаз. В упражнениях сравниваем измеримые признаки вымышленных персонажей.',
       notes: [
         rule('Рост и возраст с is', 'Когда описываем рост или возраст одного персонажа, можно сказать He is tall или She is young.', 'Sam is younger than Alex.', 'Сэм младше Алекса.'),
-        rule('Волосы и глаза с has', 'После has можно назвать признак и то, что описываем: dark hair, light eyes, longer hair.', 'Mia has longer hair than Leo.', 'У Мии волосы длиннее, чем у Лео.'),
+        rule('Как он выглядит?', 'Чтобы описать волосы или глаза, используй has.', 'Alex has wavy hair.', 'У Алекса волнистые волосы.'),
       ],
       words: [
         word('young', 'молодой, юный', 'young, younger, the youngest. О возрасте детей younger значит «младше».', 'Mia is younger than Leo.', 'Мия младше Лео.'),
@@ -142,7 +142,7 @@ export const english = {
         word('short hair', 'короткие волосы', 'Shorter hair значит «более короткие волосы».', 'Leo has short hair.', 'У Лео короткие волосы.'),
         word('long hair', 'длинные волосы', 'Longer hair значит «более длинные волосы».', 'Mia has long hair.', 'У Мии длинные волосы.'),
         word('dark hair', 'тёмные волосы', 'Dark, darker, the darkest.', 'Mia has dark hair.', 'У Мии тёмные волосы.'),
-        word('light hair', 'светлые волосы', 'Light, lighter, the lightest. Здесь light описывает цвет.', 'Alex has light hair.', 'У Алекса светлые волосы.'),
+        word('light hair', 'светлые волосы', 'Light, lighter, the lightest. Здесь light описывает цвет.', 'Leo has light hair.', 'У Лео светлые волосы.'),
         word('light eyes', 'светлые глаза', 'Lighter eyes значит «более светлые глаза».', 'Sam has light eyes.', 'У Сэма светлые глаза.'),
         word('handsome', 'красивый, статный', 'Часто так говорят о мужчине или о персонаже сказки.', 'The prince in the story is handsome.', 'Принц в сказке красивый.'),
         word('good-looking', 'привлекательный, симпатичный', 'Можно сказать more good-looking и the most good-looking.', 'The hero in the story is good-looking.', 'Герой сказки симпатичный.'),
@@ -150,9 +150,9 @@ export const english = {
       exercises: [
         choice('Leo is ___ than Mia.', 'Лео 13 лет, Мии 11. Лео старше.', ['older', 'younger', 'the oldest'], 'older', 'Older than значит «старше, чем».'),
         choice('Mia is ___ in the group.', 'Мии 11 лет, Сэму 12, Лео 13. Мия младше всех.', ['younger', 'the youngest', 'the oldest'], 'the youngest', 'Мия младше остальных. The youngest значит «самая младшая».'),
-        choice('У Алекса длинные волнистые волосы.', 'Выбери перевод.', ['Alex has long, straight hair.', 'Alex has short, curly hair.', 'Alex has long, wavy hair.'], 'Alex has long, wavy hair.', 'Long значит «длинные», wavy значит «волнистые».'),
+        choice('Как описать волосы Алекса?', 'Выбери описание по картинке.', ['Alex has long, straight hair.', 'Alex has short, curly hair.', 'Alex has long, wavy hair.'], 'Alex has long, wavy hair.', 'Long значит «длинные», wavy значит «волнистые».'),
         choice('Mia has dark, curly hair and light eyes.', 'Выбери перевод.', ['У Мии светлые волнистые волосы и тёмные глаза.', 'У Мии тёмные кудрявые волосы и светлые глаза.', 'У Мии короткие прямые волосы и светлые глаза.'], 'У Мии тёмные кудрявые волосы и светлые глаза.', 'Dark значит «тёмные», curly значит «кудрявые», light eyes значит «светлые глаза».'),
-        choice('У Лео короткие светлые волосы, а у Сэма прямые волосы.', 'Выбери перевод.', ['Leo has short, light hair and Sam has straight hair.', 'Leo has short, dark hair and Sam has wavy hair.', 'Leo has long, light hair and Sam has curly hair.'], 'Leo has short, light hair and Sam has straight hair.', 'Short значит «короткие», light значит «светлые», straight значит «прямые».'),
+        choice('Как описать волосы Лео и Сэма?', 'Выбери описание по картинке.', ['Leo has short, light hair and Sam has straight hair.', 'Leo has short, dark hair and Sam has wavy hair.', 'Leo has long, light hair and Sam has curly hair.'], 'Leo has short, light hair and Sam has straight hair.', 'Short значит «короткие», light значит «светлые», straight значит «прямые».'),
         order('Собери предложение.', 'У Мии волосы длиннее, чем у Лео.', ['has', 'than', 'Mia', 'Leo', 'longer hair'], ['Mia', 'has', 'longer hair', 'than', 'Leo'], 'После has ставим longer hair, затем than и имя второго персонажа.'),
         choice('The prince in the story is handsome.', 'Что значит handsome?', ['младше', 'статный, красивый', 'невысокий'], 'статный, красивый', 'Handsome описывает приятную внешность, часто у мужчины или персонажа сказки.'),
         choice('The hero in the story is good-looking.', 'Как ещё можно сказать «симпатичный»?', ['good-looking', 'straight', 'young'], 'good-looking', 'Good-looking значит «привлекательный, симпатичный».'),

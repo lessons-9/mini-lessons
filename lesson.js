@@ -1,11 +1,12 @@
 import { createReportView } from "./reports.js";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=6";
+import { courses } from "./guided.js?v=7";
 import { createRankingView, scoreFor } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js";
 import { visualFor } from "./visuals.js?v=6";
-import { glossedExample } from "./glosses.js";
-import { comparisonVisual } from "./comparison-visuals.js?v=6";
+import { glossedExample } from "./glosses.js?v=7";
+import { comparisonVisual } from "./comparison-visuals.js?v=7";
+import { appearanceVisual } from "./appearance-visuals.js";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -189,7 +190,7 @@ function chineseExerciseAid(topic, index) {
 }
 
 function illustration(course, topic, step, exercise) {
-  if (course.id === "english") return comparisonVisual(topic, step, exercise);
+  if (course.id === "english") return appearanceVisual(topic, step, exercise) ?? comparisonVisual(topic, step, exercise);
   if (step.kind === "exercise") {
     const aid = chineseExerciseAid(topic, step.exerciseIndex);
     if (aid) return aid;
