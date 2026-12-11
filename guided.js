@@ -1,9 +1,9 @@
-import { chinese } from "./chinese.js?v=12";
+import { chinese } from "./chinese.js?v=13";
 import { english } from "./english.js?v=12";
 import { extraPractice } from "./teaching.js?v=12";
-import { chinesePlan, chineseMix } from "./chinese-plan.js?v=12";
+import { chinesePlan, chineseMix } from "./chinese-plan.js?v=13";
 import { englishPlan } from "./english-plan.js?v=12";
-import { audioLessons } from "./audio-lessons.js?v=12";
+import { audioLessons, topicSpeaking } from "./audio-lessons.js?v=13";
 
 function guidedTopic(topic, groups, extras = [], mixed = false) {
   const exercises = [...topic.exercises, ...extras];
@@ -31,16 +31,39 @@ function guidedTopic(topic, groups, extras = [], mixed = false) {
 }
 
 const chineseOrder = ["basics", "locations", "everyday", "actions", "weekdays", "time", "cafe"];
+function speakingSeries({ topic, group }) {
+  return {
+    title: "Говорим",
+    rule: "Сначала повтори с текстом и на слух. Затем прочитай новую фразу и переведи ещё одну самостоятельно.",
+    drills: group.drills.slice(2).map(index => topic.exercises[index]),
+    hints: group.hints.slice(2),
+  };
+}
+
+function listeningTopic({ topic, group }) {
+  return guidedTopic(
+    { ...topic, title: "Аудирование", exercises: topic.exercises.slice(0, 4), archivedSteps: ["exercise-2", "exercise-3"] },
+    [{ title: "Аудирование", rule: "Послушай каждую фразу и выбери ответ.", drills: [0, 1], hints: group.hints.slice(0, 2) }],
+  );
+}
+
+const chineseSpeaking = { ...topicSpeaking.chinese, weekdays: speakingSeries(audioLessons.chinese) };
+const englishSpeaking = { ...topicSpeaking.english, basics: speakingSeries(audioLessons.english) };
 const chineseTopics = chineseOrder.map(id => guidedTopic(
-  chinese.topics.find(topic => topic.id === id), chinesePlan[id], extraPractice[id]
+  chinese.topics.find(topic => topic.id === id),
+  chineseSpeaking[id] ? [...chinesePlan[id], chineseSpeaking[id]] : chinesePlan[id],
+  extraPractice[id],
 ));
 const finalChinese = {
   id: "review", title: "Смешанная практика", intro: "Задания на разные темы", exercises: [],
 };
-const audioTopic = ({ topic, group }) => guidedTopic(topic, [group]);
-const englishTopics = english.topics.map(topic => guidedTopic(topic, englishPlan[topic.id], [], topic.id === "review"));
+const englishTopics = english.topics.map(topic => {
+  const plan = englishPlan[topic.id];
+  const speech = englishSpeaking[topic.id];
+  return guidedTopic(topic, speech ? [...plan, speech] : plan, [], topic.id === "review");
+});
 
 export const courses = {
-  chinese: { ...chinese, topics: [...chineseTopics, audioTopic(audioLessons.chinese), guidedTopic(finalChinese, [chineseMix], [], true)] },
-  english: { ...english, topics: englishTopics.flatMap(topic => topic.mixed ? [audioTopic(audioLessons.english), topic] : [topic]) },
+  chinese: { ...chinese, topics: [...chineseTopics, listeningTopic(audioLessons.chinese), guidedTopic(finalChinese, [chineseMix], [], true)] },
+  english: { ...english, topics: englishTopics.flatMap(topic => topic.mixed ? [listeningTopic(audioLessons.english), topic] : [topic]) },
 };

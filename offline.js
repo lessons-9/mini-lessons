@@ -1,4 +1,4 @@
-const version = "uroki-mini-offline-12";
+const version = "uroki-mini-offline-13";
 const root = new URL("./", self.location.href);
 const files = [
   "./", "./index.html", "./style.css", "./lesson.js", "./chinese.js",
@@ -25,6 +25,17 @@ const files = [
   "./art/chinese-everyday-v2.webp", "./art/chinese-places-v2.webp", "./art/chinese-cafe-v2.webp",
   "./art/chinese-rice.webp", "./art/chinese-noodles.webp",
   "./feedback.js", "./celebration.js", "./celebration.css",
+  "./microphone.css",
+  "./art/chinese-mnemonic-shu.webp", "./art/chinese-mnemonic-above.webp",
+  "./art/chinese-mnemonic-below.webp", "./art/chinese-mnemonic-book.webp",
+  "./art/chinese-object-mnemonics.webp",
+  "./audio/en-us-green-pencil.mp3", "./audio/en-us-curly-hair.mp3",
+  "./audio/en-us-longest-pencil.mp3", "./audio/en-us-echo-ruler.mp3",
+  "./audio/en-us-echo-book.mp3", "./audio/en-us-appearance-echo-text.mp3",
+  "./audio/en-us-appearance-echo-audio.mp3", "./audio/en-us-appearance-translate.mp3",
+  "./audio/zh-saturday-home-study.mp3", "./audio/zh-echo-monday-school.mp3",
+  "./audio/zh-echo-wednesday-home.mp3", "./audio/zh-actions-echo-text.mp3",
+  "./audio/zh-actions-echo-audio.mp3", "./audio/zh-actions-translate.mp3",
 ];
 const supported = new Set(files.map(path => new URL(path, root).href));
 

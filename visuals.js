@@ -2,6 +2,10 @@ function art(file, alt, tile) {
   return { src: `./art/${file}.webp`, alt, ...(tile ? { tile } : {}) };
 }
 
+function mnemonic(file, alt, tile) {
+  return { ...art(file, alt, tile), mnemonic: true };
+}
+
 function scene(file, index, alt) {
   return { ...art(file, alt, [index % 3, Math.floor(index / 3)]), tiles: 3 };
 }
@@ -14,6 +18,14 @@ const cafe = (index, alt) => scene("chinese-cafe-v2", index, alt);
 const pictures = {
   schoolAndHome: art("chinese-actions", "Школа и домик.", [0, 0]),
   tree: art("tree", "Дерево."),
+  treeMnemonic: mnemonic("chinese-mnemonic-shu", "Стволы и ветки складываются в знак 树 целиком."),
+  aboveMnemonic: mnemonic("chinese-mnemonic-above", "Птица на прямой веточке. Земля, ствол и ветка напоминают знак 上."),
+  belowMnemonic: mnemonic("chinese-mnemonic-below", "Собака в тени под веткой, направленной вниз. Ветки напоминают знак 下."),
+  bookMnemonic: mnemonic("chinese-mnemonic-book", "Обложка и страницы книги повторяют форму знака 书."),
+  waterMnemonic: mnemonic("chinese-object-mnemonics", "Потоки воды складываются в знак 水.", [0, 0]),
+  birdMnemonic: mnemonic("chinese-object-mnemonics", "Птица сидит в ветках, повторяющих знак 鸟.", [1, 0]),
+  homeMnemonic: mnemonic("chinese-object-mnemonics", "Крыша и балки домика с поросёнком складываются в знак 家.", [0, 1]),
+  teaMnemonic: mnemonic("chinese-object-mnemonics", "Чайные веточки и листья образуют знак 茶.", [1, 1]),
   treeAndAnimals: art("chinese-actions", "Птица на ветке и кошка под деревом.", [1, 0]),
   study: art("chinese-actions", "Зайчонок читает за школьной партой.", [0, 1]),
   food: art("chinese-objects", "Рис, лапша и яблоко.", [0, 0]),
@@ -63,14 +75,14 @@ const pictures = {
 const glossaryPictures = {
   这: { ...pictures.near, pointer: "nearCup", alt: "Стрелка указывает на чашку прямо перед нами." },
   那: { ...pictures.near, pointer: "farSchool", alt: "Стрелка указывает на школу вдали." },
-  是: pictures.pupil, 有: pictures.book, 学生: pictures.girl, 老师: pictures.teacher,
+  是: pictures.pupil, 有: pictures.book, 学生: pictures.girl, 老师: pictures.teacher, 书: pictures.bookMnemonic,
   什么: pictures.what, 谁: pictures.who, 的: pictures.owner, 们: pictures.pupils,
-  在: pictures.atHome, 家: pictures.mother, 学校: pictures.schoolTeacher, 树: pictures.tree,
-  上: pictures.treeAndAnimals, 下: pictures.treeDog, 街上: pictures.street, 上班: pictures.atWork,
+  在: pictures.atHome, 家: pictures.homeMnemonic, 学校: pictures.schoolTeacher, 树: pictures.treeMnemonic,
+  上: pictures.aboveMnemonic, 下: pictures.belowMnemonic, 街上: pictures.street, 上班: pictures.atWork,
   妈妈: pictures.mother, 爸爸: pictures.father, "哥哥 / 弟弟": pictures.brothers,
-  "姐姐 / 妹妹": pictures.sisters, 猫: pictures.treeAndAnimals, 狗: pictures.dog, 鸟: pictures.treeAndAnimals,
-  米饭: pictures.rice, 面条: pictures.noodles, 苹果: pictures.apple, 水: pictures.water,
-  "茶 / 绿茶": pictures.tea, 苹果汁: pictures.juice, 咖啡: pictures.coffee,
+  "姐姐 / 妹妹": pictures.sisters, 猫: pictures.treeAndAnimals, 狗: pictures.dog, 鸟: pictures.birdMnemonic,
+  米饭: pictures.rice, 面条: pictures.noodles, 苹果: pictures.apple, 水: pictures.waterMnemonic,
+  "茶 / 绿茶": pictures.teaMnemonic, 苹果汁: pictures.juice, 咖啡: pictures.coffee,
   学: pictures.studyMouse, 学习: pictures.pupils, 吃: pictures.eat, 喝: pictures.tea,
   工作: pictures.teacher, 穿: pictures.shirt, 喜欢: pictures.tea, T恤: pictures.whiteShirt,
   服务员: pictures.waiter, 请问: pictures.excuseMe, 菜单: pictures.menu, 可以: pictures.order,
@@ -88,7 +100,7 @@ const counts = Object.fromEntries(Array.from("一二三四五六七八九十", (
 
 const rulePictures = {
   basics: [pictures.near, pictures.teacherBook, pictures.who, pictures.owner, pictures.pupils],
-  locations: [pictures.schoolAndHome, pictures.treeAndAnimals, pictures.street, pictures.treeAndAnimals],
+  locations: [pictures.schoolAndHome, { strip: [pictures.aboveMnemonic, pictures.belowMnemonic] }, pictures.street, pictures.treeAndAnimals],
   everyday: [null, null, null, null, null, null, null, pictures.food, pictures.drinks],
 };
 

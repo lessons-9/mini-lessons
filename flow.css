@@ -209,6 +209,8 @@ body:has(.focused-flow) {
 .recording-actions .btn { min-height: 46px; }
 .recording-upload { cursor: pointer; }
 .recording-preview, .report-audio audio { width: 100%; max-width: 100%; }
+.speaking-cue { font-size: clamp(1.13rem, 5vw, 1.4rem); font-weight: 690; line-height: 1.55; }
+.speaking-review-note { text-align: center; font-size: .9rem; }
 .week-visual { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 24rem; width: 100%; margin-inline: auto; }
 .week-visual > * { display: grid; place-items: center; min-height: 35px; border-radius: 6px; background: #f7f3fa; font-size: .82rem; }
 .week-visual strong { background: #e8d8fb; color: var(--flow-violet-dark); }
@@ -441,6 +443,10 @@ img.flow-figure {
   object-fit: contain;
   margin-inline: auto;
 }
+.flow-figure.glyph-mnemonic > img,
+.glyph-mnemonic .flow-tile { width: clamp(110px, 42vw, 154px); }
+.flow-figure.glyph-mnemonic > img { height: clamp(100px, 39vw, 144px); }
+.picture-strip .glyph-mnemonic > img { width: min(100%, 125px); height: clamp(78px, 31vw, 112px); }
 
 .flow-card .flow-word-card .flow-term {
   font-size: clamp(1.9rem, 9.5vw, 3.6rem);

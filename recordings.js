@@ -55,6 +55,10 @@ export async function deleteRecording(key) {
   return useStore("readwrite", store => store.delete(key));
 }
 
+export function speakingAssignment(exercise, attempt) {
+  return attempt?.recorded && !attempt.speechVersion && exercise.previous ? exercise.previous : exercise;
+}
+
 function saveRecording(key, blob) {
   return useStore("readwrite", store => store.put(blob, key));
 }
@@ -90,20 +94,73 @@ function audioFile(file) {
   return mimeType ? file.slice(0, file.size, mimeType) : undefined;
 }
 
-export function recordingPanel({ key, onSaved }) {
+function microphoneMeter(button) {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  let context;
+  try {
+    context = new AudioContext();
+    // Safari can require this to happen within the original button gesture.
+    context.resume().catch(() => {});
+  } catch {
+    return;
+  }
+
+  let source;
+  let frame;
+  return {
+    start(microphone) {
+      try {
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 512;
+        source = context.createMediaStreamSource(microphone);
+        source.connect(analyser);
+        const samples = new Uint8Array(analyser.fftSize);
+        let level = 0;
+        function measure() {
+          analyser.getByteTimeDomainData(samples);
+          let sum = 0;
+          for (const sample of samples) sum += ((sample - 128) / 128) ** 2;
+          const volume = Math.sqrt(sum / samples.length);
+          level = Math.max(Math.min(1, Math.max(0, (volume - 0.015) * 7)), level * 0.8);
+          button.style.setProperty("--mic-level", level.toFixed(2));
+          frame = window.requestAnimationFrame(measure);
+        }
+        frame = window.requestAnimationFrame(measure);
+      } catch {
+        // The animation is optional on devices that can record but cannot meter audio.
+      }
+    },
+    close() {
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      source?.disconnect();
+      context.close().catch(() => {});
+      button.style.removeProperty("--mic-level");
+    },
+  };
+}
+
+export function recordingPanel({ key, onSaved, onMicChange }) {
   const canRecord = typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
-  const record = element("button", { class: "btn recording-button", type: "button" }, ["Записать"]);
-  const upload = element("button", { class: "btn recording-upload", type: "button" }, ["Выбрать аудиофайл"]);
+  const label = element("span", { class: "recording-mic-label" }, ["Записать"]);
+  const mic = element("span", { class: "recording-mic", "aria-hidden": "true" },
+    [element("span", { class: "recording-mic-capsule" })]);
+  const record = element("button", { class: "recording-button", type: "button" }, [mic, label]);
+  const upload = element("button", { class: "btn recording-upload", type: "button", hidden: "" }, ["Выбрать аудиофайл"]);
   const input = element("input", { type: "file", accept: "audio/*,.aac,.flac,.m4a,.mp3,.mp4,.ogg,.opus,.wav,.webm", hidden: "" });
   const status = element("p", { class: "secondary recording-status", role: "status", hidden: "" });
   const audio = element("audio", { class: "recording-preview", controls: "", preload: "metadata", hidden: "", "aria-label": "Прослушать ответ" });
   const actions = element("div", { class: "recording-actions" }, [record, upload, input]);
   const panel = element("div", { class: "recording-panel" }, [actions, status, audio]);
   record.hidden = !canRecord;
+  upload.hidden = canRecord;
 
   let busy = true;
   let recorder;
   let stream;
+  let meter;
+  let microphoneRequested = false;
   let autoStop;
   let objectUrl;
   let active = true;
@@ -118,7 +175,8 @@ export function recordingPanel({ key, onSaved }) {
     const recording = recorder?.state === "recording";
     record.disabled = busy && !recording;
     upload.disabled = busy;
-    record.textContent = recording ? "Остановить запись" : saved ? "Записать заново" : "Записать";
+    record.toggleAttribute("data-recording", recording);
+    label.textContent = recording ? "Остановить запись" : saved ? "Записать заново" : "Записать";
   }
 
   function preview(blob) {
@@ -145,23 +203,36 @@ export function recordingPanel({ key, onSaved }) {
     }
   }
 
+  function stopMeter() {
+    meter?.close();
+    meter = undefined;
+  }
+
   function releaseMicrophone() {
     window.clearTimeout(autoStop);
+    stopMeter();
     stopTracks(stream);
     stream = undefined;
     recorder = undefined;
+    if (microphoneRequested) {
+      microphoneRequested = false;
+      audio.hidden = !saved;
+      onMicChange?.(false);
+    }
   }
 
   function dispose() {
     active = false;
     if (recorder?.state === "recording") recorder.stop();
     releaseMicrophone();
+    audio.pause();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     window.removeEventListener("pagehide", pageHidden);
     observer.disconnect();
   }
 
   function finishRecording() {
+    stopMeter();
     recorder.stop();
     showStatus("Сохраняем запись.");
     updateButtons();
@@ -197,6 +268,11 @@ export function recordingPanel({ key, onSaved }) {
     busy = true;
     updateButtons();
     showStatus("Разреши доступ к микрофону.");
+    microphoneRequested = true;
+    onMicChange?.(true);
+    audio.pause();
+    audio.hidden = true;
+    meter = microphoneMeter(record);
     try {
       const microphone = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!active || !panel.isConnected) {
@@ -216,6 +292,7 @@ export function recordingPanel({ key, onSaved }) {
         if (recorder !== current) return;
         releaseMicrophone();
         busy = false;
+        upload.hidden = false;
         showStatus("Запись прервалась. Попробуй ещё раз или выбери аудиофайл.");
         updateButtons();
       });
@@ -223,11 +300,14 @@ export function recordingPanel({ key, onSaved }) {
         if (recorder !== current) return;
         releaseMicrophone();
         if (!active || failed) return;
+        if (!chunks.length) upload.hidden = false;
         await keep(new Blob(chunks, { type: current.mimeType || chunks[0]?.type }));
         busy = false;
         updateButtons();
       });
       current.start();
+      meter?.start(microphone);
+      upload.hidden = true;
       autoStop = window.setTimeout(() => {
         if (current.state === "recording") finishRecording();
       }, maxDuration);
@@ -237,6 +317,7 @@ export function recordingPanel({ key, onSaved }) {
       releaseMicrophone();
       busy = false;
       if (!active) return;
+      upload.hidden = false;
       showStatus("Микрофон недоступен. Разреши доступ или выбери готовый аудиофайл.");
       updateButtons();
     }

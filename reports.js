@@ -1,6 +1,6 @@
-import { loadRecording } from "./recordings.js";
+import { loadRecording, speakingAssignment } from "./recordings.js?v=13";
 import { resultArchive } from "./result-archive.js";
-import { exerciseSolutions } from "./feedback.js";
+import { exerciseSolutions } from "./feedback.js?v=13";
 
 function reportElement(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -38,7 +38,7 @@ export function prepareReport(course, profile, { points = 0, bestCombo = 0, reco
 
       return [{
         index: index + 1,
-        exercise,
+        exercise: spoken ? speakingAssignment(exercise, attempt) : exercise,
         answers,
         revealed,
         hintUsed,

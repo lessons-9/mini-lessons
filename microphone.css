@@ -1,0 +1,108 @@
+.recording-panel .recording-actions {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+
+.recording-panel .recording-status {
+  text-align: center;
+}
+
+.recording-button {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  min-width: 9rem;
+  border: 0;
+  border-radius: 21px;
+  padding: 8px 10px 5px;
+  background: transparent;
+  color: #482487;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 720;
+}
+
+.recording-button:focus-visible {
+  outline: 2px solid #6d40ad;
+  outline-offset: 3px;
+}
+
+.recording-mic {
+  position: relative;
+  display: block;
+  width: clamp(72px, 24vw, 91px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #6635ad;
+  color: white;
+  box-shadow: 0 0 0 4px #efe4fd;
+  transition: background-color .16s, box-shadow .11s, transform .11s;
+}
+
+.recording-button:hover:not(:disabled, [data-recording]) .recording-mic {
+  background: #4f258c;
+}
+
+.recording-button[data-recording] .recording-mic {
+  background: #a33060;
+  box-shadow: 0 0 0 calc(4px + 13px * var(--mic-level, 0)) #f5d6e5;
+  transform: scale(calc(1 + .11 * var(--mic-level, 0)));
+}
+
+.recording-mic::after,
+.recording-mic-capsule,
+.recording-mic-capsule::before,
+.recording-mic-capsule::after {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.recording-mic::after {
+  content: "";
+  top: 41%;
+  width: 43%;
+  height: 24%;
+  border: 2.5px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 40px 40px;
+}
+
+.recording-mic-capsule {
+  top: 23%;
+  width: 25%;
+  height: 33%;
+  border-radius: 20px;
+  background: currentColor;
+}
+
+.recording-mic-capsule::before,
+.recording-mic-capsule::after {
+  content: "";
+  border-radius: 10px;
+  background: currentColor;
+}
+
+.recording-mic-capsule::before {
+  top: 121%;
+  width: 3px;
+  height: 33%;
+}
+
+.recording-mic-capsule::after {
+  top: 151%;
+  width: 95%;
+  height: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording-mic {
+    transition: none;
+  }
+
+  .recording-button[data-recording] .recording-mic {
+    box-shadow: 0 0 0 4px #f5d6e5;
+    transform: none;
+  }
+}

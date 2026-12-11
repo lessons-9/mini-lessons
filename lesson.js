@@ -1,15 +1,15 @@
-import { createReportView } from "./reports.js?v=12";
+import { createReportView } from "./reports.js?v=13";
 import { reportEndpoint } from "./delivery.js";
-import { courses } from "./guided.js?v=12";
+import { courses } from "./guided.js?v=13";
 import { createRankingView } from "./ranking.js";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=11";
-import { visualFor } from "./visuals.js?v=11";
+import { visualFor } from "./visuals.js?v=13";
 import { closeGloss, glossedExample, glossToken } from "./glosses.js?v=11";
-import { chineseGlossedText } from "./chinese-glosses.js?v=12";
+import { chineseGlossedText } from "./chinese-glosses.js?v=13";
 import { comparisonVisual } from "./comparison-visuals.js?v=11";
 import { appearanceVisual } from "./appearance-visuals.js?v=8";
-import { deleteRecording, recordingPanel } from "./recordings.js";
-import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js";
+import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
+import { clozeTemplate, exerciseSolutions, solutionText } from "./feedback.js?v=13";
 import { celebration } from "./celebration.js";
 
 const main = document.querySelector("main");
@@ -98,7 +98,7 @@ function guidedPosition(course, topic) {
 
 function flowPosition(course, topic) {
   const saved = profile.flowPositions[topicKey(course, topic)];
-  if (saved === "done") return topic.flow.length;
+  if (saved === "done" || topic.archivedSteps?.includes(saved)) return topic.flow.length;
   const index = topic.flow.findIndex(step => step.id === saved);
   if (index >= 0) return index;
   const removedStep = /^(?:rule|word)-(\d+)(?:-\d+)?$/u.exec(saved);
@@ -251,13 +251,14 @@ function illustration(course, topic, step, exercise) {
 
 function illustratedPicture(visual) {
   const image = element("img", { src: visual.src, alt: visual.alt, draggable: "false" });
-  if (!visual.tile) return element("figure", { class: "flow-figure" }, image);
+  const className = visual.mnemonic ? "flow-figure glyph-mnemonic" : "flow-figure";
+  if (!visual.tile) return element("figure", { class: className }, image);
   const [col, row] = visual.tile;
   image.style.left = `${col * -100}%`;
   image.style.top = `${row * -100}%`;
   const tile = element("span", { class: "flow-tile", style: `--tile-count:${visual.tiles ?? 2}` }, image);
   if (visual.pointer) tile.append(element("span", { class: "scene-pointer", "data-target": visual.pointer, "aria-hidden": "true" }));
-  return element("figure", { class: "flow-figure" }, tile);
+  return element("figure", { class: className }, tile);
 }
 
 function advanceButton() {
@@ -310,36 +311,65 @@ function speakingContent(course, topic, step) {
   const exercise = topic.exercises[exerciseIndex];
   const key = exerciseKey(course, topic, exerciseIndex);
   const learner = profile;
+  const attempt = learner.attempts[key] ??= { answers: [] };
+  const assignment = speakingAssignment(exercise, attempt);
+  const hasListening = assignment.mode === "echo-text" || assignment.mode === "echo-audio";
+  const showsOriginal = assignment.mode === "echo-text" || assignment.mode === "read";
   const next = advanceButton();
   const continueButton = next.querySelector("button");
   continueButton.disabled = true;
-  const model = element("div", { class: "speaking-model", hidden: "" },
-    audioControl(exercise, "Послушать пример"));
-  const hint = element("p", { class: "hint-text", id: "speaking-hint", hidden: "" }, topic.hints[exerciseIndex]);
-  const hintButton = element("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-controls": hint.id }, "Подсказка");
-  next.querySelector(".flow-hint-slot").append(hintButton);
-  const attempt = learner.attempts[key] ??= { answers: [] };
-  hintButton.addEventListener("click", () => {
-    hint.hidden = !hint.hidden;
-    hintButton.setAttribute("aria-expanded", String(!hint.hidden));
-    if (!hint.hidden && !attempt.recorded) {
-      attempt.hintUsed = true;
-      delete learner.combos[course.id];
-      saveProfiles();
-    }
-  });
-  return element("div", { class: "contents question speaking" },
+  const audioExample = hasListening && assignment.audio ? audioControl(assignment) : null;
+  const model = !hasListening && assignment.mode !== "read" && assignment.audio
+    ? element("div", { class: "speaking-model", hidden: "" }, audioControl(assignment, "Послушать пример"))
+    : null;
+  const hintText = assignment === exercise ? topic.hints[exerciseIndex] : "";
+  const hint = hintText ? element("div", { class: "hint-text", id: "speaking-hint", hidden: "" },
+    element("p", {}, hintText),
+    assignment.reading ? element("p", { class: "pinyin", lang: "zh-Latn-pinyin" }, assignment.reading) : null,
+  ) : null;
+  function useSpeakingHint() {
+    if (attempt.recorded || attempt.hintUsed) return;
+    attempt.hintUsed = true;
+    delete learner.combos[course.id];
+    saveProfiles();
+  }
+  if (hint) {
+    const hintButton = element("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-controls": hint.id }, "Подсказка");
+    next.querySelector(".flow-hint-slot").append(hintButton);
+    hintButton.addEventListener("click", () => {
+      hint.hidden = !hint.hidden;
+      hintButton.setAttribute("aria-expanded", String(!hint.hidden));
+      if (!hint.hidden) useSpeakingHint();
+    });
+  }
+  const card = element("div", { class: "contents question speaking" },
     element("div", { class: "quiz-head" }, `Задание ${countText(step.index + 1, step.group.drills.length)}`),
-    element("h1", { tabindex: "-1" }, exercise.prompt),
-    element("p", {}, exercise.cue),
-    recordingPanel({ key: recordingKey(course, topic, exerciseIndex), onSaved() {
-      if (profile !== learner) return;
-      attempt.recorded = true;
-      model.hidden = false;
-      continueButton.disabled = false;
-      saveProfiles();
-    } }),
+    element("h1", { tabindex: "-1" }, assignment.prompt),
+    assignment.cue ? element("p", { class: "speaking-cue", ...htmlLanguage(assignment.cue, course) },
+      showsOriginal ? solutionText(assignment.cue, course.id) : assignment.cue) : null,
+    audioExample,
+    recordingPanel({
+      key: recordingKey(course, topic, exerciseIndex),
+      onMicChange(active) {
+        if (active) activeLessonAudio?.pause();
+        const listen = audioExample?.querySelector("button");
+        if (listen) listen.disabled = active;
+        const replay = model?.querySelector("button");
+        if (replay) replay.disabled = active;
+      },
+      onSaved() {
+        if (profile !== learner) return;
+        attempt.recorded = true;
+        if (assignment === exercise) attempt.speechVersion = 2;
+        if (model) model.hidden = false;
+        continueButton.disabled = false;
+        saveProfiles();
+      },
+    }),
+    element("p", { class: "secondary speaking-review-note" }, "После отправки учитель послушает запись и добавит баллы за правильное произношение."),
     model, hint, next);
+  card.addEventListener("lesson-gloss-opened", useSpeakingHint);
+  return card;
 }
 
 function ruleContent(course, topic, step) {
@@ -385,6 +415,9 @@ function practiceContent(course, topic) {
     const available = item => !isDone(course, item) && !mixedLocked(course, item);
     const nextTopic = course.topics.slice(course.topics.indexOf(topic) + 1).find(available) ?? course.topics.find(available);
     const fireworks = session.celebrateCompletion ? celebration() : null;
+    const pendingSpeaking = topic.flow.some(step => step.kind === "exercise" &&
+      topic.exercises[step.exerciseIndex].kind === "speak" &&
+      !profile.attempts[exerciseKey(course, topic, step.exerciseIndex)]?.recorded);
     session.celebrateCompletion = false;
     content.append(element("div", { class: "completion topic-victory" },
       element("figure", { class: "flow-figure topic-celebration-stage" }, element("img", { src: mascot, alt: "" }), fireworks),
@@ -392,6 +425,7 @@ function practiceContent(course, topic) {
       element("p", { class: "topic-victory-points" }, element("strong", {}, String(runScore(course, topic).points)), "Баллы за тему"),
       controlShelf([element("a", { class: "btn primary", href: nextTopic ? routeUrl(course, nextTopic) : `#${course.id}/results` }, nextTopic ? "Продолжить" : "К итогам")]),
       element("div", { class: "flow-secondary-actions" },
+        pendingSpeaking ? element("a", { class: "btn flow-secondary", href: `${routeUrl(course, topic)}/speaking` }, "К говорению") : null,
         !finished ? element("button", { class: "btn flow-secondary", type: "button", "data-command": "restart" }, "Повторить тему") : null,
         mistakeIndices(course, topic).length ? element("a", { class: "btn flow-secondary", href: routeUrl(course, topic, "retry") }, "Повторить ошибки") : null)));
     return content;
@@ -752,6 +786,10 @@ function render(focusHeading = false) {
     if (currentRoute !== route) {
       session = exerciseSession(course, topic, mode);
       if (mode === "practice" && referenceIndex === "last") session.index = Math.min(session.index, Math.max(0, session.sequence.length - 1));
+      if (mode === "practice" && referenceIndex === "speaking") {
+        const first = session.sequence.findIndex(step => step.kind === "exercise" && topic.exercises[step.exerciseIndex].kind === "speak");
+        if (first > 0) session.index = Math.min(session.index, first - 1);
+      }
     }
     currentRoute = route;
     const locked = mixedLocked(course, topic);
