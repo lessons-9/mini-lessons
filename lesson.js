@@ -1,6 +1,7 @@
-import { createReportView } from "./reports.js?v=21";
+import { createReportView } from "./reports.js?v=22";
 import { courses } from "./guided.js?v=20";
-import { createRankingView } from "./ranking.js?v=21";
+import { createRankingView } from "./ranking.js?v=22";
+import { acceptClassLink } from "./cloud.js?v=22";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
 import { visualFor } from "./visuals.js?v=19";
 import { closeGloss, glossedExample } from "./glosses.js?v=20";
@@ -958,6 +959,7 @@ main.addEventListener("click", event => {
   render(true);
 });
 window.addEventListener("hashchange", () => {
+  acceptClassLink();
   if (location.hash === "#content") {
     main.querySelector("h1[tabindex]")?.focus();
     return;
@@ -965,6 +967,7 @@ window.addEventListener("hashchange", () => {
   window.scrollTo(0, 0);
   render(true);
 });
+acceptClassLink();
 render();
 
 if (["http:", "https:"].includes(location.protocol) && "serviceWorker" in navigator) {

@@ -1,4 +1,4 @@
-import { classCode, classCodeInput, cloudReady, onlineRanking, saveClassCode } from "./cloud.js?v=21";
+import { classCode, classCodeInput, cloudReady, onlineRanking, saveClassCode } from "./cloud.js?v=22";
 
 const rankingCourses = [
   ["chinese", "Китайский"],
@@ -90,6 +90,7 @@ function createClassRanking(profile) {
   const button = rankElement("button", { class: "btn primary", type: "submit" }, "Открыть рейтинг");
   const form = rankElement("form", { class: "ranking-code-form" },
     rankElement("label", { class: "report-class-code" }, "Код класса", field), button);
+  form.hidden = Boolean(classCode());
   const status = rankElement("p", { class: "secondary", role: "status" });
   const results = rankElement("div", {});
   const view = rankElement("div", { class: "contents ranking" },
@@ -104,10 +105,12 @@ function createClassRanking(profile) {
     try {
       const entries = await onlineRanking(code);
       saveClassCode(code);
+      form.hidden = true;
       const rows = entries.map(({ name, english, chinese, total }) => ({ name, scores: { english, chinese }, total }));
       if (rows.length) results.append(rankingList(rows, profile));
       status.textContent = rows.length ? "" : "Пока никто не отправил результат.";
     } catch (error) {
+      form.hidden = false;
       status.textContent = error.message === "class-code"
         ? "Код класса не подошёл."
         : "Рейтинг сейчас недоступен. Попробуй ещё раз.";

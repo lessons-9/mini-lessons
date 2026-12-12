@@ -217,7 +217,7 @@ body:has(.focused-flow) {
 .flow-report .report-actions > .btn { width: 100%; margin: 0; }
 .flow-report .report-actions > .primary { min-height: 54px; }
 .report-send, .report-class-code, .ranking-code-form { display: grid; gap: 8px; }
-.report-class-code[hidden] { display: none; }
+.report-class-code[hidden], .ranking-code-form[hidden] { display: none; }
 .report-send .btn, .report-send .entry, .ranking-code-form .entry { width: 100%; }
 .report-hero {
   display: grid;

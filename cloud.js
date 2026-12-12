@@ -15,6 +15,14 @@ export function saveClassCode(code) {
   try { localStorage.setItem(codeKey, sessionCode); } catch {}
 }
 
+export function acceptClassLink() {
+  const invite = /^#join\/([a-z\d-]{16,128})$/i.exec(location.hash);
+  if (!invite) return;
+  saveClassCode(invite[1]);
+  // Keep the class code out of the lesson URL once this browser has joined.
+  history.replaceState(history.state, "", location.pathname + location.search);
+}
+
 async function request(path, data, token) {
   if (!cloudReady) throw new Error("not-configured");
   const controller = new AbortController();

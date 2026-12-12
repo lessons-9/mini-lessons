@@ -1,6 +1,6 @@
 import { loadRecording, speakingAssignment } from "./recordings.js?v=13";
 import { exerciseSolutions } from "./feedback.js?v=20";
-import { classCode, classCodeInput, cloudReady, saveClassCode, uploadReport } from "./cloud.js?v=21";
+import { classCode, classCodeInput, cloudReady, saveClassCode, uploadReport } from "./cloud.js?v=22";
 
 function reportElement(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
