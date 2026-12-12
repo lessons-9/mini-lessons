@@ -1,6 +1,6 @@
 import { loadRecording, speakingAssignment } from "./recordings.js?v=13";
-import { resultArchive } from "./result-archive.js";
 import { exerciseSolutions } from "./feedback.js?v=20";
+import { classCode, classCodeInput, cloudReady, saveClassCode, uploadReport } from "./cloud.js?v=21";
 
 function reportElement(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -101,11 +101,16 @@ async function reportRecordings(report) {
     try {
       const blob = await loadRecording(entry.audio);
       if (!blob?.size) return;
+      const sourceType = blob.type.split(";")[0].toLowerCase();
+      const type = {
+        "audio/x-m4a": "audio/mp4", "audio/m4a": "audio/mp4", "audio/mp3": "audio/mpeg",
+        "audio/x-flac": "audio/flac", "audio/opus": "audio/ogg", "audio/wave": "audio/wav",
+      }[sourceType] || sourceType || "audio/webm";
       const extension = {
         "audio/webm": "webm", "video/webm": "webm", "audio/mp4": "m4a", "video/mp4": "m4a",
         "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/aac": "aac", "audio/flac": "flac",
-      }[blob.type.split(";")[0]] || "webm";
-      files.set(entry.audio, new File([blob], `voice-${index + 1}.${extension}`, { type: blob.type }));
+      }[type] || "webm";
+      files.set(entry.audio, new File([blob], `voice-${index + 1}.${extension}`, { type }));
     } catch {
       // Other recordings and the written answers can still be sent.
     }
@@ -180,103 +185,98 @@ function reportTopic(topic, recordings, answersGroup) {
   return detail;
 }
 
-function downloadReport(file) {
-  const url = URL.createObjectURL(file);
-  const link = reportElement("a", { href: url, download: file.name, hidden: "" });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+const maxReportAudioBytes = 10 * 1024 * 1024;
+
+function encodeRecording(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(reader.result.split(",", 2)[1]));
+    reader.addEventListener("error", () => reject(reader.error));
+    reader.readAsDataURL(file);
+  });
 }
 
-function destination(endpoint) {
-  if (typeof endpoint !== "string") return null;
-  try {
-    const url = new URL(endpoint);
-    if (url.origin === "https://formspree.io" && /^\/f\/[a-z\d]+$/i.test(url.pathname) && !url.search && !url.hash && !url.username && !url.password) return url.href;
-  } catch {
-    return null;
+async function submission(report, course, runId, files) {
+  const sources = [...files.entries()].sort(([, left], [, right]) => left.name.localeCompare(right.name));
+  if (sources.length > 20 || sources.reduce((sum, [, file]) => sum + file.size, 0) > maxReportAudioBytes) {
+    throw new Error("recording-limit");
   }
-  return null;
+  const recordings = await Promise.all(sources.map(async ([, file], index) => ({
+    index, name: file.name, type: file.type.split(";")[0] || "audio/webm", data: await encodeRecording(file),
+  })));
+  const audioIndices = new Map(sources.map(([key], index) => [key, index]));
+  const topics = report.topics.map(topic => ({
+    title: topic.title,
+    entries: topic.entries.map(({ audio, exercise, ...entry }) => ({
+      ...entry,
+      audioIndex: audioIndices.get(audio),
+      exercise: { prompt: exercise.prompt, cue: exercise.cue, model: exercise.model,
+        feedback: exercise.feedback, breakdown: exercise.readingBreakdown || exercise.breakdown },
+      solutions: entry.spoken ? [] : exerciseSolutions(exercise, course),
+    })),
+  }));
+  const payload = { course, name: report.name, points: report.points, report: { ...report, topics }, recordings };
+  const fingerprint = new TextEncoder().encode(JSON.stringify([runId, payload]));
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", fingerprint)).slice(0, 16);
+  hash[6] = (hash[6] & 15) | 64;
+  hash[8] = (hash[8] & 63) | 128;
+  const hex = [...hash].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  return { ...payload, id: [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-") };
 }
 
-function sendButton(url, report, courseId, status, recordings) {
+function sendButton(report, course, status, recordings, attemptId) {
   const button = reportElement("button", { class: "btn primary", type: "button", disabled: "" }, "Отправить результат");
-  const hasAnswers = report.topics.some(topic => topic.entries.length);
-  if (!report.name || !hasAnswers) return button;
+  const entries = report.topics.flatMap(topic => topic.entries);
+  if (!report.name || !entries.length) return button;
+  if (!cloudReady) {
+    status.textContent = "Отправка преподавателю пока не подключена.";
+    return button;
+  }
 
-  const audioCount = report.topics.flatMap(topic => topic.entries).filter(entry => entry.spoken).length;
-  let file;
-  let shareOptions;
-  let directText;
-  let missingRecordings = false;
-  recordings.then(async files => {
-    missingRecordings = files.size < audioCount;
-    const text = reportText(report, files);
-    const reportFile = new File(["\uFEFF", text], `uroki-${courseId}.txt`, { type: "text/plain" });
-    if (files.size) {
-      const withRecordings = [reportFile, ...files.values()];
-      file = await resultArchive(withRecordings, `uroki-${courseId}.zip`);
-      shareOptions = [{ files: [file] }, { files: withRecordings }];
-    } else {
-      file = reportFile;
-      shareOptions = [{ files: [file] }, { title: report.course, text }];
-      directText = !audioCount && text;
-    }
-    if (missingRecordings) status.textContent = "Некоторые записи голоса недоступны на этом устройстве.";
-    button.disabled = false;
-  }).catch(() => {
-    status.textContent = "Не удалось подготовить результат. Открой результаты ещё раз.";
-  });
-
-  button.addEventListener("click", async () => {
-    if (button.disabled || !file) return;
+  const field = classCodeInput();
+  const codeEntry = reportElement("label", { class: "report-class-code" }, "Код класса", field);
+  codeEntry.hidden = Boolean(classCode());
+  const form = reportElement("form", { class: "report-send" }, codeEntry, button);
+  button.type = "submit";
+  button.disabled = false;
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (button.disabled) return;
     button.disabled = true;
+    field.disabled = true;
+    status.textContent = "Отправляем результат…";
     try {
-      if (url && directText) {
-        status.textContent = "Отправляем результат...";
-        const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), 15000);
-        try {
-          const response = await fetch(url, {
-            method: "POST",
-            headers: { Accept: "application/json", "Content-Type": "application/json" },
-            credentials: "omit",
-            redirect: "error",
-            signal: controller.signal,
-            body: JSON.stringify({ name: report.name, subject: `Уроки: ${report.course}`, message: directText }),
-          });
-          if (!response.ok) throw new Error(`Formspree HTTP ${response.status}`);
-          status.textContent = "Результат отправлен.";
-          return;
-        } finally {
-          window.clearTimeout(timeout);
-        }
+      const code = field.value.trim();
+      const runId = attemptId();
+      const files = await recordings;
+      const payload = await submission(report, course, runId, files);
+      await uploadReport({ code, ...payload });
+      saveClassCode(code);
+      codeEntry.hidden = true;
+      status.textContent = entries.some(entry => entry.spoken && !files.has(entry.audio))
+        ? "Результат отправлен. Некоторые записи на этом устройстве недоступны."
+        : "Результат отправлен преподавателю.";
+      return;
+    } catch (error) {
+      if (error.message === "class-code") {
+        codeEntry.hidden = false;
+        field.disabled = false;
+        field.focus();
+        status.textContent = "Код класса не подошёл. Проверь его и попробуй снова.";
+      } else {
+        status.textContent = error.message === "recording-limit"
+          ? "Аудиозаписи этой попытки превышают лимит 10 МБ. Ответы сохранены на этом устройстве."
+          : "Не удалось подтвердить отправку. Попробуй ещё раз.";
       }
-
-      const shareData = navigator.share && shareOptions.find(option =>
-        navigator.canShare ? navigator.canShare(option) : !option.files);
-      if (shareData) {
-        try {
-          await navigator.share(shareData);
-          status.textContent = "Проверь, что результат отправлен преподавателю в выбранном приложении.";
-          return;
-        } catch (error) {
-          if (error.name === "AbortError") return;
-        }
-      }
-      downloadReport(file);
-      status.textContent = "Файл готов. Прикрепи его в сообщении преподавателю.";
-    } catch {
-      status.textContent = "Не удалось отправить результат. Попробуй ещё раз.";
-    } finally {
       button.disabled = false;
+    } finally {
+      field.disabled = false;
     }
   });
-  return button;
+  return form;
 }
 
-export function createReportView({ course, profile, endpoint, restart, corrections = [], points, bestCombo, mascot, recordingKey }) {
+export function createReportView({ course, profile, restart, corrections = [], points, bestCombo, mascot, recordingKey, attemptId }) {
   const report = prepareReport(course, profile, { points, bestCombo, recordingKey });
   const recordings = reportRecordings(report);
   const hasAnswers = report.topics.some(topic => topic.entries.length);
@@ -294,7 +294,7 @@ export function createReportView({ course, profile, endpoint, restart, correctio
         reportElement("p", {}, hasAnswers ? "Ура! Отличная работа!" : "Здесь появится твой результат после первого задания."))),
     reportElement("dl", { class: "report-stats" }, report.summary.map(([label, count]) =>
       reportElement("div", {}, reportElement("dt", {}, label), reportElement("dd", {}, String(count))))),
-    reportElement("div", { class: "action-row report-actions" }, sendButton(destination(endpoint), report, course.id, status, recordings), restart),
+    reportElement("div", { class: "action-row report-actions" }, sendButton(report, course.id, status, recordings, attemptId), restart),
     status,
     reportElement("div", { class: "report-groups" },
       answersGroup,

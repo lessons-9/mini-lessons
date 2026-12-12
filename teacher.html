@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3fc">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
+  <title>Кабинет учителя | Короткие уроки</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./teacher.js?v=21"></script>
+  <style>
+    .teacher-shell { max-width: 52rem; padding-block-end: 2rem; }
+    .teacher-heading { padding-block: 1.75rem 1rem; }
+    .teacher-heading h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.45rem); line-height: 1.15; }
+    .teacher-login { max-width: 26rem; }
+    .teacher-login form { display: grid; gap: .75rem; }
+    .teacher-login label { display: grid; gap: .3rem; font-weight: 650; }
+    .teacher-login input { background: white; }
+    .teacher-attempts { display: grid; gap: .75rem; }
+    .teacher-attempt { background: var(--paper); overflow-wrap: anywhere; }
+    .teacher-attempt summary { min-height: 44px; }
+    .teacher-attempt > summary > small { display: block; padding-inline-start: 1.2em; font-weight: 500; }
+    .teacher-attempt-content { display: grid; gap: .75rem; }
+    .teacher-topic .report-entries { margin: 0; }
+    .teacher-entry { padding-block: .4rem; }
+    .teacher-entry + .teacher-entry { border-top: 1px solid var(--line); }
+    .teacher-answer-note { display: block; font-size: .88rem; font-weight: 650; }
+    .teacher-answer-note[data-result="correct"] { color: var(--good); }
+    .teacher-answer-note[data-result="wrong"] { color: #842d44; }
+    .teacher-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .teacher-audio { width: 100%; max-width: 26rem; margin-block-start: .4rem; }
+    .teacher-audio audio { width: 100%; }
+    #teacher-status:empty { margin: 0; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">К содержанию</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./">Уроки</a>
+    </div>
+  </header>
+  <main id="content" class="shell teacher-shell">
+    <header class="teacher-heading">
+      <h1>Кабинет учителя</h1>
+    </header>
+    <section class="lesson-card contents teacher-login" id="teacher-login">
+      <form method="post">
+        <label>Эл. почта
+          <input class="entry" name="email" type="email" autocomplete="username" required>
+        </label>
+        <label>Пароль
+          <input class="entry" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn primary" type="submit" disabled>Войти</button>
+      </form>
+    </section>
+    <section id="teacher-reports" class="report" hidden>
+      <div class="teacher-actions">
+        <button class="btn" type="button" id="teacher-refresh">Обновить</button>
+        <button class="btn" type="button" id="teacher-logout">Выйти</button>
+      </div>
+      <div class="teacher-attempts"></div>
+    </section>
+    <p id="teacher-status" role="status" class="secondary"></p>
+    <noscript>Для кабинета учителя нужно включить JavaScript.</noscript>
+  </main>
+</body>
+</html>

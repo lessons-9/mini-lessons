@@ -1,7 +1,6 @@
-import { createReportView } from "./reports.js?v=20";
-import { reportEndpoint } from "./delivery.js";
+import { createReportView } from "./reports.js?v=21";
 import { courses } from "./guided.js?v=20";
-import { createRankingView } from "./ranking.js";
+import { createRankingView } from "./ranking.js?v=21";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
 import { visualFor } from "./visuals.js?v=19";
 import { closeGloss, glossedExample } from "./glosses.js?v=20";
@@ -178,12 +177,16 @@ function runScore(course, topic) {
   return { points, bestCombo };
 }
 
-function recordingKey(course, topic, index) {
+function attemptId(course) {
   if (!profile.runIds[course.id]) {
     profile.runIds[course.id] = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
     saveProfiles();
   }
-  return `${profile.runIds[course.id]}/${exerciseKey(course, topic, index)}`;
+  return profile.runIds[course.id];
+}
+
+function recordingKey(course, topic, index) {
+  return `${attemptId(course)}/${exerciseKey(course, topic, index)}`;
 }
 
 function mistakeIndices(course, topic) {
@@ -725,7 +728,8 @@ function reportContent(course) {
   const corrections = course.topics.filter(topic => mistakeIndices(course, topic).length)
     .map(topic => ({ title: topic.title, href: routeUrl(course, topic, "retry") }));
   return createReportView({
-    course, profile, endpoint: reportEndpoint, restart, corrections, mascot, ...runScore(course),
+    course, profile, restart, corrections, mascot, ...runScore(course),
+    attemptId: () => attemptId(course),
     recordingKey: (topic, index) => recordingKey(course, topic, index),
   });
 }

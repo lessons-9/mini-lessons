@@ -1,3 +1,5 @@
+import { classCode, classCodeInput, cloudReady, onlineRanking, saveClassCode } from "./cloud.js?v=21";
+
 const rankingCourses = [
   ["chinese", "Китайский"],
   ["english", "Английский"],
@@ -44,6 +46,7 @@ function pointsText(score) {
 }
 
 export function createRankingView({ profiles, profile }) {
+  if (cloudReady) return createClassRanking(profile);
   const rankings = collectRanking(profiles);
   const view = rankElement("div", { class: "contents ranking" },
     rankElement("p", { class: "secondary ranking-scope" }, "Рейтинг на этом устройстве."),
@@ -54,13 +57,19 @@ export function createRankingView({ profiles, profile }) {
     return view;
   }
 
+  view.append(rankingList(rankings, profile));
+  return view;
+}
+
+function rankingList(rankings, profile) {
   let position = 0;
   let previousScore = null;
   const list = rankElement("ol", { class: "ranking-list", role: "list", "aria-label": "Участники по общему количеству баллов" });
   for (const [index, row] of rankings.entries()) {
     if (row.total !== previousScore) position = index + 1;
     previousScore = row.total;
-    const isCurrent = row.candidate === profile;
+    const isCurrent = row.candidate ? row.candidate === profile
+      : row.name.trim().toLocaleLowerCase("ru") === profile.name?.trim().toLocaleLowerCase("ru");
     const place = rankElement("span", { class: "ranking-place", "aria-label": `Место ${position}` }, String(position));
     const name = rankElement("strong", { class: "ranking-name" }, row.name);
     if (isCurrent) name.append(rankElement("span", { class: "secondary ranking-self" }, " (ты)"));
@@ -73,6 +82,44 @@ export function createRankingView({ profiles, profile }) {
     rankElement("strong", { class: "ranking-score" }, pointsText(row.total)));
     list.append(rowNode);
   }
-  view.append(list);
+  return list;
+}
+
+function createClassRanking(profile) {
+  const field = classCodeInput();
+  const button = rankElement("button", { class: "btn primary", type: "submit" }, "Открыть рейтинг");
+  const form = rankElement("form", { class: "ranking-code-form" },
+    rankElement("label", { class: "report-class-code" }, "Код класса", field), button);
+  const status = rankElement("p", { class: "secondary", role: "status" });
+  const results = rankElement("div", {});
+  const view = rankElement("div", { class: "contents ranking" },
+    rankElement("p", { class: "secondary ranking-scope" }, "Лучшие отправленные результаты по каждому языку."),
+    form, status, results);
+
+  async function load(code) {
+    button.disabled = true;
+    field.disabled = true;
+    status.textContent = "Загружаем рейтинг…";
+    results.replaceChildren();
+    try {
+      const entries = await onlineRanking(code);
+      saveClassCode(code);
+      const rows = entries.map(({ name, english, chinese, total }) => ({ name, scores: { english, chinese }, total }));
+      if (rows.length) results.append(rankingList(rows, profile));
+      status.textContent = rows.length ? "" : "Пока никто не отправил результат.";
+    } catch (error) {
+      status.textContent = error.message === "class-code"
+        ? "Код класса не подошёл."
+        : "Рейтинг сейчас недоступен. Попробуй ещё раз.";
+    } finally {
+      button.disabled = false;
+      field.disabled = false;
+    }
+  }
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!button.disabled) void load(field.value.trim());
+  });
+  if (classCode()) void load(classCode());
   return view;
 }
