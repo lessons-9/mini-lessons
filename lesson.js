@@ -125,6 +125,11 @@ function isDone(course, topic) {
   return profile.guidedCompleted[topicKey(course, topic)] === true || flowPosition(course, topic) === topic.flow.length;
 }
 
+function lessonStarted(course) {
+  return course.topics.some(topic => flowPosition(course, topic) > 0) ||
+    Object.keys(profile.attempts).some(key => key.startsWith(`${course.id}/`));
+}
+
 function lessonComplete(course) {
   return course.topics.every(topic => topic.optional || isDone(course, topic));
 }
@@ -721,9 +726,7 @@ function practiceContent(course, topic) {
 }
 
 function reportContent(course) {
-  const started = course.topics.some(topic => flowPosition(course, topic) > 0) ||
-    Object.keys(profile.attempts).some(key => key.startsWith(`${course.id}/`));
-  const restart = started
+  const restart = lessonStarted(course)
     ? element("button", { class: "btn", type: "button", "data-command": "restart-lesson" }, "Пройти заново")
     : null;
   const corrections = course.topics.filter(topic => mistakeIndices(course, topic).length)
@@ -882,7 +885,7 @@ function render(focusHeading = false) {
           element("a", { class: "btn flow-secondary", href: `${homeUrl}/name` }, profile.name ? "Сменить имя" : "Вписать имя"));
         break;
       default:
-        view = welcomeContent({ course, started: Boolean(profile.name && profile.recent[course.id]),
+        view = welcomeContent({ course, started: Boolean(profile.name && lessonStarted(course)),
           startUrl: `${homeUrl}/intro`, continueUrl, topicsUrl, mascot });
     }
     if (mode === "intro" || mode === "name") {
