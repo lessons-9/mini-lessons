@@ -1,7 +1,7 @@
 import { chinese } from "./chinese.js?v=17";
 import { english } from "./english.js?v=20";
 import { extraPractice } from "./teaching.js?v=12";
-import { chinesePlan, chineseMix } from "./chinese-plan.js?v=17";
+import { chinesePlan, chineseMix, flagPractice } from "./chinese-plan.js?v=23";
 import { englishPlan } from "./english-plan.js?v=20";
 import { audioLessons, topicSpeaking } from "./audio-lessons.js?v=13";
 import { chineseEarlyAudio } from "./chinese-early-audio.js";
@@ -58,6 +58,10 @@ const chineseTopics = chineseOrder.map(id => guidedTopic(
 const finalChinese = {
   id: "review", title: "Смешанная практика", intro: "Задания на разные темы", exercises: [],
 };
+const chineseFlags = guidedTopic(
+  { id: "flags", title: flagPractice.title, exercises: [], optional: true },
+  [flagPractice],
+);
 const englishTopics = english.topics.map(topic => {
   const plan = englishPlan[topic.id];
   const speech = englishSpeaking[topic.id];
@@ -65,6 +69,6 @@ const englishTopics = english.topics.map(topic => {
 });
 
 export const courses = {
-  chinese: { ...chinese, topics: [...chineseTopics, listeningTopic(audioLessons.chinese), guidedTopic(finalChinese, [chineseMix], [], true)] },
+  chinese: { ...chinese, topics: [...chineseTopics, chineseFlags, listeningTopic(audioLessons.chinese), guidedTopic(finalChinese, [chineseMix], [], true)] },
   english: { ...english, topics: englishTopics.flatMap(topic => topic.mixed ? [listeningTopic(audioLessons.english), topic] : [topic]) },
 };

@@ -1,5 +1,5 @@
 import { createReportView } from "./reports.js?v=22";
-import { courses } from "./guided.js?v=20";
+import { courses } from "./guided.js?v=23";
 import { createRankingView } from "./ranking.js?v=22";
 import { acceptClassLink } from "./cloud.js?v=22";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
@@ -11,7 +11,7 @@ import { appearanceVisual } from "./appearance-visuals.js?v=8";
 import { deleteRecording, recordingPanel, speakingAssignment } from "./recordings.js?v=13";
 import { clozeTemplate, exerciseSolutions, solutionPattern, solutionText } from "./feedback.js?v=20";
 import { celebration } from "./celebration.js";
-import { flagVisual } from "./color-flags.js?v=17";
+import { flagVisual } from "./color-flags.js?v=23";
 import { russianChineseGlossedText } from "./russian-chinese-glosses.js?v=20";
 
 const main = document.querySelector("main");
@@ -126,11 +126,11 @@ function isDone(course, topic) {
 }
 
 function lessonComplete(course) {
-  return course.topics.every(topic => isDone(course, topic));
+  return course.topics.every(topic => topic.optional || isDone(course, topic));
 }
 
 function mixedLocked(course, topic) {
-  return topic.mixed && course.topics.some(item => !item.mixed && !isDone(course, item));
+  return topic.mixed && course.topics.some(item => !item.mixed && !item.optional && !isDone(course, item));
 }
 
 function countText(value, total) {
@@ -429,7 +429,7 @@ function practiceContent(course, topic) {
       return content;
     }
     const finished = lessonComplete(course);
-    const available = item => !isDone(course, item) && !mixedLocked(course, item);
+    const available = item => !item.optional && !isDone(course, item) && !mixedLocked(course, item);
     const nextTopic = course.topics.slice(course.topics.indexOf(topic) + 1).find(available) ?? course.topics.find(available);
     const fireworks = session.celebrateCompletion ? celebration() : null;
     const pendingSpeaking = topic.flow.some(step => step.kind === "exercise" &&
@@ -737,7 +737,7 @@ function reportContent(course) {
 
 function resumeTopic(course) {
   const recent = course.topics.find(item => item.id === profile.recent[course.id]);
-  return (recent && !isDone(course, recent) && recent) || course.topics.find(item => !isDone(course, item)) || course.topics[0];
+  return (recent && !isDone(course, recent) && recent) || course.topics.find(item => !item.optional && !isDone(course, item)) || course.topics[0];
 }
 
 function topicsPage(course) {
@@ -779,7 +779,7 @@ function referencePage(course, topic, page) {
 }
 
 function lockedMixedContent(course) {
-  const first = course.topics.find(topic => !topic.mixed && !isDone(course, topic));
+  const first = course.topics.find(topic => !topic.mixed && !topic.optional && !isDone(course, topic));
   return element("div", { class: "contents guided-rule" },
     element("h1", { tabindex: "-1" }, "Смешанная практика"),
     element("p", {}, "Откроется после остальных тем."),

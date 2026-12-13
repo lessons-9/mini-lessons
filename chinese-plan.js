@@ -1,4 +1,4 @@
-import { flagExercises, flagHints } from "./color-flags.js?v=17";
+import { flagExercises, flagHints } from "./color-flags.js?v=23";
 
 function step(title, rule, example, words, drills, hints) {
   return { title, rule, example, words, drills, hints };
@@ -140,9 +140,13 @@ export const chinesePlan = {
       ["我要茶。", "Wǒ yào chá.", "Мне чай."],
       ["水", "茶", "苹果汁", "咖啡"], [9, 8], ["Найди чай между водой и кофе.", "Сначала проверь название блюда после счётного слова. Сок узнаешь по знаку 汁 в конце."]),
     step("Цвета на флагах", "Назови цвета флага. После ответа узнаешь страну.",
-      null, [], flagExercises.slice(2), flagHints.slice(2)),
+      null, [], flagExercises.slice(2, 4), flagHints.slice(2, 4)),
   ],
 };
+
+export const flagPractice = step("Цвета на флагах",
+  "Выбирай цвета по-китайски. После ответа узнаешь, чей это флаг.",
+  null, [], flagExercises.slice(4), flagHints.slice(4));
 
 export const chineseMix = {
   title: "Смешанная практика",
