@@ -257,6 +257,8 @@ body:has(.focused-flow) {
 .recording-upload { cursor: pointer; }
 .recording-preview, .report-audio audio { width: 100%; max-width: 100%; }
 .speaking-cue { font-size: clamp(1.13rem, 5vw, 1.4rem); font-weight: 690; line-height: 1.55; }
+.speaking-inline-word { white-space: nowrap; }
+.speaking-inline-translation { color: #665a75; font-size: .82em; font-weight: 570; }
 .speaking-review-note { text-align: center; font-size: .9rem; }
 .week-visual { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 24rem; width: 100%; margin-inline: auto; }
 .week-visual > * { display: grid; place-items: center; min-height: 35px; border-radius: 6px; background: #f7f3fa; font-size: .82rem; }

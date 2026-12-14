@@ -13,6 +13,7 @@ import { clozeTemplate, exerciseSolutions, solutionPattern, solutionText } from 
 import { celebration } from "./celebration.js";
 import { flagVisual } from "./color-flags.js?v=23";
 import { russianChineseGlossedText } from "./russian-chinese-glosses.js?v=20";
+import { russianEnglishSpeakingCue } from "./russian-english-speaking.js?v=31";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -434,7 +435,8 @@ function speakingContent(course, topic, step) {
       ? taskHeading(course, { label: assignment.prompt, target: assignment.cue }, "speaking-heading")
       : element("h1", { tabindex: "-1" }, assignment.prompt),
     course.id !== "chinese" && assignment.cue ? element("p", { class: "speaking-cue", ...htmlLanguage(assignment.cue, course) },
-      showsOriginal ? solutionText(assignment.cue, course.id) : assignment.cue) : null,
+      /[а-яё]/iu.test(assignment.cue) ? russianEnglishSpeakingCue(assignment.cue)
+        : showsOriginal ? solutionText(assignment.cue, course.id) : assignment.cue) : null,
     audioExample,
     recordingPanel({
       key: recordingKey(course, topic, exerciseIndex),
