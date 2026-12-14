@@ -1,4 +1,4 @@
-import { classCode, classCodeInput, cloudReady, onlineRanking, saveClassCode } from "./cloud.js?v=22";
+import { classCode, classCodeInput, cloudReady, onlineRanking, ownsClassName, saveClassCode } from "./cloud.js?v=34";
 
 const rankingCourses = [
   ["english", "English", "en"],
@@ -69,7 +69,7 @@ function rankingList(rankings, profile) {
     if (row.total !== previousScore) position = index + 1;
     previousScore = row.total;
     const isCurrent = row.candidate ? row.candidate === profile
-      : row.name.trim().toLocaleLowerCase("ru") === profile.name?.trim().toLocaleLowerCase("ru");
+      : ownsClassName(profile.name) && row.name.trim().toLocaleLowerCase("ru") === profile.name.trim().toLocaleLowerCase("ru");
     const place = rankElement("span", { class: "ranking-place", "aria-label": `Место ${position}` }, String(position));
     const name = rankElement("strong", { class: "ranking-name" }, row.name);
     if (isCurrent) name.append(rankElement("span", { class: "secondary ranking-self" }, " (ты)"));

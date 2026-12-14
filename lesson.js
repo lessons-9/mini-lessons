@@ -1,8 +1,8 @@
-import { createReportView, createTopicSend } from "./reports.js?v=33";
+import { createReportView, createTopicSend } from "./reports.js?v=34";
 import { courses } from "./guided.js?v=32";
-import { createRankingView } from "./ranking.js?v=28";
-import { acceptClassLink } from "./cloud.js?v=22";
-import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
+import { createRankingView } from "./ranking.js?v=34";
+import { acceptClassLink, claimClassName, classCode, ownsClassName } from "./cloud.js?v=34";
+import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=34";
 import { visualFor } from "./visuals.js?v=19";
 import { closeGloss, glossedExample } from "./glosses.js?v=20";
 import { chineseGlossedText, chineseReading } from "./chinese-glosses.js?v=20";
@@ -899,7 +899,9 @@ function render(focusHeading = false) {
   document.title = `${mode === "ranking" ? "Рейтинг" : topic?.title || course.name} | Короткие уроки`;
   const homeUrl = `#${course.id}`;
   const topicsUrl = `${homeUrl}/topics`;
-  const continueUrl = lessonComplete(course) ? `${homeUrl}/results` : routeUrl(course, resumeTopic(course));
+  const needsNameCheck = classCode() && profile.name && !ownsClassName(profile.name);
+  const continueUrl = needsNameCheck ? `${homeUrl}/name`
+    : lessonComplete(course) ? `${homeUrl}/results` : routeUrl(course, resumeTopic(course));
   let view;
   if (focused) {
     const route = `${routeUrl(course, topic, mode)}${referenceIndex !== undefined ? `/${referenceIndex}` : ""}`;
@@ -952,7 +954,7 @@ function render(focusHeading = false) {
         view = introContent({ course, continueUrl: `${homeUrl}/name`, mascot });
         break;
       case "name":
-        view = nameContent({ course, name: profile.name, mascot, onSave(name) {
+        view = nameContent({ course, name: profile.name, mascot, validateName: claimClassName, onSave(name) {
           chooseName(name);
           location.hash = lessonComplete(course) ? `${homeUrl}/results` : routeUrl(course, resumeTopic(course));
         } });

@@ -38,28 +38,50 @@ export function introContent({ course, continueUrl, mascot }) {
     node("div", { class: "flow-actions" }, action("Продолжить", continueUrl)));
 }
 
-export function nameContent({ name, onSave, mascot }) {
+export function nameContent({ name, validateName, onSave, mascot }) {
   const input = node("input", {
     class: "entry", id: "flow-name-input", type: "text", required: "", maxlength: "60", autocomplete: "given-name",
   });
   input.value = name ?? "";
   const error = node("p", { class: "flow-error", role: "alert", hidden: "" }, "Впиши имя или псевдоним.");
+  const submit = node("button", { class: "btn primary flow-action", type: "submit" }, "Продолжить");
   const form = node("form", { class: "flow-name-form" },
     node("label", { for: input.id }, "Имя или псевдоним"),
     input,
     error,
-    node("div", { class: "flow-actions" },
-      node("button", { class: "btn primary flow-action", type: "submit" }, "Продолжить")));
-  form.addEventListener("submit", event => {
+    node("div", { class: "flow-actions" }, submit));
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const entered = input.value.trim().replace(/\s+/gu, " ");
+    if (submit.disabled) return;
+    const entered = input.value.normalize("NFC").trim().replace(/\s+/gu, " ");
     if (!entered) {
+      error.textContent = "Впиши имя или псевдоним.";
       error.hidden = false;
       input.setAttribute("aria-invalid", "true");
       input.focus();
       return;
     }
-    onSave(entered);
+    error.hidden = true;
+    input.removeAttribute("aria-invalid");
+    input.disabled = submit.disabled = true;
+    submit.textContent = "Проверяем имя…";
+    try {
+      await validateName?.(entered);
+      if (form.isConnected) onSave(entered);
+    } catch (failure) {
+      const message = {
+        "name-taken": "Это имя уже занято в классе. Выбери другое.",
+        "invalid-name": "Впиши имя или псевдоним.",
+        "class-code": "Открой урок по ссылке-приглашению для класса.",
+      }[failure.message];
+      error.textContent = message || "Не удалось проверить имя. Проверь интернет и попробуй ещё раз.";
+      error.hidden = false;
+      if (message) input.setAttribute("aria-invalid", "true");
+    } finally {
+      input.disabled = submit.disabled = false;
+      submit.textContent = "Продолжить";
+      if (form.isConnected && !error.hidden) input.focus();
+    }
   });
   input.addEventListener("input", () => {
     if (input.value.trim()) {

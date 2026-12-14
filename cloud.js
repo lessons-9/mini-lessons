@@ -4,7 +4,11 @@ export const cloudReady = /^https:\/\/[a-z\d]+\.supabase\.co$/.test(cloudUrl) &&
   cloudKey.startsWith("sb_publishable_");
 
 const codeKey = "uroki-class-code";
+const deviceKey = "uroki-class-device";
+const namesKey = "uroki-claimed-names";
 let sessionCode = "";
+let sessionDevice = "";
+let sessionNames = {};
 
 export function classCode() {
   try { return localStorage.getItem(codeKey) || sessionCode; } catch { return sessionCode; }
@@ -15,6 +19,34 @@ export function saveClassCode(code) {
   try { localStorage.setItem(codeKey, sessionCode); } catch {}
 }
 
+function deviceToken() {
+  try { sessionDevice ||= localStorage.getItem(deviceKey) || ""; } catch {}
+  if (!/^[a-f0-9]{64}$/.test(sessionDevice)) {
+    sessionDevice = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem(deviceKey, sessionDevice); } catch {}
+  }
+  return sessionDevice;
+}
+
+const nameKey = name => name.normalize("NFC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("ru");
+const claimedKey = (code, name) => `${code}/${nameKey(name)}`;
+
+function readClaims() {
+  try { return { ...JSON.parse(localStorage.getItem(namesKey)), ...sessionNames }; } catch { return sessionNames; }
+}
+
+export function ownsClassName(name) {
+  const code = classCode();
+  const claimed = code && name && readClaims()[claimedKey(code, name)];
+  return Boolean(claimed && claimed === deviceToken());
+}
+
+function rememberClassName(code, name, token) {
+  const key = claimedKey(code, name);
+  sessionNames[key] = token;
+  try { localStorage.setItem(namesKey, JSON.stringify(readClaims())); } catch {}
+}
+
 export function acceptClassLink() {
   const invite = /^#join\/([a-z\d-]{16,128})$/i.exec(location.hash);
   if (!invite) return;
@@ -23,10 +55,10 @@ export function acceptClassLink() {
   history.replaceState(history.state, "", location.pathname + location.search);
 }
 
-async function request(path, data, token) {
+async function request(path, data, token, timeoutMs = 60000) {
   if (!cloudReady) throw new Error("not-configured");
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 60000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(cloudUrl + path, {
       method: "POST",
@@ -50,14 +82,33 @@ async function request(path, data, token) {
   }
 }
 
-const rpc = (name, data, token) => request(`/rest/v1/rpc/${name}`, data, token);
+const rpc = (name, data, token, timeoutMs) => request(`/rest/v1/rpc/${name}`, data, token, timeoutMs);
+
+function requireClassResult(result, expected) {
+  if (result === expected) return;
+  if (result === "taken") throw new Error("name-taken");
+  if (result === "invalid_class_code") throw new Error("class-code");
+  if (result === "invalid_name") throw new Error("invalid-name");
+  throw new Error("cloud-request");
+}
+
+export async function claimClassName(name) {
+  const code = classCode();
+  if (!cloudReady || !code || ownsClassName(name)) return;
+  const token = deviceToken();
+  const result = await rpc("claim_lesson_name", { p_code: code, p_name: name, p_device: token }, undefined, 12000);
+  requireClassResult(result, "claimed");
+  rememberClassName(code, name, token);
+}
 
 export async function uploadReport({ code, id, course, name, points, report, recordings }) {
-  const saved = await rpc("submit_lesson", {
+  const token = deviceToken();
+  const saved = await rpc("submit_lesson_bound", {
     p_code: code, p_id: id, p_course: course, p_name: name, p_points: points,
-    p_report: report, p_recordings: recordings,
+    p_report: report, p_recordings: recordings, p_device: token,
   });
-  if (saved !== true) throw new Error("class-code");
+  requireClassResult(saved, "saved");
+  rememberClassName(code, name, token);
 }
 
 export async function onlineRanking(code) {

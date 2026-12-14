@@ -1,6 +1,6 @@
 import { loadRecording, speakingAssignment } from "./recordings.js?v=13";
 import { exerciseSolutions } from "./feedback.js?v=20";
-import { classCode, classCodeInput, cloudReady, saveClassCode, uploadReport } from "./cloud.js?v=22";
+import { classCode, classCodeInput, cloudReady, saveClassCode, uploadReport } from "./cloud.js?v=34";
 import { TOPIC_SCORING } from "./topic-scoring.js?v=33";
 
 function reportElement(tag, attributes = {}, ...children) {
@@ -278,6 +278,9 @@ function sendButton(submissions, course, status, { label = "Отправить �
         field.disabled = false;
         field.focus();
         status.textContent = "Код класса не подошёл. Проверь его и попробуй снова.";
+      } else if (error.message === "name-taken") {
+        status.replaceChildren("Это имя уже занято на другом устройстве. ",
+          reportElement("a", { href: `#${course}/name` }, "Выбрать другое имя"));
       } else {
         status.textContent = error.message === "recording-limit"
           ? "Аудиозаписи этой попытки превышают лимит 10 МБ. Ответы сохранены на этом устройстве."
