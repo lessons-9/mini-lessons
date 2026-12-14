@@ -1,5 +1,5 @@
 import { createReportView, createTopicSend } from "./reports.js?v=27";
-import { courses } from "./guided.js?v=29";
+import { courses } from "./guided.js?v=30";
 import { createRankingView } from "./ranking.js?v=28";
 import { acceptClassLink } from "./cloud.js?v=22";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
@@ -595,6 +595,8 @@ function practiceContent(course, topic) {
   function makeOrder() {
     const assembly = element("div", { class: "options assembly", role: "group", "aria-label": "Ваше предложение" });
     const bank = element("div", { class: "options order-bank", role: "group", "aria-label": "Доступные слова" });
+    const lengths = new Set(answer.map(parts => parts.length));
+    const maxLength = Math.max(...lengths);
     const buttons = exercise.options.map((fragment, index) => {
       const button = element("button", { type: "button", ...htmlLanguage(fragment, course) }, fragment);
       button.addEventListener("click", () => {
@@ -620,9 +622,9 @@ function practiceContent(course, topic) {
       if (!value.length) assembly.append(element("span", { class: "secondary" }, "Нажимай на слова по порядку"));
       buttons.forEach((button, index) => {
         button.hidden = value.includes(index);
-        button.disabled = button.hidden;
+        button.disabled = button.hidden || value.length >= maxLength;
       });
-      check.disabled = value.length !== exercise.options.length;
+      check.disabled = !lengths.has(value.length);
     }
     bank.append(...buttons);
     updateOrder();
@@ -752,7 +754,8 @@ function practiceContent(course, topic) {
     event.preventDefault();
     if (check.disabled || state.outcome) return;
     const correct = exercise.kind === "order"
-      ? answer.some(sequence => sequence.every((fragment, index) => fragment === exercise.options[value[index]]))
+      ? answer.some(sequence => sequence.length === value.length &&
+          sequence.every((fragment, index) => fragment === exercise.options[value[index]]))
       : (Array.isArray(answer) ? answer : [answer]).some(option => normal(option) === normal(value));
     const attempt = profile.attempts[key] ??= { answers: [], revealed: false };
     const response = exercise.kind === "order" ? value.map(index => exercise.options[index]).join(" ") : value.trim();
