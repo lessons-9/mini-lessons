@@ -10,6 +10,7 @@ create table if not exists lesson_private.ranking_overrides (
   primary key (class_id, name_key)
 );
 
+alter table lesson_private.ranking_overrides add column if not exists hidden boolean not null default false;
 alter table lesson_private.ranking_overrides enable row level security;
 revoke all on lesson_private.ranking_overrides from public, anon, authenticated;
 
@@ -38,7 +39,7 @@ begin
 
   return query
     with overrides as (
-      select o.name_key, o.display_name, o.english, o.chinese
+      select o.name_key, o.display_name, o.english, o.chinese, o.hidden
       from lesson_private.ranking_overrides as o
       where o.class_id = class_key
     ), standings as (
@@ -48,6 +49,7 @@ begin
       union all
       select o.display_name, o.english, o.chinese, o.english + o.chinese
       from overrides as o
+      where not o.hidden
     )
     select s.name, s.english, s.chinese, s.total
     from standings as s
