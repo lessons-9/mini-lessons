@@ -207,6 +207,9 @@ export function comparisonVisual(topic, step, exercise) {
   }
   const question = exercise ?? topic.exercises[step.exerciseIndex];
   if (!question) return null;
+  if (topic.id === "review" && step.exerciseIndex === 3) {
+    return ratedCards("book", [["A", interestingBooks.A], ["B", interestingBooks.B]]);
+  }
   const { prompt, cue = "", visualCue = cue } = question;
   for (const [type, pattern] of Object.entries(objects)) {
     if (!pattern.test(`${prompt} ${cue}`)) continue;
