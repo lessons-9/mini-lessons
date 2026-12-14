@@ -11,7 +11,7 @@ function scene(file, index, alt) {
 }
 
 const school = (index, alt) => scene("chinese-school-characters", index, alt);
-const everyday = (index, alt) => scene("chinese-everyday-v2", index, alt);
+const everyday = (index, alt) => scene("chinese-everyday-v3", index, alt);
 const place = (index, alt) => scene("chinese-places-v2", index, alt);
 const cafe = (index, alt) => scene("chinese-cafe-v2", index, alt);
 const practice = (index, alt) => scene("chinese-practice-scenes", index, alt);
@@ -66,7 +66,7 @@ const familyFaces = {
 };
 const relatives = { 妈妈: "мама", 爸爸: "папа", 哥哥: "старший брат", 弟弟: "младший брат", 姐姐: "старшая сестра", 妹妹: "младшая сестра" };
 const family = (...words) => ({
-  ...art("chinese-family", `Семья. Стрелка указывает: ${words.map(word => relatives[word]).join(", ")}.`),
+  ...art("chinese-family-v2", `Семья. Стрелка указывает: ${words.map(word => relatives[word]).join(", ")}.`),
   familyFocus: words.map(word => familyFaces[word]),
 });
 

@@ -1,4 +1,4 @@
-const version = "uroki-mini-offline-34";
+const version = "uroki-mini-offline-35";
 const root = new URL("./", self.location.href);
 const files = [
   "./", "./index.html", "./style.css", "./lesson.js", "./chinese.js",
@@ -31,7 +31,7 @@ const files = [
   "./audio/zh-mum-tea.mp3", "./audio/zh-dad-saturday.mp3",
   "./audio/zh-friday-school.mp3", "./audio/zh-tea-after-food.mp3",
   "./chinese-glosses.js", "./art/chinese-school-characters.webp",
-  "./art/chinese-everyday-v2.webp", "./art/chinese-places-v2.webp", "./art/chinese-cafe-v2.webp",
+  "./art/chinese-everyday-v3.webp", "./art/chinese-places-v2.webp", "./art/chinese-cafe-v2.webp",
   "./art/chinese-rice.webp", "./art/chinese-noodles.webp",
   "./feedback.js", "./celebration.js", "./celebration.css",
   "./microphone.css",
@@ -39,7 +39,7 @@ const files = [
   "./art/chinese-mnemonic-below.webp", "./art/chinese-mnemonic-book.webp",
   "./art/chinese-object-mnemonics.webp",
   "./art/chinese-count-apple.webp", "./color-flags.js",
-  "./art/chinese-family.webp", "./art/chinese-nature-colors.webp",
+  "./art/chinese-family-v2.webp", "./art/chinese-nature-colors.webp",
   "./art/chinese-practice-scenes.webp", "./art/chinese-practice-details.webp",
   "./russian-chinese-glosses.js", "./russian-english-speaking.js", "./chinese-early-audio.js",
   "./audio/zh-early-tea.mp3", "./audio/zh-early-book.mp3",
