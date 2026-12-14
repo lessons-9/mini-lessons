@@ -181,12 +181,13 @@ progress::-moz-progress-bar { background: var(--purple); }
 .ranking-place, .ranking-score { color: var(--purple-dark); font-weight: 750; }
 .ranking-person { overflow-wrap: anywhere; }
 .ranking-breakdown { display: flex; flex-wrap: wrap; column-gap: 9px; }
-.ranking-score { white-space: nowrap; }
+.ranking-score { font-size: 1.15rem; white-space: nowrap; }
 .ranking-self { font-weight: 400; }
 @media (max-width: 410px) {
   .languages a { padding-inline: 5px; font-size: .8125rem; }
   .ranking-row { grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: 5px; padding-inline: 6px; }
-  .ranking-breakdown, .ranking-score { font-size: .8125rem; }
+  .ranking-breakdown { font-size: .8125rem; }
+  .ranking-score { font-size: 1rem; }
 }
 @media (max-width: 720px) {
   .is-guided .hero { padding-block: 13px 10px; }

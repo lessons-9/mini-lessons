@@ -1,6 +1,6 @@
 import { createReportView, createTopicSend } from "./reports.js?v=27";
 import { courses } from "./guided.js?v=25";
-import { createRankingView } from "./ranking.js?v=26";
+import { createRankingView } from "./ranking.js?v=28";
 import { acceptClassLink } from "./cloud.js?v=22";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
 import { visualFor } from "./visuals.js?v=19";

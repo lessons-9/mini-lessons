@@ -1,8 +1,8 @@
 import { classCode, classCodeInput, cloudReady, onlineRanking, saveClassCode } from "./cloud.js?v=22";
 
 const rankingCourses = [
-  ["chinese", "Китайский"],
-  ["english", "Английский"],
+  ["english", "English", "en"],
+  ["chinese", "中文", "zh"],
 ];
 const rankingCourseIds = new Set(rankingCourses.map(([id]) => id));
 const rankingNames = new Intl.Collator("ru", { sensitivity: "base", numeric: true });
@@ -74,7 +74,7 @@ function rankingList(rankings, profile) {
     const name = rankElement("strong", { class: "ranking-name" }, row.name);
     if (isCurrent) name.append(rankElement("span", { class: "secondary ranking-self" }, " (ты)"));
     const breakdown = rankElement("div", { class: "ranking-breakdown secondary" },
-      ...rankingCourses.map(([id, label]) => rankElement("span", {}, `${label}: ${row.scores[id]}`)));
+      ...rankingCourses.map(([id, label, lang]) => rankElement("span", { lang }, `${label}: ${row.scores[id]}`)));
     const rowNode = rankElement("li", {
       class: "ranking-row",
       ...(isCurrent ? { "data-current": "true" } : {}),
