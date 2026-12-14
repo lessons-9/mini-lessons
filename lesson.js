@@ -1,6 +1,6 @@
-import { createReportView, createTopicSend } from "./reports.js?v=25";
+import { createReportView, createTopicSend } from "./reports.js?v=26";
 import { courses } from "./guided.js?v=25";
-import { createRankingView } from "./ranking.js?v=22";
+import { createRankingView } from "./ranking.js?v=26";
 import { acceptClassLink } from "./cloud.js?v=22";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
 import { visualFor } from "./visuals.js?v=19";
@@ -26,7 +26,7 @@ let session;
 let activeLessonAudio;
 
 function emptyProfile(name = "") {
-  return { name, attempts: {}, recent: {}, awards: {}, reviewed: {}, guidedPositions: {}, guidedCompleted: {}, checked: {}, flowPositions: {}, combos: {}, runAwards: {}, runIds: {} };
+  return { name, attempts: {}, recent: {}, awards: {}, reviewed: {}, guidedPositions: {}, guidedCompleted: {}, checked: {}, flowPositions: {}, combos: {}, runAwards: {}, runIds: {}, topicBests: {}, topicRunIds: {}, topicHistory: {} };
 }
 
 function restoreProfile(saved) {
@@ -136,7 +136,11 @@ function lessonComplete(course) {
 }
 
 function mixedLocked(course, topic) {
-  return topic.mixed && course.topics.some(item => !item.mixed && !item.optional && !isDone(course, item));
+  return topic.mixed && course.topics.some(item => blocksMixedPractice(course, item));
+}
+
+function blocksMixedPractice(course, topic) {
+  return !topic.mixed && !topic.optional && !isDone(course, topic) && !profile.topicHistory[topicKey(course, topic)]?.length;
 }
 
 function countText(value, total) {
@@ -184,16 +188,51 @@ function runScore(course, topic) {
   return { points, bestCombo };
 }
 
+function bestTopicScore(course, topic) {
+  const saved = profile.topicBests[topicKey(course, topic)] ?? 0;
+  return Math.max(saved, isDone(course, topic) ? runScore(course, topic).points : 0);
+}
+
+function rememberTopicBest(course, topic) {
+  const key = topicKey(course, topic);
+  profile.topicBests[key] = Math.max(profile.topicBests[key] ?? 0, runScore(course, topic).points);
+}
+
+const newRunId = () => Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+
 function attemptId(course) {
   if (!profile.runIds[course.id]) {
-    profile.runIds[course.id] = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+    profile.runIds[course.id] = newRunId();
     saveProfiles();
   }
   return profile.runIds[course.id];
 }
 
 function recordingKey(course, topic, index) {
-  return `${attemptId(course)}/${exerciseKey(course, topic, index)}`;
+  const run = profile.topicRunIds[topicKey(course, topic)] ?? attemptId(course);
+  return `${run}/${exerciseKey(course, topic, index)}`;
+}
+
+function replayTopic(course, topic) {
+  const key = topicKey(course, topic);
+  if (isDone(course, topic)) rememberTopicBest(course, topic);
+  const attempts = {};
+  topic.exercises.forEach((_, index) => {
+    const id = exerciseKey(course, topic, index);
+    if (profile.attempts[id]) attempts[index] = profile.attempts[id];
+    delete profile.attempts[id];
+    delete profile.reviewed[id];
+    delete profile.runAwards[id];
+  });
+  if (Object.keys(attempts).length) {
+    const run = profile.topicRunIds[key] ?? profile.runIds[course.id];
+    (profile.topicHistory[key] ??= []).push({ run, attempts });
+  }
+  profile.topicRunIds[key] = newRunId();
+  delete profile.guidedCompleted[key];
+  delete profile.checked[key];
+  delete profile.combos[course.id];
+  profile.flowPositions[key] = topic.flow[0].id;
 }
 
 function mistakeIndices(course, topic) {
@@ -434,7 +473,6 @@ function practiceContent(course, topic) {
         controlShelf([element("a", { class: "btn primary", href: routeUrl(course, topic) }, "Продолжить")])));
       return content;
     }
-    const finished = lessonComplete(course);
     const available = item => !item.optional && !isDone(course, item) && !mixedLocked(course, item);
     const nextTopic = course.topics.slice(course.topics.indexOf(topic) + 1).find(available) ?? course.topics.find(available);
     const fireworks = session.celebrateCompletion ? celebration() : null;
@@ -442,15 +480,18 @@ function practiceContent(course, topic) {
       topic.exercises[step.exerciseIndex].kind === "speak" &&
       !profile.attempts[exerciseKey(course, topic, step.exerciseIndex)]?.recorded);
     session.celebrateCompletion = false;
+    const topicPoints = runScore(course, topic).points;
+    const bestPoints = bestTopicScore(course, topic);
     content.append(element("div", { class: "completion topic-victory" },
       element("figure", { class: "flow-figure topic-celebration-stage" }, element("img", { src: mascot, alt: "" }), fireworks),
       element("h1", { tabindex: "-1" }, "Ура! Тема пройдена"),
-      element("p", { class: "topic-victory-points" }, element("strong", {}, String(runScore(course, topic).points)), "Баллы за тему"),
+      element("p", { class: "topic-victory-points" }, element("strong", {}, String(topicPoints)), "Баллы за тему"),
+      bestPoints > topicPoints ? element("p", { class: "secondary" }, `Лучший результат за тему: ${bestPoints}`) : null,
       createTopicSend(reportOptions(course)),
       controlShelf([element("a", { class: "btn primary", href: nextTopic ? routeUrl(course, nextTopic) : `#${course.id}/results` }, nextTopic ? "Продолжить" : "К итогам")]),
       element("div", { class: "flow-secondary-actions" },
         pendingSpeaking ? element("a", { class: "btn flow-secondary", href: `${routeUrl(course, topic)}/speaking` }, "К говорению") : null,
-        !finished ? element("button", { class: "btn flow-secondary", type: "button", "data-command": "restart" }, "Повторить тему") : null,
+        element("button", { class: "btn flow-secondary", type: "button", "data-command": "restart" }, "Повторить тему"),
         mistakeIndices(course, topic).length ? element("a", { class: "btn flow-secondary", href: routeUrl(course, topic, "retry") }, "Повторить ошибки") : null)));
     return content;
   }
@@ -733,6 +774,7 @@ function reportOptions(course) {
   return {
     course: { ...course, topics: [...course.topics, ...archived] },
     profile, ...runScore(course),
+    topicPoints: topic => bestTopicScore(course, topic),
     attemptId: () => attemptId(course),
     recordingKey: (topic, index) => recordingKey(course, topic, index),
   };
@@ -784,7 +826,7 @@ function referencePage(course, topic, page) {
 }
 
 function lockedMixedContent(course) {
-  const first = course.topics.find(topic => !topic.mixed && !topic.optional && !isDone(course, topic));
+  const first = course.topics.find(topic => blocksMixedPractice(course, topic));
   return element("div", { class: "contents guided-rule" },
     element("h1", { tabindex: "-1" }, "Смешанная практика"),
     element("p", {}, "Откроется после остальных тем."),
@@ -923,16 +965,19 @@ main.addEventListener("click", event => {
   }
   if (command === "restart-lesson") {
     if (!window.confirm("Пройти урок заново? Ответы и записи этой попытки удалятся. Баллы в рейтинге сохранятся.")) return;
-    if (profile.runIds[course.id]) {
-      for (const topic of [...course.topics, ...course.archivedTopics]) {
-        topic.exercises.forEach((exercise, index) => {
-          if (exercise.kind === "speak") deleteRecording(recordingKey(course, topic, index)).catch(() => {});
-        });
-      }
-      delete profile.runIds[course.id];
+    for (const topic of [...course.topics, ...course.archivedTopics]) {
+      if (isDone(course, topic)) rememberTopicBest(course, topic);
+      const key = topicKey(course, topic);
+      const runs = new Set([profile.runIds[course.id], profile.topicRunIds[key],
+        ...(profile.topicHistory[key] ?? []).map(attempt => attempt.run)].filter(Boolean));
+      topic.exercises.forEach((exercise, index) => {
+        if (exercise.kind !== "speak") return;
+        for (const run of runs) deleteRecording(`${run}/${exerciseKey(course, topic, index)}`).catch(() => {});
+      });
     }
+    delete profile.runIds[course.id];
     const prefix = `${course.id}/`;
-    const records = [profile.attempts, profile.completed, profile.positions, profile.reviewed, profile.guidedPositions, profile.guidedCompleted, profile.checked, profile.flowPositions, profile.runAwards];
+    const records = [profile.attempts, profile.completed, profile.positions, profile.reviewed, profile.guidedPositions, profile.guidedCompleted, profile.checked, profile.flowPositions, profile.runAwards, profile.topicRunIds, profile.topicHistory];
     for (const record of records) {
       for (const key of Object.keys(record ?? {})) {
         if (key.startsWith(prefix)) delete record[key];
@@ -945,20 +990,31 @@ main.addEventListener("click", event => {
     return;
   }
   const topic = course.topics.find(item => item.id === topicId);
+  if (command === "restart") {
+    replayTopic(course, topic);
+    session = exerciseSession(course, topic, "practice");
+    profile.recent[course.id] = topic.id;
+    saveProfiles();
+    window.scrollTo(0, 0);
+    render(true);
+    return;
+  }
   const browsingEarlier = !session.retry && session.index < flowPosition(course, topic);
-  session.index = command === "restart" ? 0 : session.index + 1;
-  if (session.retry || session.preview || (browsingEarlier && command !== "restart")) {
+  session.index += 1;
+  if (session.retry || session.preview || browsingEarlier) {
     window.scrollTo(0, 0);
     render(true);
     return;
   }
   const key = topicKey(course, topic);
   delete profile.checked[key];
-  if (command === "restart") delete profile.combos[course.id];
   const topicFinished = session.index === session.sequence.length;
   session.celebrateCompletion = topicFinished && !isDone(course, topic);
   profile.flowPositions[key] = session.sequence[session.index]?.id || topic.completeStep || "done";
-  if (topicFinished) profile.guidedCompleted[key] = true;
+  if (topicFinished) {
+    profile.guidedCompleted[key] = true;
+    rememberTopicBest(course, topic);
+  }
   saveProfiles();
   window.scrollTo(0, 0);
   render(true);

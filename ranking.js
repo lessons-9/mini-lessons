@@ -94,7 +94,7 @@ function createClassRanking(profile) {
   const status = rankElement("p", { class: "secondary", role: "status" });
   const results = rankElement("div", {});
   const view = rankElement("div", { class: "contents ranking" },
-    rankElement("p", { class: "secondary ranking-scope" }, "Лучшие отправленные результаты по каждому языку."),
+    rankElement("p", { class: "secondary ranking-scope" }, "Лучшие баллы за каждую тему складываются."),
     form, status, results);
 
   async function load(code) {

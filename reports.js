@@ -17,7 +17,7 @@ function statusFor(answer) {
   ].filter(Boolean).join(", ");
 }
 
-export function prepareReport(course, profile, { points = 0, bestCombo = 0, recordingKey } = {}) {
+export function prepareReport(course, profile, { points = 0, bestCombo = 0, recordingKey, topicPoints } = {}) {
   const counts = { correct: 0, withoutHint: 0, firstTry: 0 };
   const topics = course.topics.map(topic => {
     const entries = topic.exercises.flatMap((exercise, index) => {
@@ -47,7 +47,7 @@ export function prepareReport(course, profile, { points = 0, bestCombo = 0, reco
         solutions: !spoken && (revealed || answers.some(answer => answer.correct === true)) ? exerciseSolutions(exercise, course.id) : [],
       }];
     });
-    return { title: topic.title, entries };
+    return { id: topic.id, title: topic.title, points: topicPoints?.(topic) ?? 0, entries };
   });
 
   const name = (profile.name ?? "").trim().replace(/\s+/gu, " ").slice(0, 80);
@@ -206,7 +206,7 @@ async function submission(report, course, runId, files) {
   })));
   const audioIndices = new Map(sources.map(([key], index) => [key, index]));
   const topics = report.topics.map(topic => ({
-    title: topic.title,
+    ...topic,
     entries: topic.entries.map(({ audio, exercise, ...entry }) => ({
       ...entry,
       audioIndex: audioIndices.get(audio),
@@ -276,8 +276,8 @@ function sendButton(report, course, status, getRecordings, attemptId, { label = 
   return form;
 }
 
-export function createTopicSend({ course, profile, points, bestCombo, recordingKey, attemptId }) {
-  const report = prepareReport(course, profile, { points, bestCombo, recordingKey });
+export function createTopicSend({ course, profile, points, bestCombo, recordingKey, attemptId, topicPoints }) {
+  const report = prepareReport(course, profile, { points, bestCombo, recordingKey, topicPoints });
   const status = reportElement("p", { class: "secondary report-status", role: "status" });
   const action = report.name
     ? sendButton(report, course.id, status, () => reportRecordings(report), attemptId,
@@ -286,8 +286,8 @@ export function createTopicSend({ course, profile, points, bestCombo, recordingK
   return reportElement("div", { class: "topic-report-send" }, action, status);
 }
 
-export function createReportView({ course, profile, restart, corrections = [], points, bestCombo, mascot, recordingKey, attemptId }) {
-  const report = prepareReport(course, profile, { points, bestCombo, recordingKey });
+export function createReportView({ course, profile, restart, corrections = [], points, bestCombo, mascot, recordingKey, attemptId, topicPoints }) {
+  const report = prepareReport(course, profile, { points, bestCombo, recordingKey, topicPoints });
   const recordings = reportRecordings(report);
   const hasAnswers = report.topics.some(topic => topic.entries.length);
   const section = reportElement("section", { class: "contents report" });
