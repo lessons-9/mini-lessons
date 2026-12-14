@@ -24,6 +24,33 @@ function items(value) {
   return Array.isArray(value) ? value.filter(item => item != null) : [];
 }
 
+function submittedTopic(report) {
+  const [topic, next] = items(report.scope === "topic" ? report.topics : null);
+  return topic && !next && typeof topic.title === "string" && topic.title.trim() ? topic : null;
+}
+
+function durationLabel(durationMs) {
+  if (!Number.isFinite(durationMs) || durationMs <= 0) return "";
+  const seconds = Math.max(1, Math.round(durationMs / 1000));
+  return [Math.floor(seconds / 3600) ? `${Math.floor(seconds / 3600)} ч` : "",
+    Math.floor(seconds / 60) % 60 ? `${Math.floor(seconds / 60) % 60} мин` : "",
+    seconds % 60 ? `${seconds % 60} сек` : ""].filter(Boolean).join(" ");
+}
+
+function numberTopicAttempts(attempts) {
+  const counts = new Map();
+  const numbers = new Map();
+  for (const attempt of [...attempts].reverse()) {
+    const topic = submittedTopic(attempt.report ?? {});
+    if (typeof topic?.id !== "string" || typeof attempt.name !== "string") continue;
+    const key = JSON.stringify([attempt.course, topic.id, attempt.name.trim().replace(/\s+/gu, " ").toLocaleLowerCase("ru")]);
+    const number = (counts.get(key) ?? 0) + 1;
+    counts.set(key, number);
+    numbers.set(attempt.id, number);
+  }
+  return numbers;
+}
+
 function labelledText(label, value) {
   return value ? node("p", {}, node("strong", {}, label), " ", value) : null;
 }
@@ -88,8 +115,17 @@ function entryView(entry, attempt, current) {
     entry.spoken ? recording(attempt, entry.audioIndex, current) : null);
 }
 
-function attemptView(attempt, current) {
+function topicEntries(topic, attempt, current) {
+  const entries = items(topic.entries);
+  return entries.length
+    ? node("ol", { class: "report-entries" }, entries.map(entry => entryView(entry, attempt, current)))
+    : null;
+}
+
+function attemptView(attempt, current, number) {
   const { report = {}, course, name, points, submitted_at: dateValue } = attempt;
+  const topic = submittedTopic(report);
+  const duration = durationLabel(topic?.durationMs);
   const date = new Date(dateValue);
   const timestamp = dateValue && Number.isFinite(date.getTime())
     ? node("time", { datetime: date.toISOString() }, dateFormat.format(date))
@@ -97,15 +133,18 @@ function attemptView(attempt, current) {
   const stats = items(report.summary)
     .filter(stat => Array.isArray(stat) && stat.length === 2)
     .map(([label, count]) => node("div", {}, node("dt", {}, label), node("dd", {}, String(count))));
-  const topics = items(report.topics)
-    .filter(topic => items(topic.entries).length)
-    .map(topic => node("details", { class: "teacher-topic" },
-      node("summary", {}, topic.title),
-      node("ol", { class: "report-entries" }, items(topic.entries).map(entry => entryView(entry, attempt, current)))));
+  const topics = topic ? [topicEntries(topic, attempt, current)].filter(Boolean)
+    : items(report.topics).filter(item => items(item.entries).length)
+      .map(item => node("details", { class: "teacher-topic" },
+        node("summary", {}, item.title), topicEntries(item, attempt, current)));
+  const meta = [topic ? name : "Отчёт по курсу", courseNames[course] || report.course || course,
+    number ? `Попытка ${number}` : ""].filter(Boolean).join(" · ");
   return node("details", { class: "teacher-attempt" },
     node("summary", {},
-      node("strong", {}, name), " · ", String(points), " б.",
-      node("small", { class: "secondary" }, courseNames[course] || report.course || course, timestamp ? " · " : null, timestamp)),
+      node("strong", {}, topic ? topic.title : name), " · ", String(points), " б.",
+      node("small", { class: "secondary" }, meta),
+      timestamp || duration ? node("small", { class: "secondary" }, timestamp,
+        timestamp && duration ? " · " : null, duration ? `Время прохождения ${duration}` : null) : null),
     node("div", { class: "teacher-attempt-content" },
       stats.length ? node("dl", { class: "report-stats" }, stats) : null,
       topics.length ? topics : node("p", { class: "secondary" }, "В этой попытке нет ответов.")));
@@ -116,9 +155,10 @@ async function updateReports(current) {
   list.setAttribute("aria-busy", "true");
   status.textContent = "Загружаем результаты…";
   try {
-    const attempts = await teacherReports(current.token);
+    const attempts = items(await teacherReports(current.token));
     if (session !== current) return;
-    const views = items(attempts).map(attempt => attemptView(attempt, current));
+    const numbers = numberTopicAttempts(attempts);
+    const views = attempts.map(attempt => attemptView(attempt, current, numbers.get(attempt.id)));
     clearAudio();
     list.replaceChildren(...views);
     status.textContent = views.length ? "" : "Пока нет отправленных результатов.";

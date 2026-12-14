@@ -17,7 +17,7 @@ function statusFor(answer) {
   ].filter(Boolean).join(", ");
 }
 
-export function prepareReport(course, profile, { points = 0, bestCombo = 0, recordingKey, topicPoints } = {}) {
+export function prepareReport(course, profile, { points = 0, bestCombo = 0, recordingKey, topicPoints, topicDuration } = {}) {
   const counts = { correct: 0, withoutHint: 0, firstTry: 0 };
   const topics = course.topics.map(topic => {
     const entries = topic.exercises.flatMap((exercise, index) => {
@@ -47,7 +47,9 @@ export function prepareReport(course, profile, { points = 0, bestCombo = 0, reco
         solutions: !spoken && (revealed || answers.some(answer => answer.correct === true)) ? exerciseSolutions(exercise, course.id) : [],
       }];
     });
-    return { id: topic.id, title: topic.title, points: topicPoints?.(topic) ?? 0, entries };
+    const durationMs = topicDuration?.(topic);
+    return { id: topic.id, title: topic.title, points: topicPoints?.(topic) ?? 0,
+      ...(Number.isSafeInteger(durationMs) && durationMs > 0 ? { durationMs } : {}), entries };
   });
 
   const name = (profile.name ?? "").trim().replace(/\s+/gu, " ").slice(0, 80);
@@ -216,7 +218,7 @@ async function submission(report, course, runId, files) {
     })),
   }));
   const payload = { course, name: report.name, points: report.points, report: { ...report, topics }, recordings };
-  const fingerprint = new TextEncoder().encode(JSON.stringify([runId, payload]));
+  const fingerprint = new TextEncoder().encode(JSON.stringify([runId, course, topics[0].id]));
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", fingerprint)).slice(0, 16);
   hash[6] = (hash[6] & 15) | 64;
   hash[8] = (hash[8] & 63) | 128;
@@ -224,10 +226,18 @@ async function submission(report, course, runId, files) {
   return { ...payload, id: [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-") };
 }
 
-function sendButton(report, course, status, getRecordings, attemptId, { label = "Отправить результат", style = "primary" } = {}) {
+function topicSubmissions(options, topics) {
+  const { course, profile, topicScore, topicRun } = options;
+  return topics.flatMap(topic => {
+    const report = prepareReport({ ...course, topics: [topic] }, profile, { ...options, ...topicScore(topic) });
+    if (!report.name || !report.topics[0].entries.length) return [];
+    return [{ report: { ...report, scope: "topic" }, getRunId: () => topicRun(topic) }];
+  });
+}
+
+function sendButton(submissions, course, status, { label = "Отправить результат", style = "primary" } = {}) {
   const button = reportElement("button", { class: `btn ${style}`, type: "button", disabled: "" }, label);
-  const entries = report.topics.flatMap(topic => topic.entries);
-  if (!report.name || !entries.length) return button;
+  if (!submissions.length) return button;
   if (!cloudReady) {
     status.textContent = "Отправка преподавателю пока не подключена.";
     return button;
@@ -247,13 +257,17 @@ function sendButton(report, course, status, getRecordings, attemptId, { label = 
     status.textContent = "Отправляем результат…";
     try {
       const code = field.value.trim();
-      const runId = attemptId();
-      const files = await getRecordings();
-      const payload = await submission(report, course, runId, files);
-      await uploadReport({ code, ...payload });
+      const attempts = submissions.map(({ report, getRunId }) => ({ report, runId: getRunId() }));
+      let missingAudio = false;
+      for (const { report, runId } of attempts) {
+        const files = await reportRecordings(report);
+        const payload = await submission(report, course, runId, files);
+        await uploadReport({ code, ...payload });
+        missingAudio ||= report.topics[0].entries.some(entry => entry.spoken && !files.has(entry.audio));
+      }
       saveClassCode(code);
       codeEntry.hidden = true;
-      status.textContent = entries.some(entry => entry.spoken && !files.has(entry.audio))
+      status.textContent = missingAudio
         ? "Результат отправлен. Некоторые записи на этом устройстве недоступны."
         : "Результат отправлен преподавателю.";
       return;
@@ -276,23 +290,26 @@ function sendButton(report, course, status, getRecordings, attemptId, { label = 
   return form;
 }
 
-export function createTopicSend({ course, profile, points, bestCombo, recordingKey, attemptId, topicPoints }) {
-  const report = prepareReport(course, profile, { points, bestCombo, recordingKey, topicPoints });
+export function createTopicSend(options, topic) {
+  const { course, profile } = options;
   const status = reportElement("p", { class: "secondary report-status", role: "status" });
-  const action = report.name
-    ? sendButton(report, course.id, status, () => reportRecordings(report), attemptId,
+  const action = profile.name
+    ? sendButton(topicSubmissions(options, [topic]), course.id, status,
       { label: "Отправить результаты", style: "flow-secondary" })
     : reportElement("a", { class: "btn flow-secondary", href: `#${course.id}/name` }, "Впиши имя, чтобы отправить результаты");
   return reportElement("div", { class: "topic-report-send" }, action, status);
 }
 
-export function createReportView({ course, profile, restart, corrections = [], points, bestCombo, mascot, recordingKey, attemptId, topicPoints }) {
-  const report = prepareReport(course, profile, { points, bestCombo, recordingKey, topicPoints });
+export function createReportView(options) {
+  const { course, profile, restart, corrections = [], mascot, topicComplete } = options;
+  const report = prepareReport(course, profile, options);
   const recordings = reportRecordings(report);
+  const submissions = topicSubmissions(options, course.topics.filter(topicComplete));
   const hasAnswers = report.topics.some(topic => topic.entries.length);
   const section = reportElement("section", { class: "contents report" });
   const status = reportElement("p", { class: "secondary report-status", role: "status" },
-    hasAnswers && !report.name ? "Впиши имя, чтобы отправить результат." : "");
+    hasAnswers && !report.name ? "Впиши имя, чтобы отправить результат."
+      : hasAnswers && !submissions.length ? "Заверши тему, чтобы отправить результат." : "");
   const answersGroup = reportElement("details", { class: "report-group" }, reportElement("summary", {}, "Посмотреть ответы"));
   answersGroup.append(reportElement("div", { class: "report-topic-list" }, report.topics.map(topic => reportTopic(topic, recordings, answersGroup))));
 
@@ -304,7 +321,7 @@ export function createReportView({ course, profile, restart, corrections = [], p
         reportElement("p", {}, hasAnswers ? "Ура! Отличная работа!" : "Здесь появится твой результат после первого задания."))),
     reportElement("dl", { class: "report-stats" }, report.summary.map(([label, count]) =>
       reportElement("div", {}, reportElement("dt", {}, label), reportElement("dd", {}, String(count))))),
-    reportElement("div", { class: "action-row report-actions" }, sendButton(report, course.id, status, () => recordings, attemptId), restart),
+    reportElement("div", { class: "action-row report-actions" }, sendButton(submissions, course.id, status), restart),
     status,
     reportElement("div", { class: "report-groups" },
       answersGroup,

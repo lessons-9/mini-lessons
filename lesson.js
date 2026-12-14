@@ -1,4 +1,4 @@
-import { createReportView, createTopicSend } from "./reports.js?v=26";
+import { createReportView, createTopicSend } from "./reports.js?v=27";
 import { courses } from "./guided.js?v=25";
 import { createRankingView } from "./ranking.js?v=26";
 import { acceptClassLink } from "./cloud.js?v=22";
@@ -24,9 +24,11 @@ let profileKey = guestKey;
 let currentRoute;
 let session;
 let activeLessonAudio;
+let topicClock;
+const topicIdleLimit = 120000;
 
 function emptyProfile(name = "") {
-  return { name, attempts: {}, recent: {}, awards: {}, reviewed: {}, guidedPositions: {}, guidedCompleted: {}, checked: {}, flowPositions: {}, combos: {}, runAwards: {}, runIds: {}, topicBests: {}, topicRunIds: {}, topicHistory: {} };
+  return { name, attempts: {}, recent: {}, awards: {}, reviewed: {}, guidedPositions: {}, guidedCompleted: {}, checked: {}, flowPositions: {}, combos: {}, runAwards: {}, runIds: {}, topicBests: {}, topicRunIds: {}, topicHistory: {}, topicDurations: {} };
 }
 
 function restoreProfile(saved) {
@@ -77,6 +79,32 @@ function routeUrl(course, topic = course.topics[0], mode = "practice") {
 
 function topicKey(course, topic) {
   return `${course.id}/${topic.id}`;
+}
+
+function saveTopicTime(now = performance.now()) {
+  if (!topicClock) return;
+  const { learner, key, checkpoint, lastActivity, visible } = topicClock;
+  topicClock.checkpoint = now;
+  if (!visible) return;
+  const elapsed = Math.min(now, lastActivity + topicIdleLimit) - checkpoint;
+  if (elapsed <= 0) return;
+  learner.topicDurations[key] = (learner.topicDurations[key] ?? 0) + elapsed;
+  saveProfiles();
+}
+
+function recordTopicActivity() {
+  if (!topicClock || !topicClock.visible) return;
+  const now = performance.now();
+  if (now - topicClock.lastActivity > topicIdleLimit) saveTopicTime(now);
+  topicClock.lastActivity = now;
+}
+
+function setTopicVisibility(visible) {
+  if (!topicClock || topicClock.visible === visible) return;
+  const now = performance.now();
+  saveTopicTime(now);
+  topicClock.visible = visible;
+  topicClock.lastActivity = now;
 }
 
 function guidedPosition(course, topic) {
@@ -208,9 +236,12 @@ function attemptId(course) {
   return profile.runIds[course.id];
 }
 
+function topicRunId(course, topic) {
+  return profile.topicRunIds[topicKey(course, topic)] ?? attemptId(course);
+}
+
 function recordingKey(course, topic, index) {
-  const run = profile.topicRunIds[topicKey(course, topic)] ?? attemptId(course);
-  return `${run}/${exerciseKey(course, topic, index)}`;
+  return `${topicRunId(course, topic)}/${exerciseKey(course, topic, index)}`;
 }
 
 function replayTopic(course, topic) {
@@ -226,9 +257,10 @@ function replayTopic(course, topic) {
   });
   if (Object.keys(attempts).length) {
     const run = profile.topicRunIds[key] ?? profile.runIds[course.id];
-    (profile.topicHistory[key] ??= []).push({ run, attempts });
+    (profile.topicHistory[key] ??= []).push({ run, attempts, duration: profile.topicDurations[key] });
   }
   profile.topicRunIds[key] = newRunId();
+  delete profile.topicDurations[key];
   delete profile.guidedCompleted[key];
   delete profile.checked[key];
   delete profile.combos[course.id];
@@ -487,7 +519,7 @@ function practiceContent(course, topic) {
       element("h1", { tabindex: "-1" }, "Ура! Тема пройдена"),
       element("p", { class: "topic-victory-points" }, element("strong", {}, String(topicPoints)), "Баллы за тему"),
       bestPoints > topicPoints ? element("p", { class: "secondary" }, `Лучший результат за тему: ${bestPoints}`) : null,
-      createTopicSend(reportOptions(course)),
+      createTopicSend(reportOptions(course), topic),
       controlShelf([element("a", { class: "btn primary", href: nextTopic ? routeUrl(course, nextTopic) : `#${course.id}/results` }, nextTopic ? "Продолжить" : "К итогам")]),
       element("div", { class: "flow-secondary-actions" },
         pendingSpeaking ? element("a", { class: "btn flow-secondary", href: `${routeUrl(course, topic)}/speaking` }, "К говорению") : null,
@@ -775,7 +807,10 @@ function reportOptions(course) {
     course: { ...course, topics: [...course.topics, ...archived] },
     profile, ...runScore(course),
     topicPoints: topic => bestTopicScore(course, topic),
-    attemptId: () => attemptId(course),
+    topicComplete: topic => isDone(course, topic),
+    topicScore: topic => runScore(course, topic),
+    topicRun: topic => topicRunId(course, topic),
+    topicDuration: topic => Math.round(profile.topicDurations[topicKey(course, topic)] ?? 0),
     recordingKey: (topic, index) => recordingKey(course, topic, index),
   };
 }
@@ -840,6 +875,8 @@ function backControl(href) {
 }
 
 function render(focusHeading = false) {
+  saveTopicTime();
+  topicClock = undefined;
   closeGloss();
   activeLessonAudio?.pause();
   activeLessonAudio = undefined;
@@ -880,6 +917,12 @@ function render(focusHeading = false) {
     }
     currentRoute = route;
     const locked = mixedLocked(course, topic);
+    if (mode === "practice" && !session.preview && !locked && session.index < session.sequence.length &&
+        session.index >= flowPosition(course, topic)) {
+      const now = performance.now();
+      topicClock = { learner: profile, key: topicKey(course, topic), checkpoint: now,
+        lastActivity: now, visible: document.visibilityState === "visible" };
+    }
     if (mode === "practice" && !session.preview && !locked && (profile.recent[course.id] !== topic.id || profile.lastCourse !== course.id)) {
       profile.recent[course.id] = topic.id;
       profile.lastCourse = course.id;
@@ -977,7 +1020,7 @@ main.addEventListener("click", event => {
     }
     delete profile.runIds[course.id];
     const prefix = `${course.id}/`;
-    const records = [profile.attempts, profile.completed, profile.positions, profile.reviewed, profile.guidedPositions, profile.guidedCompleted, profile.checked, profile.flowPositions, profile.runAwards, profile.topicRunIds, profile.topicHistory];
+    const records = [profile.attempts, profile.completed, profile.positions, profile.reviewed, profile.guidedPositions, profile.guidedCompleted, profile.checked, profile.flowPositions, profile.runAwards, profile.topicRunIds, profile.topicHistory, profile.topicDurations];
     for (const record of records) {
       for (const key of Object.keys(record ?? {})) {
         if (key.startsWith(prefix)) delete record[key];
@@ -1029,6 +1072,12 @@ window.addEventListener("hashchange", () => {
   render(true);
 });
 acceptClassLink();
+main.addEventListener("pointerdown", recordTopicActivity);
+main.addEventListener("keydown", recordTopicActivity);
+document.addEventListener("visibilitychange", () => setTopicVisibility(document.visibilityState === "visible"));
+window.addEventListener("pagehide", () => setTopicVisibility(false));
+window.addEventListener("pageshow", () => setTopicVisibility(document.visibilityState === "visible"));
+window.setInterval(saveTopicTime, 15000);
 render();
 
 if (["http:", "https:"].includes(location.protocol) && "serviceWorker" in navigator) {
