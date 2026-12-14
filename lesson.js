@@ -1,4 +1,4 @@
-import { createReportView, createTopicSend } from "./reports.js?v=27";
+import { createReportView, createTopicSend } from "./reports.js?v=33";
 import { courses } from "./guided.js?v=32";
 import { createRankingView } from "./ranking.js?v=28";
 import { acceptClassLink } from "./cloud.js?v=22";
@@ -14,6 +14,7 @@ import { celebration } from "./celebration.js";
 import { flagVisual } from "./color-flags.js?v=23";
 import { russianChineseGlossedText } from "./russian-chinese-glosses.js?v=20";
 import { russianEnglishSpeakingCue } from "./russian-english-speaking.js?v=31";
+import { migrateTopicScoring, TOPIC_SCORING } from "./topic-scoring.js?v=33";
 
 const main = document.querySelector("main");
 const storageKey = "language-review-mini-v1";
@@ -29,19 +30,12 @@ let topicClock;
 const topicIdleLimit = 120000;
 
 function emptyProfile(name = "") {
-  return { name, attempts: {}, recent: {}, awards: {}, reviewed: {}, guidedPositions: {}, guidedCompleted: {}, checked: {}, flowPositions: {}, combos: {}, runAwards: {}, runIds: {}, topicBests: {}, topicRunIds: {}, topicHistory: {}, topicDurations: {} };
+  return { name, scoring: TOPIC_SCORING, attempts: {}, recent: {}, awards: {}, reviewed: {}, guidedPositions: {}, guidedCompleted: {}, checked: {}, flowPositions: {}, combos: {}, runAwards: {}, runIds: {}, topicBests: {}, topicRunIds: {}, topicHistory: {}, topicDurations: {} };
 }
 
 function restoreProfile(saved) {
   const restored = { ...emptyProfile(), ...saved };
-  if (!saved.runAwards) {
-    for (const [key, points] of Object.entries(restored.awards)) {
-      const attempt = restored.attempts[key];
-      if (attempt?.answers.some(answer => answer.correct === true)) {
-        restored.runAwards[key] = { points, combo: points > 1 ? points - 1 : 0 };
-      }
-    }
-  }
+  if (saved.scoring !== TOPIC_SCORING) migrateTopicScoring(restored, courses);
   return restored;
 }
 
@@ -264,7 +258,7 @@ function replayTopic(course, topic) {
   delete profile.topicDurations[key];
   delete profile.guidedCompleted[key];
   delete profile.checked[key];
-  delete profile.combos[course.id];
+  delete profile.combos[key];
   profile.flowPositions[key] = topic.flow[0].id;
 }
 
@@ -416,7 +410,7 @@ function speakingContent(course, topic, step) {
   function useSpeakingHint() {
     if (attempt.recorded || attempt.hintUsed) return;
     attempt.hintUsed = true;
-    delete learner.combos[course.id];
+    delete learner.combos[topicKey(course, topic)];
     saveProfiles();
   }
   if (hint) {
@@ -645,7 +639,7 @@ function practiceContent(course, topic) {
   }
 
   const control = exercise.kind === "order" ? makeOrder() : exercise.kind === "choice" ? makeChoice() : makeInput();
-  const points = element("strong", { class: "quiz-points", "aria-label": "Баллы" }, String(runScore(course).points));
+  const points = element("strong", { class: "quiz-points", "aria-label": "Баллы за тему" }, String(runScore(course, topic).points));
   const hint = element("p", { class: "hint-text", id: "hint-text", hidden: "" }, topic.hints[exerciseIndex]);
   const toggleHint = element("button", { class: "btn", type: "button", "aria-expanded": "false", "aria-controls": hint.id }, "Подсказка");
   toggleHint.addEventListener("click", () => {
@@ -666,7 +660,7 @@ function practiceContent(course, topic) {
     const attempt = profile.attempts[key] ??= { answers: [], revealed: false };
     if (!session.retry) {
       attempt.hintUsed = true;
-      delete profile.combos[course.id];
+      delete profile.combos[topicProgress];
     }
     state.hinted = true;
     remember();
@@ -696,7 +690,7 @@ function practiceContent(course, topic) {
     bubble.style.right = `${Math.max(3, anchor.right - position.right + 4)}px`;
     form.append(bubble);
     window.setTimeout(() => bubble.remove(), 2350);
-    points.textContent = String(runScore(course).points);
+    points.textContent = String(runScore(course, topic).points);
   }
 
   function showWrong() {
@@ -771,9 +765,9 @@ function practiceContent(course, topic) {
       if (!session.retry && !profile.runAwards[key] && !attempt.revealed) {
         const independent = !session.retry && !state.wrongCount && !state.hinted && !attempt.hintUsed && attempt.answers.length === 1;
         if (independent) {
-          combo = (profile.combos[course.id] || 0) + 1;
-          profile.combos[course.id] = combo;
-        } else if (!session.retry) delete profile.combos[course.id];
+          combo = (profile.combos[topicProgress] || 0) + 1;
+          profile.combos[topicProgress] = combo;
+        } else if (!session.retry) delete profile.combos[topicProgress];
         earned = independent ? combo + 1 : 1;
         profile.runAwards[key] = { points: earned, combo };
         profile.awards[key] = Math.max(profile.awards[key] || 0, earned);
@@ -786,7 +780,7 @@ function practiceContent(course, topic) {
     }
 
     if (!session.retry) {
-      delete profile.combos[course.id];
+      delete profile.combos[topicProgress];
       delete profile.reviewed[key];
     }
     state.wrongCount = (state.wrongCount || 0) + 1;
@@ -1027,14 +1021,13 @@ main.addEventListener("click", event => {
     }
     delete profile.runIds[course.id];
     const prefix = `${course.id}/`;
-    const records = [profile.attempts, profile.completed, profile.positions, profile.reviewed, profile.guidedPositions, profile.guidedCompleted, profile.checked, profile.flowPositions, profile.runAwards, profile.topicRunIds, profile.topicHistory, profile.topicDurations];
+    const records = [profile.attempts, profile.completed, profile.positions, profile.reviewed, profile.guidedPositions, profile.guidedCompleted, profile.checked, profile.flowPositions, profile.runAwards, profile.topicRunIds, profile.topicHistory, profile.topicDurations, profile.combos];
     for (const record of records) {
       for (const key of Object.keys(record ?? {})) {
         if (key.startsWith(prefix)) delete record[key];
       }
     }
     if (profile.recent) delete profile.recent[course.id];
-    delete profile.combos[course.id];
     saveProfiles();
     location.hash = routeUrl(course, course.topics[0], "practice");
     return;

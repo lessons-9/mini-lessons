@@ -1,6 +1,7 @@
 import { loadRecording, speakingAssignment } from "./recordings.js?v=13";
 import { exerciseSolutions } from "./feedback.js?v=20";
 import { classCode, classCodeInput, cloudReady, saveClassCode, uploadReport } from "./cloud.js?v=22";
+import { TOPIC_SCORING } from "./topic-scoring.js?v=33";
 
 function reportElement(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -231,7 +232,7 @@ function topicSubmissions(options, topics) {
   return topics.flatMap(topic => {
     const report = prepareReport({ ...course, topics: [topic] }, profile, { ...options, ...topicScore(topic) });
     if (!report.name || !report.topics[0].entries.length) return [];
-    return [{ report: { ...report, scope: "topic" }, getRunId: () => topicRun(topic) }];
+    return [{ report: { ...report, scope: "topic", scoring: TOPIC_SCORING }, getRunId: () => topicRun(topic) }];
   });
 }
 
