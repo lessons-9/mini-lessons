@@ -1,5 +1,5 @@
 import { createReportView, createTopicSend } from "./reports.js?v=27";
-import { courses } from "./guided.js?v=25";
+import { courses } from "./guided.js?v=29";
 import { createRankingView } from "./ranking.js?v=28";
 import { acceptClassLink } from "./cloud.js?v=22";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
@@ -556,7 +556,9 @@ function practiceContent(course, topic) {
   const art = illustration(course, topic, step, exercise);
   const cloze = Boolean(clozeTemplate(exercise));
   const prompt = cloze ? exercise.prompt : art?.dataset?.prompt ?? exercise.prompt;
-  const cue = cloze ? exercise.cue : art?.dataset?.hideCue === "true" ? "" : art?.dataset?.cue ?? exercise.cue;
+  const hideTranslation = course.id === "english" && topic.mixed && cloze && art && /[а-яё]/iu.test(exercise.cue);
+  const cue = hideTranslation || (!cloze && art?.dataset?.hideCue === "true") ? ""
+    : cloze ? exercise.cue : art?.dataset?.cue ?? exercise.cue;
   const questionId = "question-heading";
   const task = course.id === "chinese" ? chineseTask(exercise, prompt, cue, cloze) : { target: prompt, cue };
   if (art) form.append(art);
