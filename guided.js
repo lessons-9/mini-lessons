@@ -5,6 +5,8 @@ import { chinesePlan, chineseMix, flagPractice } from "./chinese-plan.js?v=23";
 import { englishPlan } from "./english-plan.js?v=20";
 import { audioLessons, topicSpeaking } from "./audio-lessons.js?v=13";
 import { chineseEarlyAudio } from "./chinese-early-audio.js";
+import { chineseIntegratedAudio } from "./chinese-integrated-audio.js?v=25";
+import { englishIntegratedAudio } from "./english-integrated-audio.js?v=25";
 
 function guidedTopic(topic, groups, extras = [], mixed = false) {
   const exercises = [...topic.exercises, ...extras];
@@ -48,27 +50,50 @@ function listeningTopic({ topic, group }) {
   );
 }
 
+function addOralExercises(topic, exercises = []) {
+  if (!exercises.length) return topic;
+  const firstIndex = topic.exercises.length;
+  const group = { drills: exercises };
+  const oral = exercises.map((exercise, index) => {
+    const exerciseIndex = firstIndex + index;
+    return {
+      kind: "exercise", exerciseIndex, index, group, groupIndex: topic.steps.at(-1).groupIndex + 1,
+      legacyIndex: topic.steps.length + index, id: `exercise-${exerciseIndex}`,
+    };
+  });
+  return {
+    ...topic,
+    exercises: [...topic.exercises, ...exercises],
+    steps: [...topic.steps, ...oral],
+    flow: [...topic.flow, ...oral],
+    hints: { ...topic.hints, ...Object.fromEntries(oral.map((step, index) => [step.exerciseIndex, exercises[index].hint])) },
+    firstOralStep: oral[0].id,
+    completeStep: "done-with-oral",
+  };
+}
+
 const chineseMedia = { ...chineseEarlyAudio, ...topicSpeaking.chinese, weekdays: speakingSeries(audioLessons.chinese) };
 const englishSpeaking = { ...topicSpeaking.english, basics: speakingSeries(audioLessons.english) };
-const chineseTopics = chineseOrder.map(id => guidedTopic(
+const chineseTopics = chineseOrder.map(id => addOralExercises(guidedTopic(
   chinese.topics.find(topic => topic.id === id),
   chineseMedia[id] ? [...chinesePlan[id], chineseMedia[id]] : chinesePlan[id],
   extraPractice[id],
-));
+), chineseIntegratedAudio[id]));
 const finalChinese = {
   id: "review", title: "Смешанная практика", intro: "Задания на разные темы", exercises: [],
 };
-const chineseFlags = guidedTopic(
+const chineseFlags = addOralExercises(guidedTopic(
   { id: "flags", title: flagPractice.title, exercises: [], optional: true },
   [flagPractice],
-);
+), chineseIntegratedAudio.flags);
+const chineseReview = addOralExercises(guidedTopic(finalChinese, [chineseMix], [], true), chineseIntegratedAudio.review);
 const englishTopics = english.topics.map(topic => {
   const plan = englishPlan[topic.id];
   const speech = englishSpeaking[topic.id];
-  return guidedTopic(topic, speech ? [...plan, speech] : plan, [], topic.id === "review");
+  return addOralExercises(guidedTopic(topic, speech ? [...plan, speech] : plan, [], topic.id === "review"), englishIntegratedAudio[topic.id]);
 });
 
 export const courses = {
-  chinese: { ...chinese, topics: [...chineseTopics, chineseFlags, listeningTopic(audioLessons.chinese), guidedTopic(finalChinese, [chineseMix], [], true)] },
-  english: { ...english, topics: englishTopics.flatMap(topic => topic.mixed ? [listeningTopic(audioLessons.english), topic] : [topic]) },
+  chinese: { ...chinese, topics: [...chineseTopics, chineseFlags, chineseReview], archivedTopics: [listeningTopic(audioLessons.chinese)] },
+  english: { ...english, topics: englishTopics, archivedTopics: [listeningTopic(audioLessons.english)] },
 };

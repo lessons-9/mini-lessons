@@ -224,8 +224,8 @@ async function submission(report, course, runId, files) {
   return { ...payload, id: [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-") };
 }
 
-function sendButton(report, course, status, recordings, attemptId) {
-  const button = reportElement("button", { class: "btn primary", type: "button", disabled: "" }, "Отправить результат");
+function sendButton(report, course, status, getRecordings, attemptId, { label = "Отправить результат", style = "primary" } = {}) {
+  const button = reportElement("button", { class: `btn ${style}`, type: "button", disabled: "" }, label);
   const entries = report.topics.flatMap(topic => topic.entries);
   if (!report.name || !entries.length) return button;
   if (!cloudReady) {
@@ -248,7 +248,7 @@ function sendButton(report, course, status, recordings, attemptId) {
     try {
       const code = field.value.trim();
       const runId = attemptId();
-      const files = await recordings;
+      const files = await getRecordings();
       const payload = await submission(report, course, runId, files);
       await uploadReport({ code, ...payload });
       saveClassCode(code);
@@ -276,6 +276,16 @@ function sendButton(report, course, status, recordings, attemptId) {
   return form;
 }
 
+export function createTopicSend({ course, profile, points, bestCombo, recordingKey, attemptId }) {
+  const report = prepareReport(course, profile, { points, bestCombo, recordingKey });
+  const status = reportElement("p", { class: "secondary report-status", role: "status" });
+  const action = report.name
+    ? sendButton(report, course.id, status, () => reportRecordings(report), attemptId,
+      { label: "Отправить результаты", style: "flow-secondary" })
+    : reportElement("a", { class: "btn flow-secondary", href: `#${course.id}/name` }, "Впиши имя, чтобы отправить результаты");
+  return reportElement("div", { class: "topic-report-send" }, action, status);
+}
+
 export function createReportView({ course, profile, restart, corrections = [], points, bestCombo, mascot, recordingKey, attemptId }) {
   const report = prepareReport(course, profile, { points, bestCombo, recordingKey });
   const recordings = reportRecordings(report);
@@ -294,7 +304,7 @@ export function createReportView({ course, profile, restart, corrections = [], p
         reportElement("p", {}, hasAnswers ? "Ура! Отличная работа!" : "Здесь появится твой результат после первого задания."))),
     reportElement("dl", { class: "report-stats" }, report.summary.map(([label, count]) =>
       reportElement("div", {}, reportElement("dt", {}, label), reportElement("dd", {}, String(count))))),
-    reportElement("div", { class: "action-row report-actions" }, sendButton(report, course.id, status, recordings, attemptId), restart),
+    reportElement("div", { class: "action-row report-actions" }, sendButton(report, course.id, status, () => recordings, attemptId), restart),
     status,
     reportElement("div", { class: "report-groups" },
       answersGroup,

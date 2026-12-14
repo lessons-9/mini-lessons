@@ -1,4 +1,4 @@
-const version = "uroki-mini-offline-24";
+const version = "uroki-mini-offline-25";
 const root = new URL("./", self.location.href);
 const files = [
   "./", "./index.html", "./style.css", "./lesson.js", "./chinese.js",
@@ -19,6 +19,13 @@ const files = [
   "./art/hair-light.webp", "./art/hair-short.webp", "./art/eyes-light.webp",
   "./art/book-thin.webp", "./art/book-medium.webp", "./art/book-thick.webp",
   "./audio-lessons.js", "./recordings.js",
+  "./english-integrated-audio.js", "./chinese-integrated-audio.js",
+  "./audio/en-integrated-spelling.mp3", "./audio/en-integrated-long-words.mp3",
+  "./audio/en-integrated-good-bad.mp3", "./audio/en-integrated-review.mp3",
+  "./audio/zh-integrated-basics.mp3", "./audio/zh-integrated-locations.mp3",
+  "./audio/zh-integrated-everyday.mp3", "./audio/zh-integrated-actions.mp3",
+  "./audio/zh-integrated-weekdays.mp3", "./audio/zh-integrated-time.mp3",
+  "./audio/zh-integrated-cafe.mp3", "./audio/zh-integrated-flags.mp3", "./audio/zh-integrated-review.mp3",
   "./audio/en-green-pencil.mp3", "./audio/en-curly-hair.mp3",
   "./audio/en-tallest-tree.mp3", "./audio/en-better-game.mp3",
   "./audio/zh-mum-tea.mp3", "./audio/zh-dad-saturday.mp3",

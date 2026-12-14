@@ -1,5 +1,5 @@
-import { createReportView } from "./reports.js?v=22";
-import { courses } from "./guided.js?v=23";
+import { createReportView, createTopicSend } from "./reports.js?v=25";
+import { courses } from "./guided.js?v=25";
 import { createRankingView } from "./ranking.js?v=22";
 import { acceptClassLink } from "./cloud.js?v=22";
 import { welcomeContent, introContent, nameContent, topicsContent } from "./welcome.js?v=15";
@@ -100,7 +100,8 @@ function guidedPosition(course, topic) {
 
 function flowPosition(course, topic) {
   const saved = profile.flowPositions[topicKey(course, topic)];
-  if (saved === "done" || topic.archivedSteps?.includes(saved)) return topic.flow.length;
+  if (saved === (topic.completeStep ?? "done") || topic.archivedSteps?.includes(saved)) return topic.flow.length;
+  if (saved === "done" && topic.firstOralStep) return topic.flow.findIndex(step => step.id === topic.firstOralStep);
   const index = topic.flow.findIndex(step => step.id === saved);
   if (index >= 0) return index;
   const removedStep = /^(?:rule|word)-(\d+)(?:-\d+)?$/u.exec(saved);
@@ -445,6 +446,7 @@ function practiceContent(course, topic) {
       element("figure", { class: "flow-figure topic-celebration-stage" }, element("img", { src: mascot, alt: "" }), fireworks),
       element("h1", { tabindex: "-1" }, "Ура! Тема пройдена"),
       element("p", { class: "topic-victory-points" }, element("strong", {}, String(runScore(course, topic).points)), "Баллы за тему"),
+      createTopicSend(reportOptions(course)),
       controlShelf([element("a", { class: "btn primary", href: nextTopic ? routeUrl(course, nextTopic) : `#${course.id}/results` }, nextTopic ? "Продолжить" : "К итогам")]),
       element("div", { class: "flow-secondary-actions" },
         pendingSpeaking ? element("a", { class: "btn flow-secondary", href: `${routeUrl(course, topic)}/speaking` }, "К говорению") : null,
@@ -645,7 +647,7 @@ function practiceContent(course, topic) {
         ? solutions.find(text => text.replace(/[^\p{L}\p{N}]/gu, "") === state.response?.replace(/[^\p{L}\p{N}]/gu, "")) ?? solutions[0]
         : exercise.transcript ?? solutions[0]);
       const reading = course.id === "chinese" ? chineseReading(solution) || chineseReading(exercise.cue) : "";
-      const showExplanation = !won || state.wrongCount > 0 || exercise.flag || readback;
+      const showExplanation = !won || state.wrongCount > 0 || exercise.flag || exercise.transcript || readback;
       if (showExplanation || reading) {
         feedback.hidden = false;
         feedback.className = won ? "feedback positive" : "feedback explanation";
@@ -725,17 +727,24 @@ function practiceContent(course, topic) {
   return content;
 }
 
+function reportOptions(course) {
+  const archived = course.archivedTopics.filter(topic => topic.exercises.some((_, index) =>
+    profile.attempts[exerciseKey(course, topic, index)]));
+  return {
+    course: { ...course, topics: [...course.topics, ...archived] },
+    profile, ...runScore(course),
+    attemptId: () => attemptId(course),
+    recordingKey: (topic, index) => recordingKey(course, topic, index),
+  };
+}
+
 function reportContent(course) {
   const restart = lessonStarted(course)
     ? element("button", { class: "btn", type: "button", "data-command": "restart-lesson" }, "Пройти заново")
     : null;
   const corrections = course.topics.filter(topic => mistakeIndices(course, topic).length)
     .map(topic => ({ title: topic.title, href: routeUrl(course, topic, "retry") }));
-  return createReportView({
-    course, profile, restart, corrections, mascot, ...runScore(course),
-    attemptId: () => attemptId(course),
-    recordingKey: (topic, index) => recordingKey(course, topic, index),
-  });
+  return createReportView({ ...reportOptions(course), restart, corrections, mascot });
 }
 
 function resumeTopic(course) {
@@ -751,13 +760,6 @@ function topicsPage(course) {
     state: mixedLocked(course, item) ? "locked" : isDone(course, item) ? "done" : item === current ? "current" : "available",
   }));
   const page = topicsContent({ course, topics });
-  if (course.id === "chinese") {
-    const audio = course.topics.find(topic => topic.id === "audio");
-    const speaking = course.topics.find(topic => topic.id === "actions");
-    page.querySelector(".flow-topic-list").before(element("nav", { class: "flow-media-links", "aria-label": "Устная практика" },
-      element("a", { class: "btn flow-secondary", href: `${routeUrl(course, audio)}/listening` }, "Аудирование"),
-      element("a", { class: "btn flow-secondary", href: `${routeUrl(course, speaking)}/speaking` }, "Говорение")));
-  }
   const links = element("div", { class: "flow-secondary-actions" },
     element("a", { class: "btn flow-secondary", href: `#${course.id}/results` }, "Результаты"),
     current.words?.length ? element("a", { class: "btn flow-secondary", href: routeUrl(course, current, "reference") }, "Справочник по текущей теме") : null,
@@ -802,6 +804,10 @@ function render(focusHeading = false) {
   const [language, topicId, requestedMode, referenceIndex] = location.hash.slice(1).split("/");
   const course = Object.hasOwn(courses, language) ? courses[language]
     : Object.hasOwn(courses, profile.lastCourse) ? courses[profile.lastCourse] : courses.chinese;
+  if (topicId === "audio" && course.archivedTopics.some(item => item.id === topicId)) {
+    window.history.replaceState(window.history.state, "", routeUrl(course));
+    return render(focusHeading);
+  }
   const topic = course.topics.find(item => item.id === topicId);
   const mode = language === "ranking" ? "ranking"
     : ["intro", "name", "topics", "results"].includes(topicId) ? topicId
@@ -820,10 +826,6 @@ function render(focusHeading = false) {
     if (currentRoute !== route) {
       session = exerciseSession(course, topic, mode);
       if (mode === "practice" && referenceIndex === "last") session.index = Math.min(session.index, Math.max(0, session.sequence.length - 1));
-      if (mode === "practice" && referenceIndex === "listening" && topic.id === "audio") {
-        session.index = 0;
-        session.preview = true;
-      }
       if (mode === "practice" && referenceIndex === "speaking") {
         const speech = session.sequence.find(step => step.kind === "exercise" && topic.exercises[step.exerciseIndex].kind === "speak");
         if (speech) {
@@ -922,7 +924,7 @@ main.addEventListener("click", event => {
   if (command === "restart-lesson") {
     if (!window.confirm("Пройти урок заново? Ответы и записи этой попытки удалятся. Баллы в рейтинге сохранятся.")) return;
     if (profile.runIds[course.id]) {
-      for (const topic of course.topics) {
+      for (const topic of [...course.topics, ...course.archivedTopics]) {
         topic.exercises.forEach((exercise, index) => {
           if (exercise.kind === "speak") deleteRecording(recordingKey(course, topic, index)).catch(() => {});
         });
@@ -955,7 +957,7 @@ main.addEventListener("click", event => {
   if (command === "restart") delete profile.combos[course.id];
   const topicFinished = session.index === session.sequence.length;
   session.celebrateCompletion = topicFinished && !isDone(course, topic);
-  profile.flowPositions[key] = session.sequence[session.index]?.id || "done";
+  profile.flowPositions[key] = session.sequence[session.index]?.id || topic.completeStep || "done";
   if (topicFinished) profile.guidedCompleted[key] = true;
   saveProfiles();
   window.scrollTo(0, 0);
