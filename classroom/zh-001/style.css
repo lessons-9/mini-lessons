@@ -50,6 +50,8 @@ nav { min-height: 76px; gap: 12px }
 .outline { background: white; border: 1.5px solid var(--border) }
 .controls { gap: 8px }
 .controls .btn { font-size: 1rem; min-height: 44px; padding: 10px 16px; border-radius: 13px }
+@media (max-width: 959px) { .zoom-link { display: none } }
+.reading { text-align: center; color: var(--deep) }
 .code { display: inline-flex; background: #efe6ff; color: #5a2caa; border-radius: 9px; font-weight: 750; padding: 6px 11px; font-size: .96rem; letter-spacing: .015em; white-space: nowrap }
 main { padding-top: clamp(18px, 3.8vh, 40px) }
 .paper, .cover { border-radius: 32px; box-shadow: var(--shadow); background: white; border: 1px solid var(--border) }
@@ -223,7 +225,7 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
   .brand { font-size: 1rem; gap: 8px }
 }
 @media (min-width: 761px) and (max-height: 820px) {
-  body:not([data-step="0"]) { padding-bottom: 12px }
+  body[data-step]:not([data-step="0"]) { padding-bottom: 12px }
   body:not([data-step="0"]) nav { min-height: 60px }
   main:not(:has(.cover)) { padding-top: 15px }
   .task { padding-block: 16px 14px; min-height: calc(100svh - 92px) }
@@ -351,7 +353,7 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
 }
 /* Small phones keep the scene, prompt and main controls together. */
 @media (max-width: 760px) and (max-height: 700px) {
-  body:not([data-step="0"]) { padding-bottom: 5px }
+  body[data-step]:not([data-step="0"]) { padding-bottom: 5px }
   nav:has(.name) { row-gap: 0; padding-block: 4px 0 }
   main:not(:has(.cover)) { padding-top: 6px }
   .task { padding-block: 10px 8px; min-height: calc(100svh - 94px) }
@@ -434,4 +436,7 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
   .activity-meet .column, .activity-word .column { gap: 6px }
   .activity-meet .big, .activity-word .big { font-size: 2.2rem }
   .activity-meet .sound, .activity-word .sound { font-size: 1.2rem }
+}
+@media (max-width: 760px) {
+  .activity-word:has([data-action="reveal"]) .scene { width: min(60%, 36svh, 265px) }
 }

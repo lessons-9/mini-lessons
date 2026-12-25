@@ -1,5 +1,5 @@
-import { art, words, dialogues, schedules, vocabulary, story, clues } from './content.js?v=5';
-import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin, parts } from './ui.js?v=5';
+import { art, words, dialogues, schedules, vocabulary, story, clues } from './content.js?v=6';
+import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin, parts } from './ui.js?v=6';
 
 const h = (text, detail = '') => `<h1>${text}</h1>${detail ? `<p>${detail}</p>` : ''}`;
 const seat = (round, offset = 0) => (round + offset) % 3 + 1;
@@ -173,7 +173,7 @@ function combine(s, { phase, mistake }) {
     (mistake ? `<p class="retry">Вспомни «${words[signs[phase]][1]}». Попробуй ещё.</p>` : ''));
 }
 
-export function activity(s, state) {
+export function activity(s, state, pupils = false) {
   switch (s.type) {
     case 'riddle': return riddle(state.shown);
     case 'combine': return combine(s, state);
@@ -184,6 +184,9 @@ export function activity(s, state) {
         show(state, sample(s.answer, s.ru), 'Сказать целиком'));
     case 'album': return album(s, state);
     case 'word':
+      if (pupils && s.demo && !state.shown) {
+        return split(s.pic, h('Прозвенел звонок!') + btn('reveal', icon('eye') + 'Открыть слово', 'primary'));
+      }
       return split(s.pic, `<div class="caption">Слово ${s.round + 1} из ${vocabulary.length}</div>` +
         line(s.key, 'big') + `<div class="sound">${pinyin(s.key)}</div><h1>${s.meaning}</h1>` +
         parts(s.key, false) + `<p>${clues[s.key]?.[2] || s.gesture}</p>`);

@@ -1,11 +1,12 @@
-import { steps, stages, words } from './content.js?v=5';
-import { activity, initial, interact, solution } from './activities.js?v=5';
-import { icon, btn, first, group, menu, panelTop, reader, guide, cover, header, parts } from './ui.js?v=5';
+import { steps, stages, words } from './content.js?v=6';
+import { activity, initial, interact, solution } from './activities.js?v=6';
+import { icon, btn, first, group, menu, panelTop, reader, guide, cover, header, parts } from './ui.js?v=6';
 
 const screen = document.querySelector('#screen');
 const panel = document.querySelector('#panel');
 const gloss = document.querySelector('#gloss');
 const nav = document.querySelector('#nav');
+const pupils = new URLSearchParams(location.search).has('class');
 document.body.dataset.total = steps.length;
 
 let index = -1;
@@ -35,7 +36,7 @@ function page() {
       <span>${number} из ${count}</span>
     </div>
     <div class="track"><div style="width:${100 * number / count}%"></div></div>
-    <div class="work activity-${s.type}" aria-live="polite">${activity(s, state)}</div>
+    <div class="work activity-${s.type}" aria-live="polite">${activity(s, state, pupils)}</div>
     <div class="footer">
       ${btn('prev', icon('back') + 'Назад', 'outline')}
       ${btn('reset', icon('again') + 'Повторить', 'bare')}
@@ -51,9 +52,9 @@ function render() {
   if (location.hash === '#xiaohong') history.replaceState(null, '', '#hello');
   const hash = location.hash;
   const n = steps.findIndex(step => '#' + step.id === hash);
-  index = hash === '#scripts' ? -2 : steps[n] ? n : -1;
+  index = !pupils && hash === '#scripts' ? -2 : steps[n] ? n : -1;
   state = initial();
-  nav.innerHTML = header(index === -1);
+  nav.innerHTML = header(index === -1, pupils);
   screen.innerHTML = page();
   document.body.dataset.step = index === -2 ? 'scripts' : index + 1;
   window.scrollTo(0, 0);
@@ -106,7 +107,7 @@ document.addEventListener('click', event => {
     case 'next': return next();
     case 'reset': return render();
     case 'stages': return display(panel, 'Этапы урока', menu(index));
-    case 'teacher': return display(panel, 'Учителю', guide(s, s && solution(s)));
+    case 'teacher': return pupils ? undefined : display(panel, 'Учителю', guide(s, s && solution(s)));
     case 'copy': return copyLink(el);
     case 'close': return el.closest('dialog').close();
     case 'word': {
@@ -118,7 +119,7 @@ document.addEventListener('click', event => {
       if (!s) return;
       interact(s, state, action, value);
       const box = screen.querySelector('.work');
-      box.innerHTML = activity(s, state);
+      box.innerHTML = activity(s, state, pupils);
       screen.querySelector('.footer [data-action="next"]').outerHTML = forwardButton(s);
       const target = box.querySelector('.success, .retry, .sample, .model');
       if (target) target.scrollIntoView({ block: 'nearest' });

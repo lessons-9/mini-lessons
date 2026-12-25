@@ -1,4 +1,4 @@
-import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=5';
+import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=6';
 
 const lines = {
   back: 'M20 12H4m7-7-7 7 7 7',
@@ -62,12 +62,13 @@ export function model(pattern) {
   ).join('')}</div>`;
 }
 
-export function header(isCover) {
-  const home = isCover ? `<a class="brand" href="../">${icon('back')}Очные уроки</a>` :
+export function header(isCover, pupils) {
+  const home = isCover && !pupils ? `<a class="brand" href="../">${icon('back')}Очные уроки</a>` :
     `<a class="brand" href="#home" aria-label="${title}"><span class="code">${code}</span><span class="name">Что я делаю после школы?</span></a>`;
   return `${home}<div class="controls">
     ${btn('stages', icon('list') + 'Этапы', 'bare')}
-    ${btn('teacher', icon('book') + 'Учителю', 'soft')}
+    ${pupils ? '' : `<a class="btn bare zoom-link" href="./zoom.html${location.hash}" aria-label="Режим для Zoom">Zoom</a>
+    ${btn('teacher', icon('book') + 'Учителю', 'soft')}`}
   </div>`;
 }
 
@@ -112,7 +113,7 @@ export function menu(index) {
 
 export const panelTop = (heading, id = 'panel') => `<div class="panel-top"><h2 id="${id}-title">${heading}</h2><button class="btn bare" aria-label="Закрыть" data-action="close">${icon('close')}</button></div>`;
 
-export function guide(s, solution) {
+export function guide(s, solution, zoom = false) {
   const minutes = stages.slice(0, -1).reduce((sum, stage) => sum + stage[1], 0);
   const links = `<div class="teacher-links"><a class="btn soft" href="#scripts" target="_blank" rel="noopener">${icon('book')}Тексты для чтения</a>
     ${btn('copy', icon('copy') + 'Ссылка для телефона', 'outline')}</div>`;
@@ -120,25 +121,36 @@ export function guide(s, solution) {
     <p>Красная панда знакомится с детьми. Ветер перепутал три рисунка её пятницы. Дети собирают комикс по рассказу и отвечают своим.</p>
     <p>Соберите названия животных из знакомых частей. Значения частей помогают запомнить слово, отдельно их не проверяем. Отрабатываем шесть действий и порядок слов. Предметы на картинках служат подсказками.</p>
     <p>Присвойте детям номера 1, 2 и 3. Приготовьте тетради и карандаши. Нажмите на слово в китайской фразе, чтобы увидеть произношение и перевод.</p>
-    <p>Откройте тексты на своём телефоне до начала занятия. Если экран один, попросите детей отвернуться, пока читаете.</p>${links}
+    ${zoom ? '<p>Читайте тексты в правой колонке. Левую часть экрана оставьте детям.</p>' :
+      `<p>Для Zoom выберите «Zoom» на компьютере и покажите детям только левую часть окна. Если показываете весь экран, читайте подсказки с телефона.</p>${links}`}
     <details><summary>Время по этапам</summary>${stages.map(([name, time], i) => `<p class="timing">${name}<b>${i === 10 ? '+' : ''}${time} мин</b></p>`).join('')}</details>
     <p>Если времени мало, пропустите игру и сократите устные замены. Сохраните все три смены ролей. Клавиши ← и → листают шаги.</p>`;
   if (!s) return intro;
   const [name, time, note] = stages[s.stage];
+  const demo = s.demo ? `<p><b>${s.demo.title}</b></p>` +
+    s.demo.scenes.map(([ask, cue, phrase, meaning]) =>
+      `<p>${ask}</p><p>${cue}</p>${line(phrase)}<p class="reading">${pinyin(phrase)} — ${meaning}</p>`
+    ).join('') + (zoom ? '<p>Теперь нажмите «Открыть слово» слева.</p>' : '') : '';
+  const audio = s.script == null ? '' : zoom
+    ? `<p>Текст № ${s.script + 1} · прочитайте дважды</p>${line(scripts[s.script][1])}
+      <p class="reading">${scriptSounds(scripts[s.script][1])}</p>`
+    : `<p>Текст № ${s.script + 1}. Читайте с телефона, если дети видят весь экран.</p>${links}`;
   return `<p class="caption">${name} · около ${time} мин на этап</p>
+    ${demo}${audio}
     <p>${note}</p>${s.note ? `<p>${s.note}</p>` : ''}
     ${s.type === 'word' ? `<p>${s.gesture}</p>` : ''}
-    ${s.script != null ? `<p>Текст № ${s.script + 1}. Попросите детей отвернуться перед показом ответа.</p>${links}` : ''}
     ${solution ? `<details><summary>${s.script != null ? 'Текст и ответ' : 'Ответ или пример'}</summary>${solution}</details>` : ''}
     <details><summary>Как провести урок</summary>${intro}</details>`;
 }
+
+const scriptSounds = text => text.split('。').filter(s => s.trim()).map(s => pinyin(s) + '.').join(' ');
 
 export function reader() {
   return `<section class="paper reader"><p class="caption">Только для учителя</p>
     <h1>Тексты для чтения</h1><p>Читайте два раза. Дети записывают номер ответа. В тексте 5 они выбирают три кадра по порядку. Не показывайте им этот экран.</p>
     ${scripts.map(([question, text, ru,, right], i) =>
       `<article><h2>${i + 1}. ${question}</h2>${line(text)}
-      <p class="sound">${text.split('。').filter(s => s.trim()).map(s => pinyin(s) + '.').join(' ')}</p>
+      <p class="sound">${scriptSounds(text)}</p>
       <p>${ru} <b>${right == null ? 'По порядку — еда, рисование, телевизор.' : 'Ответ № ' + (right + 1) + '.'}</b></p></article>`).join('')}
     ${jump(first(4), 'К аудированию' + icon('next'), 'primary')}</section>`;
 }
