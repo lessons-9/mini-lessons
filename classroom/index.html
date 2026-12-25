@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4effe">
+  <title>Очные уроки | Короткие уроки</title>
+  <link rel="stylesheet" href="../style.css?v=29">
+  <style>
+    body { background: #f4effe; }
+    main { width: min(42rem, 100% - 32px); margin: clamp(24px, 8vh, 80px) auto; }
+    main > a { display: inline-flex; min-height: 44px; color: var(--purple); font-weight: 650; text-decoration: none; }
+    h1 { margin: 16px 0 0; letter-spacing: -.04em; font-size: clamp(2rem, 7vw, 3rem); }
+    p { margin: 0 0 28px; color: var(--muted); }
+    nav { display: grid; gap: 12px; }
+    nav > * { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; background: white; border-radius: 20px; padding: 22px; border: 1px solid var(--line); font-size: 1.15rem; line-height: 1.35; font-weight: 650; text-decoration: none; }
+    nav a:hover { border-color: var(--purple); }
+    nav b { border-radius: 9px; color: var(--purple); background: var(--soft); padding: 6px 10px; font-size: .92rem; }
+    nav a::after { content: '→'; margin-left: auto; color: var(--purple); font-size: 1.6rem; }
+    small { color: var(--muted); font-weight: 500; font-size: .9rem; margin-left: auto; }
+    @media (max-width: 600px) {
+      nav > * { display: grid; grid-template-columns: 1fr auto; padding: 16px; }
+      nav b { justify-self: start; }
+      nav span { grid-row: 2; grid-column: 1 / -1; }
+      nav a::after, small { grid-area: 1 / 2; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="../">← К мини-урокам</a>
+    <h1>Очные уроки</h1>
+    <p>Один экран на весь класс. Вход по имени не нужен.</p>
+    <nav aria-label="Очные уроки">
+      <a href="./en-001/"><b>EN-001</b> <span>Характер и степени сравнения</span></a>
+      <!-- Для нового урока добавьте строку с data-path. Переход появится после публикации папки. -->
+      <div data-path="./zh-001/"><b>ZH-001</b> <span>Что я делаю после школы?</span> <small>Скоро</small></div>
+    </nav>
+  </main>
+  <script>
+    async function checkLessons() {
+      for (const row of document.querySelectorAll('[data-path]')) {
+        try {
+          const response = await fetch(row.dataset.path + 'index.html', {method: 'HEAD', cache: 'no-store'});
+          if (!response.ok || !row.isConnected) continue;
+          const link = document.createElement('a');
+          link.href = row.dataset.path;
+          link.append(row.querySelector('b'), ' ', row.querySelector('span'));
+          row.replaceWith(link);
+        } catch { row.querySelector('small').textContent = 'Нет связи'; }
+      }
+    }
+    window.addEventListener('pageshow', checkLessons);
+    window.addEventListener('online', checkLessons);
+  </script>
+</body>
+</html>

@@ -49,6 +49,13 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .top-inner, .shell { max-width: 1104px; margin-inline: auto; padding-inline: 32px; }
 .top-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.classroom-link { display: flex; align-items: center; min-height: 44px; margin-right: auto; padding: 5px 10px; font-size: .95rem; font-weight: 650; color: var(--purple); text-decoration: none; border-radius: 10px; }
+.classroom-link:hover { background: var(--soft); }
+@media (max-width: 640px) {
+  .top-inner:has(.classroom-link) { flex-wrap: wrap; gap: 0 6px; padding-block: 2px 6px; }
+  .classroom-link { margin: 0; }
+  .top-inner .languages { width: 100%; justify-content: space-evenly; flex-wrap: wrap; }
+}
 .languages { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f4f0fa; }
 .languages a { text-decoration: none; border-radius: 8px; padding: 7px 13px; font-size: .9375rem; color: var(--muted); font-weight: 600; }
 .languages a[aria-current] { color: var(--purple-dark); background: var(--paper); }
