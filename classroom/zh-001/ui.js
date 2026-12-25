@@ -1,4 +1,4 @@
-import { art, words, steps, stages, scripts, vocabulary } from './content.js?v=4';
+import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=5';
 
 const lines = {
   back: 'M20 12H4m7-7-7 7 7 7',
@@ -27,7 +27,7 @@ export const jump = (i, label, cls = 'soft') => btn('jump', label, cls, i);
 export function picture(key, cls = '') {
   const file = key === 'draw' && cls !== 'scene' ? 'drawing-card' : key;
   const [width, height] = file === 'friends' ? [1296, 864] : file === 'draw' ? [1080, 720] : [720, 720];
-  return `<img class="${cls}" src="./art/${file}.webp?v=4" alt="${art[key]}" width="${width}" height="${height}" draggable="false">`;
+  return `<img class="${cls}" src="./art/${file}.webp?v=5" alt="${art[key]}" width="${width}" height="${height}" draggable="false">`;
 }
 export const split = (key, text) => `<div class="split">${picture(key, 'scene')}<div class="column">${text}</div></div>`;
 
@@ -47,6 +47,14 @@ export function zh(str) {
   }).join('');
 }
 export const line = (str, cls = '') => `<div class="line ${cls}" lang="zh-Hans">${zh(str)}</div>`;
+export function parts(key, withHint = true) {
+  const cue = clues[key];
+  if (!cue) return '';
+  const cards = cue.slice(0, 2).map(([han, pin, ru]) =>
+    `<span class="piece"><b lang="zh-Hans">${han}</b><span>${pin}</span><strong>${ru}</strong></span>`);
+  return `<div class="parts">${cards.join('<span aria-hidden="true">+</span>')}</div>` +
+    (withHint ? `<div class="word-hint">${cue[2]}</div>` : '');
+}
 export const labels = ['Кто?', 'Когда?', 'Где?', 'Что делает?'];
 export function model(pattern) {
   return `<div class="model">${pattern.split('|').map((part, i) => part ?
@@ -68,7 +76,7 @@ export function cover() {
     <div class="cover-copy">
       <div class="byline"><span class="code">${code}</span>Китайский язык</div>
       <h1>Что я делаю<br><em>после школы?</em></h1>
-      <p>Познакомимся с&nbsp;Сяохун и&nbsp;соберём её комикс о&nbsp;пятнице.</p>
+      <p>Познакомимся с&nbsp;красной пандой и&nbsp;соберём её комикс о&nbsp;пятнице.</p>
       ${btn('start', 'Познакомиться' + icon('next'), 'primary start')}
     </div>
     ${picture('friends', 'cover-art')}
@@ -83,7 +91,7 @@ export function cover() {
   </section>`;
 }
 
-const introLinks = { panda: 'Панда', 'red-panda': 'Красная панда', xiaohong: 'Сяохун', 'step-1': 'Разминка' };
+const introLinks = { panda: 'Загадка', 'bear-cat': 'Собери слово', 'red-panda': 'Красная панда', hello: 'А ты кто?', 'step-1': 'Разминка' };
 const extra = ['Слушаем · место', 'Слушаем · очерёдность', 'Собираем фразу', 'Исправляем ошибку', 'Расписание', 'Диалог', 'Игра на память', 'Меняем меню'];
 export function menu(index) {
   return `<p>${title}</p>${jump(-1, 'Обложка', 'bare')}
@@ -109,8 +117,8 @@ export function guide(s, solution) {
   const links = `<div class="teacher-links"><a class="btn soft" href="#scripts" target="_blank" rel="noopener">${icon('book')}Тексты для чтения</a>
     ${btn('copy', icon('copy') + 'Ссылка для телефона', 'outline')}</div>`;
   const intro = `<p>Около ${Math.round(minutes / 5) * 5} минут · трое детей · один экран</p>
-    <p>Сяохун знакомится с детьми. Ветер перепутал три рисунка её пятницы. Дети собирают комикс по рассказу и отвечают своим.</p>
-    <p>Панда и красная панда нужны для узнавания. Отрабатываем шесть действий и порядок слов. Предметы на картинках служат подсказками.</p>
+    <p>Красная панда знакомится с детьми. Ветер перепутал три рисунка её пятницы. Дети собирают комикс по рассказу и отвечают своим.</p>
+    <p>Соберите названия животных из знакомых частей. Значения частей помогают запомнить слово, отдельно их не проверяем. Отрабатываем шесть действий и порядок слов. Предметы на картинках служат подсказками.</p>
     <p>Присвойте детям номера 1, 2 и 3. Приготовьте тетради и карандаши. Нажмите на слово в китайской фразе, чтобы увидеть произношение и перевод.</p>
     <p>Откройте тексты на своём телефоне до начала занятия. Если экран один, попросите детей отвернуться, пока читаете.</p>${links}
     <details><summary>Время по этапам</summary>${stages.map(([name, time], i) => `<p class="timing">${name}<b>${i === 10 ? '+' : ''}${time} мин</b></p>`).join('')}</details>
@@ -119,6 +127,7 @@ export function guide(s, solution) {
   const [name, time, note] = stages[s.stage];
   return `<p class="caption">${name} · около ${time} мин на этап</p>
     <p>${note}</p>${s.note ? `<p>${s.note}</p>` : ''}
+    ${s.type === 'word' ? `<p>${s.gesture}</p>` : ''}
     ${s.script != null ? `<p>Текст № ${s.script + 1}. Попросите детей отвернуться перед показом ответа.</p>${links}` : ''}
     ${solution ? `<details><summary>${s.script != null ? 'Текст и ответ' : 'Ответ или пример'}</summary>${solution}</details>` : ''}
     <details><summary>Как провести урок</summary>${intro}</details>`;

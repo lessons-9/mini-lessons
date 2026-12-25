@@ -1,6 +1,6 @@
-import { steps, stages, words } from './content.js?v=4';
-import { activity, initial, interact, solution } from './activities.js?v=4';
-import { icon, btn, first, group, menu, panelTop, reader, guide, cover, header } from './ui.js?v=4';
+import { steps, stages, words } from './content.js?v=5';
+import { activity, initial, interact, solution } from './activities.js?v=5';
+import { icon, btn, first, group, menu, panelTop, reader, guide, cover, header, parts } from './ui.js?v=5';
 
 const screen = document.querySelector('#screen');
 const panel = document.querySelector('#panel');
@@ -47,6 +47,8 @@ function page() {
 function render() {
   if (gloss.open) gloss.close();
   if (panel.open) panel.close();
+  // Keep the original link to the introduction usable.
+  if (location.hash === '#xiaohong') history.replaceState(null, '', '#hello');
   const hash = location.hash;
   const n = steps.findIndex(step => '#' + step.id === hash);
   index = hash === '#scripts' ? -2 : steps[n] ? n : -1;
@@ -110,7 +112,7 @@ document.addEventListener('click', event => {
     case 'word': {
       const [sound, meaning] = words[value];
       return display(gloss, `<span lang="zh-Hans">${value}</span>`,
-        `<div class="sound">${sound}</div><p>${meaning}</p>`);
+        `<div class="sound">${sound}</div><p>${meaning}</p>` + parts(value));
     }
     default: {
       if (!s) return;
