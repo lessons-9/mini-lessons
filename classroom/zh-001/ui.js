@@ -19,7 +19,8 @@ export const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d=
 export const btn = (action, label, cls = 'soft', value = '') =>
   `<button type="button" class="btn ${cls}" data-action="${action}" data-value="${value}">${label}</button>`;
 
-export const title = 'ZH-001 · Что я делаю после школы?';
+const code = 'ZH-L01';
+export const title = `${code} · Что я делаю после школы?`;
 export const first = stage => steps.findIndex(s => s.stage === stage);
 export const group = stage => steps.filter(s => s.stage === stage);
 export const jump = (i, label, cls = 'soft') => btn('jump', label, cls, i);
@@ -51,7 +52,7 @@ export function model(pattern) {
 
 export function header(isCover) {
   const home = isCover ? `<a class="brand" href="../">${icon('back')}Очные уроки</a>` :
-    `<a class="brand" href="#home" aria-label="${title}"><span class="code">ZH-001</span><span class="name">Что я делаю после школы?</span></a>`;
+    `<a class="brand" href="#home" aria-label="${title}"><span class="code">${code}</span><span class="name">Что я делаю после школы?</span></a>`;
   return `${home}<div class="controls">
     ${btn('stages', icon('list') + 'Этапы', 'bare')}
     ${btn('teacher', icon('book') + 'Учителю', 'soft')}
@@ -61,7 +62,7 @@ export function header(isCover) {
 export function cover() {
   return `<section class="cover">
     <div class="cover-copy">
-      <div class="byline"><span class="code">ZH-001</span>Китайский язык</div>
+      <div class="byline"><span class="code">${code}</span>Китайский язык</div>
       <h1>Что я делаю<br><em>после школы?</em></h1>
       <p>Поможем лисёнку рассказать о&nbsp;своём дне по-китайски.</p>
       ${btn('start', 'Начать урок' + icon('next'), 'primary start')}

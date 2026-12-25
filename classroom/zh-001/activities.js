@@ -1,5 +1,5 @@
 import { art, words, dialogues, schedules, vocabulary } from './content.js';
-import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin } from './ui.js';
+import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin } from './ui.js?v=2';
 
 const h = (text, detail = '') => `<h1>${text}</h1>${detail ? `<p>${detail}</p>` : ''}`;
 const seat = (round, offset = 0) => (round + offset) % 3 + 1;

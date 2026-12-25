@@ -99,7 +99,7 @@ function disclosure(title, content) {
 }
 
 function scriptsPanel() {
-  openPanel("EN-001 · Тексты для чтения", "scripts");
+  openPanel("EN-L01 · Тексты для чтения", "scripts");
   popup.append(el("p", "muted", "Откройте на своём телефоне. Прочитайте каждый текст дважды. В игре шепните его только третьему участнику по списку ролей."));
   for (const { card, section } of scripts) {
     popup.append(disclosure("Часть " + section.part + " · " + card.label, card.script));
@@ -126,7 +126,7 @@ function tipsPanel() {
 
 function showPlan() {
   openPanel("Этапы", "plan");
-  popup.append(el("p", "time", "EN-001 · Характер и степени сравнения"));
+  popup.append(el("p", "time", "EN-L01 · Характер и степени сравнения"));
   for (const [label, group] of [
     ["Часть 1 · -er и -est", sections.filter(s => s.part === 1)],
     ["Часть 2 · more и the most", sections.filter(s => s.part === 2)],

@@ -1,6 +1,6 @@
 import { steps, stages, words } from './content.js';
-import { activity, initial, interact, solution } from './activities.js';
-import { icon, btn, first, group, menu, panelTop, reader, guide, cover, header } from './ui.js';
+import { activity, initial, interact, solution } from './activities.js?v=2';
+import { icon, btn, first, group, menu, panelTop, reader, guide, cover, header } from './ui.js?v=2';
 
 const screen = document.querySelector('#screen');
 const panel = document.querySelector('#panel');
