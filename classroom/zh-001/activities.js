@@ -1,5 +1,5 @@
-import { art, words, dialogues, schedules, vocabulary } from './content.js';
-import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin } from './ui.js?v=2';
+import { art, words, dialogues, schedules, vocabulary, story } from './content.js?v=4';
+import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin } from './ui.js?v=4';
 
 const h = (text, detail = '') => `<h1>${text}</h1>${detail ? `<p>${detail}</p>` : ''}`;
 const seat = (round, offset = 0) => (round + offset) % 3 + 1;
@@ -9,7 +9,6 @@ function roles(round, ...jobs) {
 const sample = (str, ru) => `<div class="sample">${line(str)}${ru ? `<p>${ru}</p>` : ''}</div>`;
 const show = (state, content, label = 'Показать ответ') =>
   state.shown ? content + btn('reveal', 'Скрыть', 'bare') : btn('reveal', icon('eye') + label);
-const story = ['我 星期五 放学 后 在 家 做 作业。', '我 在 家 画画。', '我 晚上 在 家 看 电视。'];
 const talk = ['你 星期五 放学 后 做 什么？', '我 星期五 放学 后 在 家 画画。', '你 呢？', '我 在 家 做 作业。'];
 function conversation() {
   return `<div class="chat">${talk.map((msg, i) => line(msg, i === 1 || i === 2 ? 'reply' : '')).join('')}</div>`;
@@ -24,13 +23,14 @@ function route(round) {
 
 export function solution(s) {
   if (s.type === 'secret') return model(route(s.round).result);
-  if (s.pattern) return model(s.pattern) + `<p>${s.ru}</p>`;
+  if (s.pattern) return model(s.pattern) + `<p>${s.ru}</p>` + (s.retell ? model(s.retell.pattern) + `<p>${s.retell.ru}</p>` : '');
   if (s.type === 'talk') {
     const [day, , , endings] = dialogues[s.round];
     return endings.map(end => line(`我 ${day} 放学 后 ${end}。`)).join('');
   }
   if (s.type === 'example') return conversation();
-  if (['story', 'sketch', 'tell'].includes(s.type)) return story.map(text => line(text)).join('');
+  if (s.type === 'finish') return line('这 是 小红。') + line('小红 是 小熊猫。');
+  if (['album', 'story', 'sketch', 'tell'].includes(s.type)) return story.map(([, text, ru]) => sample(text, ru)).join('');
   if (s.type === 'word') return sample(s.key, s.meaning);
   if (s.answer) return (s.right != null ? `<b>Вариант ${s.right + 1}</b>` : '') + sample(s.answer, s.ru);
   return '';
@@ -101,24 +101,24 @@ function secret(s, state) {
     const card = phase === 0 ? line(day + ' 放学 后') : (phase === 1 ? places : actions).map(([a, b]) =>
       `<div class="mapping">${line((phase === 2 ? '在 ' : '') + a)}${icon('next')}${line((phase === 1 ? '在 ' : '') + b)}</div>`
     ).join('');
-    return h(`${who} · ${roleNames[phase]}`, phase ? 'Перепиши обе строки. Какая нужна, узнаешь от друга.' : 'Запиши, когда закончились уроки.') +
+    return h(`${who} · ${roleNames[phase]}`, phase ? 'Перепиши обе строки. Какая нужна, узнаешь от друга.' : 'Запиши день и слова «после школы».') +
       `<div class="secret-card">${card}</div>` + btn('advance', icon('lock') + 'Скрыть карточку', 'primary');
   }
   if (phase === 3) {
-    return h('Соберите день лисёнка') + badges +
+    return h('Соберите расписание Сяохун') + badges +
       `<div class="relay">
         <p><b>${seat(s.round)}</b> Назови день и добавь «после школы».</p>
         <p><b>${seat(s.round, 1)}</b> Повтори время и найди по нему место.</p>
         <p><b>${seat(s.round, 2)}</b> Повтори место и назови действие.</p>
       </div>
-      <p>Все запишите по одной детали со слуха. Игрок ${seat(s.round)}, скажи всю фразу от лица лисёнка.</p>` +
+      <p>Все запишите по одной детали со слуха. Игрок ${seat(s.round)}, скажи всю фразу от лица Сяохун.</p>` +
       btn('advance', 'Сверить по частям', 'primary');
   }
   if (votes.length === 3) return h('Расписание собрано!', 'Прочитайте вместе. Сверьте записи в тетрадях.') + model(result);
   const i = votes.length;
   const choices = [places.map(row => row[0]), actions.map(row => '在 ' + row[0]), actions.map(row => row[1])][i];
   const right = [day, '在 ' + place, action][i];
-  return h(['Какой день вы услышали?', 'Где был лисёнок?', 'Что он делал?'][i], `Игрок ${seat(s.round, i + 1)}, выбери по ответу друга.`) +
+  return h(['Какой день вы услышали?', 'Где была Сяохун?', 'Что она делала?'][i], `Игрок ${seat(s.round, i + 1)}, выбери по ответу друга.`) +
     `<div class="vote">${choices.map(str => `<div>${line(str)}${btn('vote', 'Выбрать', 'soft', str === right ? 'yes' : 'no')}</div>`).join('')}</div>` +
     (mistake ? '<p class="retry">Попроси друга ещё раз прочитать его подсказку.</p>' : '');
 }
@@ -126,15 +126,37 @@ function secret(s, state) {
 function dialogue(s, state) {
   const [day, when, pics, endings] = dialogues[s.round];
   const picks = pics.map((key, i) => `<button type="button" class="option ${state.picked === i ? 'selected' : ''}" data-action="pick" data-value="${i}"><b>${i + 1}</b>${picture(key)}</button>`).join('');
-  return h(`Что ты делаешь ${when}?`) + roles(s.round, 'спроси', 'ответь', 'выбери на слух') +
+  return h(`Что ты делаешь ${when} после школы?`) + roles(s.round, 'спроси', 'ответь', 'выбери на слух') +
     (state.picked == null ? line(`你 ${day} 放学 后 做 什么？`) +
     '<p>Загадай один кадр и ответь целой фразой. Послушав, друг нажмёт на картинку.</p>' : '') +
     `<div class="options images">${picks}</div>` +
     (state.picked != null ? sample(`我 ${day} 放学 后 ${endings[state.picked]}。`, 'Совпало? Если нет, уточните место и действие.') : '');
 }
 
+function album(s, { phase, mistake }) {
+  if (phase === story.length) {
+    return split('reunion', h('Кадры на месте!', 'Назовите день недели и по одному действию Сяохун.') +
+      '<p class="hint">Дальше прочитайте её рассказ по очереди.</p>');
+  }
+  const cards = [2, 0, 1].map(i => {
+    const done = i < phase;
+    return `<button type="button" class="option ${done ? 'right' : ''}" data-action="frame" data-value="${i}" ${done ? 'disabled' : ''}>
+      ${picture(story[i][0])}${done ? '<b>' + (i + 1) + '</b>' : ''}
+    </button>`;
+  }).join('');
+  return `<div class="listen">${icon('sound')}Текст ${s.script + 1} · читает учитель</div>` +
+    h('Соберите пятницу Сяохун', `Игрок ${phase + 1}, выбери ${['первый', 'второй', 'последний'][phase]} кадр и повтори фразу.`) +
+    `<div class="options images">${cards}</div>` +
+    (mistake ? '<p class="retry">Послушай фразу ещё раз. Что делает Сяохун?</p>' : '');
+}
+
 export function activity(s, state) {
   switch (s.type) {
+    case 'meet':
+      return split(s.pic, line(s.key, 'big') + (state.shown ? '' :
+        `<div class="sound">${pinyin(s.key)}</div><h1>${words[s.key][1]}</h1><p>${s.prompt}</p>`) +
+        show(state, sample(s.answer, s.ru), 'Сказать целиком'));
+    case 'album': return album(s, state);
     case 'word':
       return split(s.pic, `<div class="caption">Слово ${s.round + 1} из ${vocabulary.length}</div>` +
         line(s.key, 'big') + `<div class="sound">${pinyin(s.key)}</div><h1>${s.meaning}</h1>
@@ -148,8 +170,14 @@ export function activity(s, state) {
     case 'bridge':
       return split(s.pic, h(s.title) + `<div class="equation">${line('放学')}+${line('后')}</div>
         <p>Уроки закончились. Добавь «после».</p>` + show(state, sample(s.answer, s.ru)));
-    case 'model':
-      return h(s.title, s.pattern.includes('||') ? `<span class="place-rule">${zh('在')} + место</span> ставим перед действием.` : s.prompt) + picture(s.pic, 'spot') + model(s.pattern) + `<p class="translation">${s.ru}</p>`;
+    case 'model': {
+      const current = s.retell && state.shown ? s.retell : s;
+      const prompt = current !== s ? 'Изменилось только первое слово.' : s.pattern.includes('||')
+        ? `<span class="place-rule">${zh('在')} + место</span> ставим перед действием.` : s.prompt;
+      return h(s.title, prompt) + picture(s.pic, 'spot') + model(current.pattern) +
+        `<p class="translation">${current.ru}</p>` +
+        (s.retell ? btn('reveal', state.shown ? 'От лица Сяохун' : 'Расскажи о Сяохун') : '');
+    }
     case 'build': return build(s, state);
     case 'memory': return memory(s, state);
     case 'secret': return secret(s, state);
@@ -158,20 +186,21 @@ export function activity(s, state) {
         conversation() + show(state, '<p>Второй собеседник рисует. Первый делает задание.</p>');
     case 'talk': return dialogue(s, state);
     case 'story':
-      return h('Три кадра, один рассказ', 'Прочитайте за лисёнка по одной фразе. В последней найдите слово «вечером».') +
-        `<div class="strip">${['homework', 'draw', 'tv'].map((pic, i) => `<div>${picture(pic)}${line(story[i])}</div>`).join('')}</div>`;
+      return h('Пятница Сяохун', 'Прочитайте за Сяохун по одной фразе. В последней найдите слово «вечером».') +
+        `<div class="strip">${story.map(([pic, text]) => `<div>${picture(pic)}${line(text)}</div>`).join('')}</div>`;
     case 'sketch':
-      return h('Нарисуй свой день', 'Придумай три кадра в тетради. Выбери будний день.') +
+      return h('Комикс для Сяохун', 'А что делаешь после школы ты? Выбери будний день и нарисуй три кадра.') +
         `<div class="sketch">${['После школы', 'Потом', 'Вечером'].map((label, i) => `<div><b>${i + 1}</b>${icon('pen')}${label}</div>`).join('')}</div>` +
         '<p>Подпиши каждый кадр по-китайски. В первой фразе укажи день, время и место. Пока никому не показывай!</p>';
     case 'tell':
-      return h(`История игрока ${seat(s.round)}`, 'Закрой подписи и расскажи о своём дне тремя фразами.') +
+      return h(`История игрока ${seat(s.round)}`, 'Закрой подписи и расскажи Сяохун о своём дне тремя фразами.') +
         roles(s.round, 'расскажи', 'запиши день и место', 'зарисуй три действия') +
         `<div class="focus-box">${state.shown ? solution(s) :
           '<h2>Слушатели, что вы узнали?</h2><p>Назовите день, место и действия по порядку. Сравните с рисунками рассказчика.</p>'}</div>` +
         btn('reveal', state.shown ? 'Скрыть пример' : 'Нужен пример');
     case 'finish':
-      return split('friends', h('Урок пройден!', 'Теперь каждый может рассказать лисёнку о своём дне.') +
+      return split('reunion', h('Теперь мы знакомы!', 'Вспомни имя героини и скажи, что она за зверёк.') +
+        line('这 是 谁？') + show(state, solution(s)) +
         `<div class="column">${jump(first(10), 'Запасные раунды' + icon('next'), 'primary')}${jump(0, 'Повторить урок', 'soft')}</div>`);
   }
 }
@@ -182,6 +211,10 @@ export function initial() {
 
 export function interact(s, state, action, value) {
   switch (action) {
+    case 'frame':
+      state.mistake = Number(value) !== state.phase;
+      if (!state.mistake) state.phase++;
+      break;
     case 'pick': state.picked = Number(value); break;
     case 'reveal': state.shown = !state.shown; break;
     case 'add': {

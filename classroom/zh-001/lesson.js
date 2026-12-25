@@ -1,6 +1,6 @@
-import { steps, stages, words } from './content.js';
-import { activity, initial, interact, solution } from './activities.js?v=2';
-import { icon, btn, first, group, menu, panelTop, reader, guide, cover, header } from './ui.js?v=2';
+import { steps, stages, words } from './content.js?v=4';
+import { activity, initial, interact, solution } from './activities.js?v=4';
+import { icon, btn, first, group, menu, panelTop, reader, guide, cover, header } from './ui.js?v=4';
 
 const screen = document.querySelector('#screen');
 const panel = document.querySelector('#panel');
@@ -12,7 +12,8 @@ let index = -1;
 let state = initial();
 
 function forwardButton(s) {
-  const unfinished = (s.type === 'secret' && state.votes.length < 3) || (s.type === 'memory' && state.phase < 2);
+  const unfinished = (s.type === 'album' && state.phase < 3) ||
+    (s.type === 'secret' && state.votes.length < 3) || (s.type === 'memory' && state.phase < 2);
   if (unfinished) return btn('next', 'Пропустить', 'bare skip');
   const last = index === steps.length - 1 || s.type === 'finish';
   return btn('next', last ? 'К началу' : 'Дальше' + icon('next'), 'primary');
@@ -47,7 +48,7 @@ function render() {
   if (gloss.open) gloss.close();
   if (panel.open) panel.close();
   const hash = location.hash;
-  const n = /^#step-\d+$/.test(hash) ? Number(hash.slice(6)) - 1 : -1;
+  const n = steps.findIndex(step => '#' + step.id === hash);
   index = hash === '#scripts' ? -2 : steps[n] ? n : -1;
   state = initial();
   nav.innerHTML = header(index === -1);
@@ -58,7 +59,7 @@ function render() {
 }
 
 function go(i) {
-  const hash = steps[i] ? '#step-' + (i + 1) : '#home';
+  const hash = steps[i] ? '#' + steps[i].id : '#home';
   if (location.hash === hash) render();
   else location.hash = hash;
 }

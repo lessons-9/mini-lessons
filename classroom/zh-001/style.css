@@ -62,12 +62,16 @@ main { padding-top: clamp(18px, 3.8vh, 40px) }
 .cover em { font-style: normal; color: #673bb4; white-space: nowrap }
 .cover p { text-wrap: balance; font-size: clamp(1.06rem, 1.7vw, 1.32rem); max-width: 19em; line-height: 1.4 }
 .cover .start { margin-top: clamp(22px, 3vh, 32px); padding: 17px 26px; border-radius: 17px; font-weight: 650; font-size: 1.23rem; gap: 20px }
-.cover-art { width: 100%; height: 100%; min-height: 0; align-self: stretch; clip-path: ellipse(99% 154% at 99% 50%) }
+.cover-art { width: 100%; align-self: center; border-radius: 22px 0 0 22px }
 .vocab { margin: clamp(24px, 4vh, 42px) 0 8px }
 .vocab h2 { margin: 0 0 15px 3px }
 .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(10px, 1.25vw, 18px) }
 .tile { background: white; padding: 7px 7px 9px; border-radius: 22px; border: 1px solid var(--border); box-shadow: var(--shadow); font-size: clamp(1.25rem, 2.3vw, 1.9rem); font-weight: 600 }
-.tile img { border-radius: 16px; width: 100%; margin-bottom: 6px }
+.tile img { aspect-ratio: 1; border-radius: 16px; width: 100%; margin-bottom: 6px }
+
+.activity-album .right { opacity: .67 }
+.activity-album .right b { background: var(--green); color: white }
+
 
 /* One shared screen per task. */
 .task { display: flex; flex-direction: column; min-height: min(750px, 100svh - 144px); padding: 25px clamp(24px, 3vw, 48px) 20px }
@@ -232,6 +236,7 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
   .work.activity-talk .images .option { width: 31svh }
   .work.activity-memory:has(.sample) .film { width: min(100%, 66svh) }
   .work.activity-example .chat .line { padding-block: 5px }
+  .work.activity-model:has([data-action="reveal"]) .spot { width: 14svh }
   .work.activity-example { gap: 9px }
   .work.activity-example:has(.bare) h1 + p { display: none }
   .work:has(.sample) .images .option { width: min(23svh, 260px) }
@@ -247,7 +252,7 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
   .code { font-size: .85rem; padding: 5px 8px; border-radius: 7px }
   .cover, .paper { border-radius: 23px }
   .cover { display: flex; flex-direction: column-reverse }
-  .cover-art { height: auto; aspect-ratio: 1.5; object-position: center 45%; clip-path: none }
+  .cover-art { height: auto; aspect-ratio: 1.5; border-radius: 0 }
   .cover-copy { padding: 21px 20px 25px; width: 100%; align-items: center; text-align: center }
   .cover h1 { font-size: clamp(2.12rem, 9.5vw, 3.2rem) }
   .cover p { padding: 0; max-width: 19em; text-wrap: balance }
@@ -265,10 +270,13 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
   .work { padding-block: 19px }
   .split { display: flex; flex-direction: column; gap: 17px }
   .scene { width: min(70%, 30svh, 265px); border-radius: 17px }
+  .activity-meet .scene { width: min(52%, 24svh) }
   .work.activity-say:has(.sample) .scene { width: min(36%, 16svh) }
   .work.activity-say:has(.sample) .column { gap: 10px }
   .work.activity-memory:has(.sample) .film.count-4 { width: min(34svh, 100%) }
   .spot { width: min(40%, 19svh) }
+  .activity-model:has([data-action="reveal"]) .spot { width: min(34%, 14svh) }
+  .activity-finish .scene { width: min(50%, 21svh) }
   .line { font-size: clamp(1.65rem, 6vw, 2.15rem) }
   .big { font-size: 3rem }
   .han { min-height: max(42px, 1.35em); min-width: max(35px, 1.2em) }
@@ -340,6 +348,29 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
   .vote .btn { font-size: .93rem }
   .roles span { font-size: .9rem }
   .strip .line { font-size: 1.22rem }
+}
+/* Small phones keep the scene, prompt and main controls together. */
+@media (max-width: 760px) and (max-height: 700px) {
+  body:not([data-step="0"]) { padding-bottom: 5px }
+  nav:has(.name) { row-gap: 0; padding-block: 4px 0 }
+  main:not(:has(.cover)) { padding-top: 6px }
+  .task { padding-block: 10px 8px; min-height: calc(100svh - 94px) }
+  .work, .column, .split { gap: 8px }
+  .work { padding-block: 12px }
+  .work h1 { font-size: clamp(1.3rem, 6.6vw, 1.65rem) }
+  .work p { font-size: 1rem; line-height: 1.28 }
+  .work h1 + p { margin-top: 0 }
+  .scene, .activity-meet .scene { width: min(52%, 23svh) }
+  .big { font-size: 2.45rem }
+  .sound { font-size: 1.3rem }
+  .footer { padding-top: 7px }
+  .activity-meet .scene { width: 19svh }
+  .activity-finish .scene { width: 16svh }
+  .activity-model .spot { width: 14svh }
+  .activity-model:has([data-action="reveal"]) .translation { font-size: .96rem }
+  .activity-album .images { display: flex; width: 100%; gap: 5px }
+  .activity-album .images .option:last-child { width: 100% }
+  .stage-title { gap: 5px }
 }
 @media (prefers-reduced-motion: reduce) {
   button, a { transition: none }
