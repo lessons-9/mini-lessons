@@ -1,6 +1,6 @@
-import { steps, words } from './content.js?v=6';
-import { guide } from './ui.js?v=6';
-import { solution } from './activities.js?v=6';
+import { steps, words } from './content.js?v=7';
+import { guide } from './ui.js?v=7';
+import { solution } from './activities.js?v=7';
 
 const board = document.querySelector('#board');
 const notes = document.querySelector('#notes');

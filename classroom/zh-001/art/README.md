@@ -12,7 +12,15 @@
 
 ## Как подготовлены иллюстрации
 
-Встроенный ImageGen. 19 сюжетов, у сцены рисования есть ещё квадратный вариант для карточек. На сайте используются WebP. Широкая обложка 1296 × 864, рисунок дома 1080 × 720, квадраты 720 × 720. Ниже записаны запросы для воспроизведения серии.
+Встроенный ImageGen. 20 сюжетов, у сцены рисования есть ещё квадратный вариант для карточек. На сайте используются WebP. Широкая обложка 1296 × 864, рисунок дома 1080 × 720, квадраты 720 × 720. Ниже записаны запросы для воспроизведения серии.
+
+### bear-homework.webp
+
+В [переписке](https://lessons-9.github.io/mini-lessons/classroom/zh-001/#step-43) медвежонок делает уроки, а панда рисует. Образцы для сцены с медвежонком — [тетрадь с примерами](homework.webp) и [портрет медвежонка](bear-card.webp).
+
+```text
+Create a single square 1:1 full bleed children's book cut-paper illustration for a tiny illustration next to a lesson chat bubble. Edit image 1, the home homework scene. Image 2 is the exact reference for the new character, the brown bear with a leaf green t-shirt. Replace the red panda with this same brown bear student doing mathematics homework at his own desk. Make the bear immediately identifiable from a three-quarter side view looking down and right: warm russet brown, two small circular bear ears, short broad ochre muzzle and black nose, a narrow cream almond cut-paper eye with dark pupil calmly looking DOWN at his page, tiny knowing smile. His green short sleeve and brown paw are prominent. Compose from a little above and behind his LEFT shoulder so his face is clear in profile at the left of the page and we can read his sums the right way up, like the child can. He holds a single chunky yellow pencil with a brown paw, its lead at the final digit. An open cream squared maths notebook takes up the lower right half of the frame. Exactly two large handwritten equations on the right page: "1 + 1 = 2" and beneath it "2 + 3 = 5". No other writing. Preserve the clarity of the notebook and pencil. Keep a little red desk lamp in the upper corner on the golden tabletop, with dark teal wall behind. Use natural rough paper grain, simple hand-cut contour shapes, tiny paper-edge shadows, no fur outlines or strokes, no highlights or 3D modelling. One bear only. No red panda, no mouse, no extra people or paws, no phones, no chat bubbles, no border. This must feel like the next page of the handmade paper picture book in these reference images.
+```
 
 ### draw.webp
 

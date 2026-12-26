@@ -1,4 +1,4 @@
-import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=6';
+import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=7';
 
 const lines = {
   back: 'M20 12H4m7-7-7 7 7 7',

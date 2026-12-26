@@ -1,5 +1,5 @@
-import { art, words, dialogues, schedules, vocabulary, story, clues } from './content.js?v=6';
-import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin, parts } from './ui.js?v=6';
+import { art, words, dialogues, schedules, vocabulary, story, clues } from './content.js?v=7';
+import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin, parts } from './ui.js?v=7';
 
 const h = (text, detail = '') => `<h1>${text}</h1>${detail ? `<p>${detail}</p>` : ''}`;
 const seat = (round, offset = 0) => (round + offset) % 3 + 1;
@@ -9,9 +9,25 @@ function roles(round, ...jobs) {
 const sample = (str, ru) => `<div class="sample">${line(str)}${ru ? `<p>${ru}</p>` : ''}</div>`;
 const show = (state, content, label = 'Показать ответ') =>
   state.shown ? content + btn('reveal', 'Скрыть', 'bare') : btn('reveal', icon('eye') + label);
-const talk = ['你 星期五 放学 后 做 什么？', '我 星期五 放学 后 在 家 画画。', '你 呢？', '我 在 家 做 作业。'];
-function conversation() {
-  return `<div class="chat">${talk.map((msg, i) => line(msg, i === 1 || i === 2 ? 'reply' : '')).join('')}</div>`;
+function conversation(shown) {
+  const action = (start, verb) => {
+    if (!shown) return line(start + ' ' + verb + '。');
+    return `<div class="line" lang="zh-Hans">${zh(start)}<span class="ending"><mark>${zh(verb)}</mark><span>。</span></span></div>`;
+  };
+  return `<div class="chat">
+    <div class="turn-bear">
+      ${picture('bear-card', 'avatar')}
+      <div class="messages">${line('你 星期五 放学 后 做 什么？')}</div>
+    </div>
+    <div class="turn-panda">
+      ${shown ? picture('draw', 'action-pic') : picture('portrait', 'avatar')}
+      <div class="messages">${action('我 星期五 放学 后 在 家', '画画')}${line('你 呢？')}</div>
+    </div>
+    <div class="turn-bear">
+      ${shown ? picture('bear-homework', 'action-pic') : picture('bear-card', 'avatar')}
+      <div class="messages">${action('我 在 家', '做 作业')}</div>
+    </div>
+  </div>`;
 }
 
 function route(round) {
@@ -28,7 +44,7 @@ export function solution(s) {
     const [day, , , endings] = dialogues[s.round];
     return endings.map(end => line(`我 ${day} 放学 后 ${end}。`)).join('');
   }
-  if (s.type === 'example') return conversation();
+  if (s.type === 'example') return conversation(true);
   if (s.type === 'finish') return line('这 是 小熊猫。') + line('小熊猫 在 家 画画。');
   if (['album', 'story', 'sketch', 'tell'].includes(s.type)) return story.map(([, text, ru]) => sample(text, ru)).join('');
   if (s.type === 'word') return sample(s.key, s.meaning);
@@ -211,8 +227,8 @@ export function activity(s, state, pupils = false) {
     case 'memory': return memory(s, state);
     case 'secret': return secret(s, state);
     case 'example':
-      return h('Сыграйте разговор вдвоём', 'Третий слушает. Кто рисует, а кто делает уроки?') +
-        conversation() + show(state, '<p>Второй собеседник рисует. Первый делает задание.</p>');
+      return h('Кто рисует, а кто делает уроки?', 'Двое читают, третий отвечает.') +
+        conversation(state.shown) + btn('reveal', state.shown ? 'Скрыть ответ' : icon('eye') + 'Показать ответ');
     case 'talk': return dialogue(s, state);
     case 'story':
       return h('Пятница красной панды', 'Прочитайте за панду по одной фразе. В последней найдите слово «вечером».') +
