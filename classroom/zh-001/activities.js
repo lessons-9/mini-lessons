@@ -1,19 +1,33 @@
-import { art, words, dialogues, schedules, vocabulary, story, clues } from './content.js?v=7';
-import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin, parts } from './ui.js?v=7';
+import { art, words, dialogues, schedules, vocabulary, story, clues } from './content.js?v=8';
+import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin, parts } from './ui.js?v=8';
 
 const h = (text, detail = '') => `<h1>${text}</h1>${detail ? `<p>${detail}</p>` : ''}`;
 const seat = (round, offset = 0) => (round + offset) % 3 + 1;
 function roles(round, ...jobs) {
   return `<div class="roles">${jobs.map((job, i) => `<span><b>${seat(round, i)}</b>${job}</span>`).join('')}</div>`;
 }
-const sample = (str, ru) => `<div class="sample">${line(str)}${ru ? `<p>${ru}</p>` : ''}</div>`;
-const show = (state, content, label = 'Показать ответ') =>
-  state.shown ? content + btn('reveal', 'Скрыть', 'bare') : btn('reveal', icon('eye') + label);
+const sample = (str, ru, focus) => `<div class="sample">${line(str, '', focus)}${ru ? `<p>${ru}</p>` : ''}</div>`;
+const answer = s => sample(s.answer, s.ru, s.focus || s.key);
+const show = (state, content, label = 'Показать ответ', close = 'Скрыть ответ') =>
+  state.shown ? content + btn('reveal', close, 'bare') : btn('reveal', icon('eye') + label);
+
+function illustrated(rows) {
+  return `<div class="examples">${rows.map(([pic, text, ru, focus]) =>
+    `<div class="illustrated">${picture(pic)}${sample(text, ru, focus)}</div>`
+  ).join('')}</div>`;
+}
+
+function comparison(s) {
+  const { days, after } = s.change;
+  const visual = i => days ? `<span class="calendar">${days[i]}</span>` : picture(i ? after : s.pic);
+  return `<div class="examples">
+    <div class="illustrated">${visual(0)}${line(s.cue)}</div>
+    <div class="illustrated">${visual(1)}${answer(s)}</div>
+  </div>`;
+}
+
 function conversation(shown) {
-  const action = (start, verb) => {
-    if (!shown) return line(start + ' ' + verb + '。');
-    return `<div class="line" lang="zh-Hans">${zh(start)}<span class="ending"><mark>${zh(verb)}</mark><span>。</span></span></div>`;
-  };
+  const action = (start, verb) => line(start + ' ' + verb + '。', '', shown ? verb : '');
   return `<div class="chat">
     <div class="turn-bear">
       ${picture('bear-card', 'avatar')}
@@ -39,16 +53,17 @@ function route(round) {
 
 export function solution(s) {
   if (s.type === 'secret') return model(route(s.round).result);
-  if (s.pattern) return model(s.pattern) + `<p>${s.ru}</p>` + (s.retell ? model(s.retell.pattern) + `<p>${s.retell.ru}</p>` : '');
+  if (s.pattern) return model(s.pattern, s.focus) + `<p>${s.ru}</p>` + (s.retell ? model(s.retell.pattern, '小熊猫') + `<p>${s.retell.ru}</p>` : '');
+  if (s.change) return comparison(s);
   if (s.type === 'talk') {
-    const [day, , , endings] = dialogues[s.round];
-    return endings.map(end => line(`我 ${day} 放学 后 ${end}。`)).join('');
+    const [day, , pics, endings, focus] = dialogues[s.round];
+    return illustrated(endings.map((end, i) => [pics[i], `我 ${day} 放学 后 ${end}。`, '', focus[i]]));
   }
   if (s.type === 'example') return conversation(true);
-  if (s.type === 'finish') return line('这 是 小熊猫。') + line('小熊猫 在 家 画画。');
-  if (['album', 'story', 'sketch', 'tell'].includes(s.type)) return story.map(([, text, ru]) => sample(text, ru)).join('');
-  if (s.type === 'word') return sample(s.key, s.meaning);
-  if (s.answer) return (s.right != null ? `<b>Вариант ${s.right + 1}</b>` : '') + sample(s.answer, s.ru);
+  if (s.type === 'finish') return line('这 是 小熊猫。', '', '小熊猫') + line('小熊猫 在 家 画画。', '', '在 家');
+  if (['album', 'story', 'sketch', 'tell'].includes(s.type)) return illustrated(story);
+  if (s.type === 'word') return sample(s.key, s.meaning, s.key);
+  if (s.answer) return (s.right != null ? `<b>Вариант ${s.right + 1}</b>` : '') + answer(s);
   return '';
 }
 
@@ -57,10 +72,10 @@ function choice(s, state) {
   const correct = s.right === picked;
   const listening = s.script != null;
   let task = h(s.title);
-  if (listening) {
+  if (!correct && listening) {
     task = `<div class="listen">${icon('sound')}Текст ${s.script + 1} · читает учитель</div>` + task +
       '<p>Послушай и запиши номер ответа.</p>';
-  } else {
+  } else if (!correct) {
     task += line(s.cue);
     if (s.stage === 0 && s.choices.includes('water')) task += '<p class="hint">Нажми на слово, чтобы узнать его значение.</p>';
   }
@@ -73,7 +88,7 @@ function choice(s, state) {
   task += `<div class="options ${art[s.choices[0]] ? 'images' : 'text'}">${options}</div>`;
   if (picked == null) return task;
   return task + (correct
-    ? `<div class="success">${icon('tick')}Верно!${listening ? ' Повтори всю фразу.' : ''}</div>${sample(s.answer, s.ru)}`
+    ? `<div class="success">${icon('tick')}Верно!${listening ? ' Повтори всю фразу.' : ''}</div>${answer(s)}`
     : `<p class="retry">Попробуй ещё. ${s.tip}</p>`);
 }
 
@@ -100,7 +115,7 @@ function memory(s, state) {
   return h(['Запомните картинки', 'Что исчезло?', 'Проверяем догадку'][phase]) +
     roles(s.round, 'слово', 'фраза с местом', 'добавь время') +
     `<div class="film count-${s.pics.length}">${pics}</div>` +
-    (phase === 2 ? (state.shown ? '' : line(s.key)) + show(state, sample(s.answer, s.ru), 'Пример фразы')
+    (phase === 2 ? (state.shown ? '' : line(s.key)) + show(state, answer(s), 'Пример фразы', 'Скрыть пример')
       : btn('advance', phase === 0 ? 'Спрятать картинку' : 'Открыть картинку', 'primary'));
 }
 
@@ -140,13 +155,13 @@ function secret(s, state) {
 }
 
 function dialogue(s, state) {
-  const [day, when, pics, endings] = dialogues[s.round];
+  const [day, when, pics, endings, focus] = dialogues[s.round];
   const picks = pics.map((key, i) => `<button type="button" class="option ${state.picked === i ? 'selected' : ''}" data-action="pick" data-value="${i}"><b>${i + 1}</b>${picture(key)}</button>`).join('');
   return h(`Что ты делаешь ${when} после школы?`) + roles(s.round, 'спроси', 'ответь', 'выбери на слух') +
     (state.picked == null ? line(`你 ${day} 放学 后 做 什么？`) +
     '<p>Загадай один кадр и ответь целой фразой. Послушав, друг нажмёт на картинку.</p>' : '') +
     `<div class="options images">${picks}</div>` +
-    (state.picked != null ? sample(`我 ${day} 放学 后 ${endings[state.picked]}。`, 'Совпало? Если нет, уточните место и действие.') : '');
+    (state.picked != null ? sample(`我 ${day} 放学 后 ${endings[state.picked]}。`, 'Совпало? Если нет, уточните место и действие.', focus[state.picked]) : '');
 }
 
 function album(s, { phase, mistake }) {
@@ -179,7 +194,7 @@ function combine(s, { phase, mistake }) {
   const signs = [...s.key];
   if (phase === signs.length) {
     return split(s.pic, `<div class="success">${icon('tick')}Слово собрано!</div>` +
-      line(s.key, 'big') + `<div class="sound">${pinyin(s.key)}</div>` + sample(s.answer, s.ru));
+      line(s.key, 'big') + `<div class="sound">${pinyin(s.key)}</div>` + answer(s));
   }
   const slots = signs.map((key, i) => i < phase ? zh(key) : '<span>?</span>').join('');
   const choices = s.order.map(i => `<button type="button" data-action="sign" data-value="${i}"
@@ -197,7 +212,7 @@ export function activity(s, state, pupils = false) {
       return split(s.pic, line(s.key, 'big') + (state.shown ? '' :
         `<div class="sound">${pinyin(s.key)}</div><h1>${words[s.key][1]}</h1>` +
         parts(s.key, false) + `<p>${s.prompt}</p>`) +
-        show(state, sample(s.answer, s.ru), 'Сказать целиком'));
+        show(state, answer(s), 'Сказать целиком'));
     case 'album': return album(s, state);
     case 'word':
       if (pupils && s.demo && !state.shown) {
@@ -207,19 +222,26 @@ export function activity(s, state, pupils = false) {
         line(s.key, 'big') + `<div class="sound">${pinyin(s.key)}</div><h1>${s.meaning}</h1>` +
         parts(s.key, false) + `<p>${clues[s.key]?.[2] || s.gesture}</p>`);
     case 'say': {
-      const phrase = h(s.title, s.prompt) +
-        (s.cue ? line(s.cue) : '') + show(state, sample(s.answer, s.ru));
-      return s.pic ? split(s.pic, phrase) : phrase;
+      if (state.shown && s.change) return h(s.title) + show(state, comparison(s));
+      if (s.pattern && state.shown) {
+        return `<div class="model-heading">${picture(s.pic, 'spot')}<div>${h('Сверь запись', s.ru)}</div></div>` +
+          show(state, model(s.pattern, s.focus));
+      }
+      const phrase = h(s.title, state.shown ? '' : s.prompt) +
+        (s.cue && !state.shown ? line(s.cue) : '') + show(state, state.shown ? answer(s) : '');
+      return split(s.pic, phrase);
     }
     case 'choice': return choice(s, state);
     case 'bridge':
-      return split(s.pic, h(s.title) + `<div class="equation">${line('放学')}+${line('后')}</div>
-        <p>Уроки закончились. Добавь «после».</p>` + show(state, sample(s.answer, s.ru)));
+      return split(s.pic, h(s.title) + (state.shown ? '' : `<div class="equation">${line('放学')}+${line('后')}</div>
+        <p>Уроки закончились. Добавь «после».</p>`) + show(state, answer(s)));
     case 'model': {
       const current = s.retell && state.shown ? s.retell : s;
       const prompt = current !== s ? 'Изменилось только первое слово.' : s.pattern.includes('||')
         ? `<span class="place-rule">${zh('在')} + место</span> ставим перед действием.` : s.prompt;
-      return h(s.title, prompt) + picture(s.pic, 'spot') + model(current.pattern) +
+      const heading = current === s ? h(s.title, prompt) + picture(s.pic, 'spot') :
+        `<div class="model-heading">${picture(s.pic, 'spot')}<div>${h('Кто рисует?', prompt)}</div></div>`;
+      return heading + model(current.pattern, current !== s ? '小熊猫' : '') +
         `<p class="translation">${current.ru}</p>` +
         (s.retell ? btn('reveal', state.shown ? 'Говорит панда' : 'Расскажи о панде') : '');
     }
@@ -238,14 +260,14 @@ export function activity(s, state, pupils = false) {
         `<div class="sketch">${['После школы', 'Потом', 'Вечером'].map((label, i) => `<div><b>${i + 1}</b>${icon('pen')}${label}</div>`).join('')}</div>` +
         '<p>Подпиши каждый кадр по-китайски. В первой фразе укажи день, время и место. Пока никому не показывай!</p>';
     case 'tell':
+      if (state.shown) return h('Пятница панды') + illustrated(story) + btn('reveal', 'Скрыть пример', 'bare');
       return h(`История игрока ${seat(s.round)}`, 'Закрой подписи и расскажи панде о своём дне тремя фразами.') +
         roles(s.round, 'расскажи', 'запиши день и место', 'зарисуй три действия') +
-        `<div class="focus-box">${state.shown ? solution(s) :
-          '<h2>Слушатели, что вы узнали?</h2><p>Назовите день, место и действия по порядку. Сравните с рисунками рассказчика.</p>'}</div>` +
-        btn('reveal', state.shown ? 'Скрыть пример' : 'Нужен пример');
+        '<div class="focus-box"><h2>Слушатели, что вы узнали?</h2><p>Назовите день, место и действия по порядку. Сравните с рисунками рассказчика.</p></div>' +
+        btn('reveal', 'Нужен пример');
     case 'finish':
-      return split('reunion', h('Теперь мы знакомы!', 'Кто это? Расскажи, где она рисует.') +
-        line('这 是 谁？') + show(state, solution(s)) +
+      return split(state.shown ? 'draw' : 'reunion', h('Теперь мы знакомы!', state.shown ? '' : 'Кто это? Расскажи, где она рисует.') +
+        (state.shown ? '' : line('这 是 谁？')) + show(state, solution(s)) +
         `<div class="column">${jump(first(10), 'Запасные раунды' + icon('next'), 'primary')}${jump(0, 'Повторить урок', 'soft')}</div>`);
   }
 }

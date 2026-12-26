@@ -165,7 +165,43 @@ main { padding-top: clamp(18px, 3.8vh, 40px) }
 .chat .action-pic { width: clamp(70px, 24cqi, min(16svh, 145px)); border-radius: 18% }
 .chat .line { border-radius: 4px 20px 20px; padding: 8px 14px; background: #dff4ee; color: var(--green); font-size: clamp(1.55rem, 2.45vw, 2.2rem) }
 .turn-panda .line { background: #ede5fa; color: var(--deep); border-radius: 20px 4px 20px 20px }
-.chat mark { display: inline-flex; background: #ffda7c; color: #512e08; border-radius: .28em; font-weight: 700; box-shadow: inset 0 -3px #d69423 }
+.line mark { display: inline-flex; background: #ffda7c; color: #512e08; border-radius: .28em; font-weight: 700; box-shadow: inset 0 -3px #d69423 }
+.model mark { color: inherit; background: #ffffffab; box-shadow: inset 0 -3px currentColor }
+.model-heading { display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); text-align: left }
+.model-heading .spot { width: min(25%, 18svh, 145px) }
+.work .model-heading h1 + p { margin-top: 6px; max-width: 32ch }
+.examples { container-type: inline-size; width: min(100%, 840px); margin-inline: auto }
+.illustrated {
+  --side: clamp(86px, 20cqi, min(18svh, 165px));
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  gap: clamp(12px, 3cqi, 30px);
+  align-items: center;
+  text-align: left;
+}
+.illustrated + .illustrated { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px }
+.illustrated img { width: 100%; aspect-ratio: 1; border-radius: 16% }
+.illustrated .sample { align-items: start; text-align: left }
+.illustrated .line { justify-content: start; font-size: clamp(1.55rem, 4.5cqi, 2.25rem) }
+.calendar {
+  width: 76%; justify-self: center; aspect-ratio: 1;
+  display: grid; place-items: center; border-radius: 18%;
+  background: #faf6ff; border: 2px solid #d6c6ed; border-top: .5em solid var(--violet);
+  font-weight: 700; color: var(--deep); font-size: clamp(1.15rem, 5cqi, 2.35rem);
+}
+.activity-tell .illustrated { --side: clamp(65px, 14cqi, 11svh) }
+.activity-tell .illustrated + .illustrated { margin-top: 7px; padding-top: 7px }
+.activity-tell .illustrated .line { font-size: clamp(1.4rem, 3.6cqi, 2rem) }
+.activity-tell .illustrated p { font-size: 1.05rem }
+.activity-tell:has(.examples) { padding-block: 10px; gap: 10px }
+@container (max-width: 520px) {
+  .illustrated, .activity-tell .illustrated { --side: clamp(60px, 24cqi, 106px); gap: 9px }
+  .illustrated .sample { gap: 4px }
+  .illustrated .line, .activity-tell .illustrated .line { font-size: clamp(1.28rem, 6.1cqi, 1.6rem) }
+  .illustrated .han { min-height: 36px; min-width: 1.22em }
+  .illustrated p, .activity-tell .illustrated p { font-size: 1rem; line-height: 1.25; margin: 0 }
+  .illustrated + .illustrated { margin-top: 9px; padding-top: 9px }
+}
 @container (max-width: 500px) {
   .chat .line { font-size: clamp(1.22rem, 6.4cqi, 1.55rem); padding: 5px 8px }
   .chat .han { min-height: 38px; min-width: 1.24em }
@@ -284,7 +320,7 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
   .split { display: flex; flex-direction: column; gap: 17px }
   .scene { width: min(70%, 30svh, 265px); border-radius: 17px }
   .activity-meet .scene { width: min(52%, 24svh) }
-  .work.activity-say:has(.sample) .scene { width: min(36%, 16svh) }
+  .work.activity-say:has(.sample) .scene { width: min(60%, 26svh, 245px) }
   .work.activity-say:has(.sample) .column { gap: 10px }
   .work.activity-memory:has(.sample) .film.count-4 { width: min(34svh, 100%) }
   .spot { width: min(40%, 19svh) }
@@ -378,6 +414,17 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
   .activity-example .chat .line { padding: 3px 6px }
   .activity-example .chat .han { min-height: 34px }
   .activity-example .btn { min-height: 44px; padding-block: 8px }
+  .activity-talk:has(.sample) .roles { display: none }
+  .activity-choice:has(.success) .text .option:not(.right) { display: none }
+  .activity-choice:has(.success) .images { display: flex; width: min(100%, 44svh); gap: 5px }
+  .activity-choice:has(.success) .images .option { width: 100% }
+  .activity-choice:has(.success) .success { font-size: 1rem }
+  .activity-tell:has(.examples) { padding-block: 5px; gap: 5px }
+  .activity-tell .illustrated .han { min-height: 32px }
+  .activity-tell .illustrated + .illustrated { margin-top: 5px; padding-top: 5px }
+  .work:has(.model-heading) { padding-block: 6px; gap: 6px }
+  .work .model-heading .spot { width: min(24%, 13svh) }
+  .work .model-heading h1 + p { margin-top: 2px }
   .scene, .activity-meet .scene { width: min(52%, 23svh) }
   .big { font-size: 2.45rem }
   .sound { font-size: 1.3rem }
@@ -392,6 +439,8 @@ summary { color: var(--deep); padding-block: 14px; font-weight: 650; font-size: 
 }
 @media (max-width: 360px) and (max-height: 650px) {
   .activity-example .chat .line { font-size: 1.125rem }
+  .activity-tell .illustrated .line { font-size: 1.15rem }
+  .work:has(.model-heading) .model { gap: 4px }
 }
 @media (prefers-reduced-motion: reduce) {
   button, a { transition: none }

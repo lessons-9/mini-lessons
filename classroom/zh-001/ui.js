@@ -1,4 +1,4 @@
-import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=7';
+import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=8';
 
 const lines = {
   back: 'M20 12H4m7-7-7 7 7 7',
@@ -33,20 +33,23 @@ export const split = (key, text) => `<div class="split">${picture(key, 'scene')}
 
 export const tokens = str => str.split(/[ |。？！…]+/).filter(Boolean);
 export const pinyin = str => tokens(str).map(w => words[w][0]).join(' ');
-export function zh(str) {
+export function zh(str, focus = '') {
   // Keep the preposition with its place and the verb with its object on narrow screens.
-  const text = str.replaceAll(' …', '…').trim().replace(/(在|做|看|放学|学|喝|吃) (家|学校|作业|什么|电视|后|汉语|水|茶|苹果汁|面条)/g, '$1~$2');
+  const text = str.replaceAll(' …', '…').trim().replace(/(我|在|做|看|放学|学|喝|吃) (是|家|学校|作业|什么|电视|后|汉语|水|茶|苹果汁|面条)/g, '$1~$2');
   return text.split(/ +/).map(chunk => {
-    const buttons = chunk.split('~').map(piece => {
-      const w = piece.replace(/[。？！…]$/, '');
+    const stop = chunk.match(/[。？！…]$/)?.[0] || '';
+    const keys = chunk.slice(0, chunk.length - stop.length).split('~');
+    const whole = focus === keys.join(' ');
+    const buttons = keys.map(w => {
       if (!words[w]) throw new Error('Нет слова в словаре ' + w);
       const word = `<button class="han" type="button" lang="zh-Hans" data-action="word" data-value="${w}" aria-haspopup="dialog">${w}</button>`;
-      return piece === w ? word : `<span class="ending">${word}<span>${piece.at(-1)}</span></span>`;
+      return !whole && focus === w ? `<mark>${word}</mark>` : word;
     }).join('');
-    return chunk.includes('~') ? `<span class="chunk">${buttons}</span>` : buttons;
+    const unit = whole ? `<mark>${buttons}</mark>` : keys.length > 1 ? `<span class="chunk">${buttons}</span>` : buttons;
+    return stop ? `<span class="ending">${unit}<span>${stop}</span></span>` : unit;
   }).join('');
 }
-export const line = (str, cls = '') => `<div class="line ${cls}" lang="zh-Hans">${zh(str)}</div>`;
+export const line = (str, cls = '', focus = '') => `<div class="line ${cls}" lang="zh-Hans">${zh(str, focus)}</div>`;
 export function parts(key, withHint = true) {
   const cue = clues[key];
   if (!cue) return '';
@@ -56,9 +59,9 @@ export function parts(key, withHint = true) {
     (withHint ? `<div class="word-hint">${cue[2]}</div>` : '');
 }
 export const labels = ['Кто?', 'Когда?', 'Где?', 'Что делает?'];
-export function model(pattern) {
+export function model(pattern, focus) {
   return `<div class="model">${pattern.split('|').map((part, i) => part ?
-    `<div class="part c${i}"><strong>${labels[i]}</strong>${line(part + (i === 3 ? '。' : ''))}</div>` : ''
+    `<div class="part c${i}"><strong>${labels[i]}</strong>${line(part + (i === 3 ? '。' : ''), '', focus)}</div>` : ''
   ).join('')}</div>`;
 }
 

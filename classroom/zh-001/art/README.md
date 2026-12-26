@@ -12,7 +12,23 @@
 
 ## Как подготовлены иллюстрации
 
-Встроенный ImageGen. 20 сюжетов, у сцены рисования есть ещё квадратный вариант для карточек. На сайте используются WebP. Широкая обложка 1296 × 864, рисунок дома 1080 × 720, квадраты 720 × 720. Ниже записаны запросы для воспроизведения серии.
+Встроенный ImageGen. 22 сюжета, у сцены рисования есть ещё квадратный вариант для карточек. На сайте используются WebP. Широкая обложка 1296 × 864, рисунок дома 1080 × 720, квадраты 720 × 720. Ниже записаны запросы для воспроизведения серии.
+
+### juice.webp
+
+[Панда пьёт яблочный сок](https://lessons-9.github.io/mini-lessons/classroom/zh-001/#step-32). Образцы — [обед](meal.webp) и [стакан воды](water.webp).
+
+```text
+One square full-bleed cut-paper collage, a close-up for a small illustrated Chinese lesson. Image 1 is the edit target. Keep the exact russet red panda with cream eye tufts, friendly almond-shaped eyes with a slight squint looking down at the food, small smile, ringed tail at left, lavender t-shirt, two dark paws. Keep her dark teal home wall, small red gingham curtains top right and empty golden tabletop below, same crop, simple silhouette, tactile fibrous torn paper, real little paper edge shadows. No outlined fur, no gradients, no other characters, no text or labels, no border. Replace the rice, spoon and bowl completely. She is now drinking apple juice. In one dark paw hold a large, simple, clear tumbler with amber-yellow juice. One straight red paper straw runs from the juice up INTO her smiling lips, unmistakably sipping. The other paw rests on the table. On the table beside the glass, a big unbranded cream juice carton with a single bold red apple cutout, green leaf and brown stem as its ONLY design. Make the apple symbol large and legible even at thumbnail size so it is instantly clear this is apple juice. Image 2 is a style reference for the same panda with a drink, keep the indoor home setting of image 1.
+```
+
+### noodles.webp
+
+[Панда ест лапшу](https://lessons-9.github.io/mini-lessons/classroom/zh-001/#step-61). Образец — [обед](meal.webp).
+
+```text
+One square full-bleed cut-paper collage, a close-up for a small illustrated Chinese lesson. Image 1 is the edit target. Keep the exact russet red panda with cream eye tufts, friendly almond-shaped eyes with a slight squint looking down at the food, small smile, ringed tail at left, lavender t-shirt, two dark paws. Keep her dark teal home wall, small red gingham curtains top right and empty golden tabletop below, same crop, simple silhouette, tactile fibrous torn paper, real little paper edge shadows. No outlined fur, no gradients, no other characters, no text or labels, no border. Replace all white rice and the spoon with a very clear noodle meal. The same red bowl now contains a generous heap of long yellow wavy noodles. The paw at the left of the picture holds exactly TWO straight natural bamboo chopsticks side by side near their thick ends. The narrow ends lift a bundle of long yellow noodles from the bowl all the way to her happy slurping mouth, a few wavy strands clearly dangling back into the bowl. The other paw rests on the table just as in image 1. Emphasise the long noodle strands between mouth and bowl with clean high contrast, the action must be readable even at 100px. No rice, no spoon, no fork.
+```
 
 ### bear-homework.webp
 
