@@ -74,7 +74,8 @@ article {
 }
 .expand { display: block; position: relative; width: 100%; padding: 0; border: 0; background: var(--soft); border-radius: 20px; overflow: hidden; cursor: zoom-in; }
 .expand img, .zoom img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: contain; }
-.expand span { display: grid; position: absolute; bottom: 12px; right: 12px; width: 40px; height: 40px; place-items: center; background: #fffefbef; color: #38264a; border-radius: 12px; box-shadow: 0 2px 6px #29164020; }
+.expand span { --inset: 12px; display: grid; position: absolute; top: var(--inset); right: var(--inset); width: 40px; height: 40px; place-items: center; background: #fffefbef; color: #38264a; border-radius: 12px; box-shadow: 0 2px 6px #29164020; }
+.expand.zoom-left span { left: var(--inset); right: auto; }
 figcaption { display: grid; grid-template-columns: 31% 29% 40%; font-size: clamp(1.05rem, 1.65vw, 1.38rem); margin: 13px 0 0; font-weight: 720; }
 figcaption span { display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
 figcaption span::before { content: ""; width: .56em; height: .56em; background: #345aa8; border-radius: 50%; }
@@ -188,7 +189,7 @@ details[open] summary::after { content: "−"; }
   article { grid-template-columns: 1fr; gap: 18px; padding: 14px; border-radius: 24px; }
   figure { width: min(100%, 55svh); margin: auto; }
   .expand { border-radius: 15px; }
-  .expand span { width: 32px; height: 32px; bottom: 8px; right: 8px; border-radius: 9px; }
+  .expand span { --inset: 8px; width: 32px; height: 32px; border-radius: 9px; }
   figcaption { margin-top: 7px; }
   .task { padding: 0 4px 6px; gap: 12px; }
   h1 { font-size: 1.92rem; }
@@ -247,7 +248,7 @@ details[open] summary::after { content: "−"; }
 }
 @media (max-height: 650px) and (max-width: 535px) {
   article:has(.result, .task details) figure { width: min(42%, 23svh); }
-  article:has(.result, .task details) .expand span { height: 23px; width: 23px; right: 4px; bottom: 4px; font-size: .75rem; }
+  article:has(.result, .task details) .expand span { --inset: 4px; height: 23px; width: 23px; font-size: .75rem; }
   .result:empty { min-height: 10px; padding: 0; }
   .roles { gap: 4px; }
   .secret, summary { min-height: 44px; padding-block: 5px; }

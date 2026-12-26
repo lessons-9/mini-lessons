@@ -6,6 +6,7 @@ const dialog = $("dialog");
 const slide = $("#slide");
 const popup = $("#popup");
 const key = "classroom.en-001.step";
+const artUrl = name => "./art/" + name + ".webp?v=2";
 const all = [...sections, ...extras];
 const index = new Map();
 for (const section of all) {
@@ -146,16 +147,17 @@ function showArt(art) {
   openPanel("Лесная ярмарка", "zoom");
   const img = el("img");
   img.alt = captions[art];
-  img.src = "./art/" + art + ".webp";
+  img.src = artUrl(art);
   popup.append(img);
 }
 
 function picture(card) {
   const img = el("img");
-  img.src = "./art/" + card.art + ".webp";
+  img.src = artUrl(card.art);
   img.alt = captions[card.art];
   img.fetchPriority = "high";
   const expand = button(img, () => showArt(card.art), "expand");
+  if (["hero", "generous"].includes(card.art)) expand.classList.add("zoom-left");
   expand.setAttribute("aria-label", "Увеличить. " + img.alt);
   expand.append(el("span", "", icon("zoom")));
   const figure = el("figure", "", expand);
@@ -182,7 +184,7 @@ function choose(card, panel) {
     let label = option;
     if (card.pictures) {
       label = el("img");
-      label.src = "./art/" + option + ".webp";
+      label.src = artUrl(option);
       label.alt = captions[option];
     }
     const b = button(label, () => {
@@ -304,7 +306,7 @@ function draw({ card, section, i, id }) {
     if (soon && soon !== card.art) {
       const img = new Image();
       img.fetchPriority = "low";
-      img.src = "./art/" + soon + ".webp";
+      img.src = artUrl(soon);
     }
   }
 }
