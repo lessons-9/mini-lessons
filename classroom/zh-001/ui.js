@@ -1,4 +1,4 @@
-import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=8';
+import { art, words, steps, stages, scripts, vocabulary, clues } from './content.js?v=9';
 
 const lines = {
   back: 'M20 12H4m7-7-7 7 7 7',
@@ -41,6 +41,7 @@ export function zh(str, focus = '') {
     const keys = chunk.slice(0, chunk.length - stop.length).split('~');
     const whole = focus === keys.join(' ');
     const buttons = keys.map(w => {
+      if (w === '_') return '<span class="gap" role="img" aria-label="Пропуск" lang="ru">…</span>';
       if (!words[w]) throw new Error('Нет слова в словаре ' + w);
       const word = `<button class="han" type="button" lang="zh-Hans" data-action="word" data-value="${w}" aria-haspopup="dialog">${w}</button>`;
       return !whole && focus === w ? `<mark>${word}</mark>` : word;

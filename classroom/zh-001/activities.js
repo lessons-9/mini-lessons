@@ -1,5 +1,5 @@
-import { art, words, dialogues, schedules, vocabulary, story, clues } from './content.js?v=8';
-import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin, parts } from './ui.js?v=8';
+import { art, words, dialogues, schedules, vocabulary, story, clues } from './content.js?v=9';
+import { line, zh, tokens, labels, picture, split, btn, icon, jump, first, model, pinyin, parts } from './ui.js?v=9';
 
 const h = (text, detail = '') => `<h1>${text}</h1>${detail ? `<p>${detail}</p>` : ''}`;
 const seat = (round, offset = 0) => (round + offset) % 3 + 1;
@@ -26,21 +26,22 @@ function comparison(s) {
   </div>`;
 }
 
+function chatTurn(speaker, messages, scene) {
+  const avatar = speaker === 'bear' ? 'bear-card' : 'portrait';
+  return `<div class="turn-${speaker}">
+    ${scene ? picture(scene, 'action-pic') : picture(avatar, 'avatar')}
+    <div class="messages">${messages}</div>
+  </div>`;
+}
+
+const question = day => chatTurn('bear', line(`你 ${day} 放学 后 做 什么？`));
+
 function conversation(shown) {
   const action = (start, verb) => line(start + ' ' + verb + '。', '', shown ? verb : '');
   return `<div class="chat">
-    <div class="turn-bear">
-      ${picture('bear-card', 'avatar')}
-      <div class="messages">${line('你 星期五 放学 后 做 什么？')}</div>
-    </div>
-    <div class="turn-panda">
-      ${shown ? picture('draw', 'action-pic') : picture('portrait', 'avatar')}
-      <div class="messages">${action('我 星期五 放学 后 在 家', '画画')}${line('你 呢？')}</div>
-    </div>
-    <div class="turn-bear">
-      ${shown ? picture('bear-homework', 'action-pic') : picture('bear-card', 'avatar')}
-      <div class="messages">${action('我 在 家', '做 作业')}</div>
-    </div>
+    ${question('星期五')}
+    ${chatTurn('panda', action('我 星期五 放学 后 在 家', '画画') + line('你 呢？'), shown && 'draw')}
+    ${chatTurn('bear', action('我 在 家', '做 作业'), shown && 'bear-homework')}
   </div>`;
 }
 
@@ -56,8 +57,8 @@ export function solution(s) {
   if (s.pattern) return model(s.pattern, s.focus) + `<p>${s.ru}</p>` + (s.retell ? model(s.retell.pattern, '小熊猫') + `<p>${s.retell.ru}</p>` : '');
   if (s.change) return comparison(s);
   if (s.type === 'talk') {
-    const [day, , pics, endings, focus] = dialogues[s.round];
-    return illustrated(endings.map((end, i) => [pics[i], `我 ${day} 放学 后 ${end}。`, '', focus[i]]));
+    const { day, reply, choices } = dialogues[s.round];
+    return illustrated(choices.map(([pic, fill]) => [pic, `我 ${day} 放学 后 ${reply.replace('_', fill)}。`, '', fill]));
   }
   if (s.type === 'example') return conversation(true);
   if (s.type === 'finish') return line('这 是 小熊猫。', '', '小熊猫') + line('小熊猫 在 家 画画。', '', '在 家');
@@ -154,14 +155,21 @@ function secret(s, state) {
     (mistake ? '<p class="retry">Попроси друга ещё раз прочитать его подсказку.</p>' : '');
 }
 
-function dialogue(s, state) {
-  const [day, when, pics, endings, focus] = dialogues[s.round];
-  const picks = pics.map((key, i) => `<button type="button" class="option ${state.picked === i ? 'selected' : ''}" data-action="pick" data-value="${i}"><b>${i + 1}</b>${picture(key)}</button>`).join('');
-  return h(`Что ты делаешь ${when} после школы?`) + roles(s.round, 'спроси', 'ответь', 'выбери на слух') +
-    (state.picked == null ? line(`你 ${day} 放学 后 做 什么？`) +
-    '<p>Загадай один кадр и ответь целой фразой. Послушав, друг нажмёт на картинку.</p>' : '') +
-    `<div class="options images">${picks}</div>` +
-    (state.picked != null ? sample(`我 ${day} 放学 后 ${endings[state.picked]}。`, 'Совпало? Если нет, уточните место и действие.', focus[state.picked]) : '');
+function dialogue(s, { picked }) {
+  const { day, reply, choices } = dialogues[s.round];
+  const fill = choices[picked]?.[1];
+  const message = `<div class="line" lang="zh-Hans">
+    <span class="chunk">${zh(`我 ${day} 放学 后`)}</span>
+    <span class="chunk">${zh(reply.replace('_', fill || '_') + '。', fill)}</span>
+  </div>`;
+  const picks = choices.map(([pic], i) =>
+    `<button type="button" class="option${picked === i ? ' selected' : ''}" aria-pressed="${picked === i}" data-action="pick" data-value="${i}"><b>${i + 1}</b>${picture(pic)}</button>`
+  ).join('');
+  return h('Что ответит панда?') + roles(s.round, 'спроси', 'ответь', 'назови номер') +
+    `<div class="chat">${question(day)}${chatTurn('panda', message)}</div>
+    <div class="options images">${picks}</div>` +
+    (fill ? '<p class="sample">Панда, это твоя картинка?</p>' :
+      '<p>Загадай кадр и ответь за панду.</p>');
 }
 
 function album(s, { phase, mistake }) {
